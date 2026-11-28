@@ -391,7 +391,7 @@
       try { await dbEngine.init(); } catch (e) { console.warn("Lỗi init dbEngine:", e); }
 
       const kbManager = new KnowledgeBaseManager(dbEngine);
-      try { await kbManager.init(); } catch (e) { console.warn("Lỗi init kbManager:", e); }
+      try { await kbManager.lamMoiTuCSDL(); } catch (e) { console.warn("Lỗi nạp tri thức kbManager:", e); }
 
       window.historyController = new HistoryController({
         dbEngine,

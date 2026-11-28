@@ -8,6 +8,9 @@ class KnowledgeBaseManager {
     this.db = dbEngine;
     this.kb = this.loadFromStorage();
     this.listeners = [];
+    if (typeof window !== "undefined") {
+      window.knowledgeBaseManager = this;
+    }
 
     if (this.db && this.db.isReady) {
       this.syncFromDatabase();
@@ -69,7 +72,10 @@ class KnowledgeBaseManager {
         if (currentTestCases && currentTestCases.length > 0) {
           this.kb.testCases = currentTestCases;
         }
-        this.saveToStorage();
+        // Chỉ đồng bộ vào cache localStorage ở máy khách, không ghi ngược 200+ luật xuống SQLite mỗi lần tải trang
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.kb));
+        } catch (storageErr) {}
         this.notifyListeners();
       }
     } catch (e) {

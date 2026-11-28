@@ -943,12 +943,20 @@ class DiagnosisController {
             <span>${dis.name}</span>
           </h3>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
           <div style="text-align: right;">
             <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">Độ tin cậy hiện tại</div>
             <div style="font-size: 1.25rem; font-weight: 800; color: #f59e0b;">${cf}%</div>
           </div>
           ${statusBadge}
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <button type="button" class="btn-card-action btn-action-graph btn-backward-rpg" data-disease-id="${dis.id}" title="Xem đường truy lùi trên Đồ thị luật RPG">
+              <i class="fa-solid fa-project-diagram"></i> Đồ thị RPG (Lùi)
+            </button>
+            <button type="button" class="btn-card-action btn-action-graph btn-backward-fpg" data-disease-id="${dis.id}" title="Xem lan truyền sự kiện ngược trên Đồ thị FPG" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #38bdf8;">
+              <i class="fa-solid fa-diagram-successor"></i> Đồ thị FPG (Lùi)
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -956,25 +964,29 @@ class DiagnosisController {
 
   _collectDiseasePremisesAnalysis(evaluation, kb) {
     const rules = evaluation.candidateRules || [];
+    const derivedFacts = evaluation.derivedFacts || {};
     const allPremiseIds = new Set();
     rules.forEach(r => (r.rule.premises || []).forEach(p => allPremiseIds.add(p)));
 
     const satisfied = [];
-    const missing = [];
+    const missingMap = new Map();
 
     allPremiseIds.forEach(pId => {
       const sym = (kb.symptoms || []).find(s => s.id === pId) || { id: pId, name: pId };
       const userCF = this.currentSelectedSymptoms[pId];
+      const derivedCF = derivedFacts[pId];
+      const effectiveCF = (userCF !== undefined && userCF > 0) ? userCF : derivedCF;
       const reqRules = rules.filter(r => (r.rule.premises || []).includes(pId)).map(r => r.rule.id);
 
-      if (userCF !== undefined && userCF > 0) {
+      if (effectiveCF !== undefined && effectiveCF > 0) {
         satisfied.push({
           symptom: sym,
-          userCF: Math.round(userCF * 100),
-          ruleIds: reqRules
+          userCF: Math.round(effectiveCF * 100),
+          ruleIds: reqRules,
+          isDerived: !(userCF !== undefined && userCF > 0)
         });
-      } else {
-        missing.push({
+      } else if (!(kb.rules || []).some(r => r.conclusion === pId)) {
+        missingMap.set(pId, {
           symptom: sym,
           ruleIds: reqRules,
           whyReason: `Tiền đề cần có trong luật [${reqRules.join(', ')}] để chứng minh bệnh "${evaluation.targetDisease.name}"`
@@ -982,7 +994,18 @@ class DiagnosisController {
       }
     });
 
-    return { satisfied, missing, totalCount: allPremiseIds.size };
+    (evaluation.missingSymptoms || []).forEach(m => {
+      if (!missingMap.has(m.symptom.id)) {
+        missingMap.set(m.symptom.id, {
+          symptom: m.symptom,
+          ruleIds: m.rule ? [m.rule.id] : [],
+          whyReason: m.whyReason
+        });
+      }
+    });
+
+    const missing = Array.from(missingMap.values());
+    return { satisfied, missing, totalCount: satisfied.length + missing.length };
   }
 
   _renderBackwardProgressBox(satisfiedCount, totalCount, missingCount) {
@@ -1239,6 +1262,22 @@ class DiagnosisController {
     const btnJump = this.paneBackward.querySelector(".btn-jump-to-forward");
     if (btnJump) {
       btnJump.addEventListener("click", () => this.switchInferTab("forward"));
+    }
+
+    const btnBackRpg = this.paneBackward.querySelector(".btn-backward-rpg");
+    if (btnBackRpg) {
+      btnBackRpg.addEventListener("click", (e) => {
+        const disId = e.currentTarget.getAttribute("data-disease-id");
+        if (this.onFocusGraph) this.onFocusGraph(disId, "backward");
+      });
+    }
+
+    const btnBackFpg = this.paneBackward.querySelector(".btn-backward-fpg");
+    if (btnBackFpg) {
+      btnBackFpg.addEventListener("click", (e) => {
+        const disId = e.currentTarget.getAttribute("data-disease-id");
+        if (this.onFocusFpg) this.onFocusFpg(disId, "backward");
+      });
     }
   }
 
@@ -1776,21 +1815,41 @@ class DiagnosisController {
     const targetContainer = this.paneForward || this.resultsContainer;
     if (!targetContainer) return;
 
+    const kb = this.kbManager.getKB();
+    const intermediateHtml = this._renderIntermediateSyndromes(result, kb);
+
     if (!result || (result.results || []).length === 0) {
+      const fallbackDisId = this.currentBackwardTargetDiseaseId || ((kb.diseases || [])[0] && kb.diseases[0].id) || "D01";
       targetContainer.innerHTML = `
+        ${intermediateHtml}
         <div class="empty-state">
           <i class="fa-solid fa-triangle-exclamation" style="color: var(--color-amber);"></i>
           <p style="color: var(--text-primary); font-weight: 600; font-size: 1rem;">Không có bệnh nào thỏa mãn tập luật hiện tại.</p>
           <p style="font-size: 0.85rem; margin-top: 0.4rem; color: var(--text-muted); line-height: 1.5;">
-            Các triệu chứng đã chọn chưa đủ để kích hoạt bất kỳ luật nào trong cơ sở tri thức, hoặc triệu chứng thuộc về các bệnh khác chưa được định nghĩa.
+            Các triệu chứng đã chọn chưa đủ để kích hoạt bất kỳ luật bệnh đích nào trong cơ sở tri thức. Bạn có thể chuyển sang tab <strong>Suy diễn Lùi (WHY)</strong> hoặc xem đồ thị để kiểm tra các tiền đề còn thiếu.
           </p>
+          <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem;">
+            <button type="button" class="btn-card-action btn-action-graph btn-empty-rpg" data-disease-id="${fallbackDisId}">
+              <i class="fa-solid fa-project-diagram"></i> Xem Đồ thị RPG
+            </button>
+            <button type="button" class="btn-card-action btn-action-graph btn-empty-fpg" data-disease-id="${fallbackDisId}" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #38bdf8;">
+              <i class="fa-solid fa-diagram-successor"></i> Xem Đồ thị FPG
+            </button>
+          </div>
         </div>
       `;
+      const bindEmptyBtn = (selector, handler) => {
+        const el = targetContainer.querySelector(selector);
+        if (el && handler) {
+          el.addEventListener("click", (e) => handler(e.currentTarget.getAttribute("data-disease-id"), "forward"));
+        }
+      };
+      bindEmptyBtn(".btn-empty-rpg", this.onFocusGraph);
+      bindEmptyBtn(".btn-empty-fpg", this.onFocusFpg);
+      bindEmptyBtn(".btn-quick-view-rpg", this.onFocusGraph);
+      bindEmptyBtn(".btn-quick-view-fpg", this.onFocusFpg);
       return;
     }
-
-    const kb = this.kbManager.getKB();
-    const intermediateHtml = this._renderIntermediateSyndromes(result, kb);
 
     targetContainer.innerHTML = `
       ${intermediateHtml}
@@ -2062,14 +2121,14 @@ class DiagnosisController {
     targetContainer.querySelectorAll(".btn-focus-graph").forEach(btn => {
       btn.addEventListener("click", (e) => {
         const disId = e.currentTarget.getAttribute("data-disease-id");
-        if (this.onFocusGraph) this.onFocusGraph(disId);
+        if (this.onFocusGraph) this.onFocusGraph(disId, "forward");
       });
     });
 
     targetContainer.querySelectorAll(".btn-focus-fpg").forEach(btn => {
       btn.addEventListener("click", (e) => {
         const disId = e.currentTarget.getAttribute("data-disease-id");
-        if (this.onFocusFpg) this.onFocusFpg(disId);
+        if (this.onFocusFpg) this.onFocusFpg(disId, "forward");
       });
     });
 
@@ -2077,7 +2136,7 @@ class DiagnosisController {
     if (btnQuickRpg) {
       btnQuickRpg.addEventListener("click", () => {
         const topDisId = (this.lastInferenceResult && this.lastInferenceResult.results && this.lastInferenceResult.results[0]) ? this.lastInferenceResult.results[0].diseaseId : null;
-        if (this.onFocusGraph) this.onFocusGraph(topDisId);
+        if (this.onFocusGraph) this.onFocusGraph(topDisId, "forward");
       });
     }
 
@@ -2085,7 +2144,7 @@ class DiagnosisController {
     if (btnQuickFpg) {
       btnQuickFpg.addEventListener("click", () => {
         const topDisId = (this.lastInferenceResult && this.lastInferenceResult.results && this.lastInferenceResult.results[0]) ? this.lastInferenceResult.results[0].diseaseId : null;
-        if (this.onFocusFpg) this.onFocusFpg(topDisId);
+        if (this.onFocusFpg) this.onFocusFpg(topDisId, "forward");
       });
     }
   }

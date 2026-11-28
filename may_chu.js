@@ -97,6 +97,13 @@ function layThongTinNguon(duLieu) {
   return { nguon, aiMeta: nguon === 'AI' ? (duLieu.aiMeta || {}) : null };
 }
 
+// SQLite CURRENT_TIMESTAMP lưu giờ UTC dạng "YYYY-MM-DD HH:MM:SS" -> chuẩn hóa về ISO UTC ("...Z")
+function chuanHoaThoiGianUTC(giaTri) {
+  if (!giaTri) return '';
+  const chuoi = String(giaTri).trim().replace(' ', 'T');
+  return /(Z|[+-]\d{2}:?\d{2})$/i.test(chuoi) ? chuoi : `${chuoi}Z`;
+}
+
 // 3. Khởi tạo HTTP Server
 const xuLyApiAI = taoBoXuLyAI({ sendJSON, parseRequestBody, db });
 
@@ -342,11 +349,14 @@ const xuLyYeuCauGoc = async (req, res) => {
         return {
           id: r.ma_phien,
           dbId: r.id,
-          timestamp: r.thoi_gian,
+          timestamp: chuanHoaThoiGianUTC(r.thoi_gian),
           inputSymptoms,
           symptomCount: Object.keys(inputSymptoms).length,
+          topDiseaseId: details.topDiseaseId || (results[0] && results[0].diseaseId) || null,
           topDiseaseName: r.benh_chinh || 'Không xác định',
           topCF: Number(r.he_so_tin_cay_chinh || 0),
+          mode: details.mode || 'forward',
+          backwardTargetDiseaseId: details.backwardTargetDiseaseId || null,
           results,
           traceLogs,
           traceStepCount: traceLogs.length,
@@ -368,6 +378,9 @@ const xuLyYeuCauGoc = async (req, res) => {
       const topDiseaseName = session.topDiseaseName || 'Không xác định';
       const topCF = Number(session.topCF || 0);
       const detailPayload = {
+        topDiseaseId: session.topDiseaseId || null,
+        mode: session.mode || 'forward',
+        backwardTargetDiseaseId: session.backwardTargetDiseaseId || null,
         results: session.results || session.resultsSummary || [],
         traceLogs: session.traceLogs || [],
         ...layThongTinNguon(session)

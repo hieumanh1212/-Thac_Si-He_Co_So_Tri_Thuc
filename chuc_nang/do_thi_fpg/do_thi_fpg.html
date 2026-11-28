@@ -157,6 +157,10 @@
             title="Đặt lại ca bệnh">
             <i class="fa-solid fa-rotate-left"></i> Đặt lại
           </button>
+          <button id="btnToggleDebug" class="btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem; border-color: rgba(168, 85, 247, 0.55); color: #c084fc;"
+            title="Mở bảng Debug chi tiết từng chu kỳ suy diễn (TG, THOA, VET, đánh giá xung đột, ngăn xếp lùi)">
+            <i class="fa-solid fa-bug"></i> Debug
+          </button>
         </div>
       </div>
 
@@ -177,6 +181,9 @@
           <code id="bannerDirectionHint" style="color: #a855f7;">-</code></span>
       </div>
     </div>
+
+    <!-- Bảng Debug chi tiết từng chu kỳ suy diễn -->
+    <div id="inferenceDebugPanel" style="display: none; margin-bottom: 1.25rem;"></div>
 
     <!-- Thông báo khi chưa có dữ liệu chẩn đoán lâm sàng -->
     <div id="noCasesPlaceholder" class="card" style="display: none; text-align: center; padding: 2.5rem 1.5rem; margin-bottom: 1.5rem; border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 12px; background: rgba(15, 23, 42, 0.75);">
@@ -293,6 +300,7 @@
   <script src="../quan_ly_tri_thuc/mo_hinh_tri_thuc.js"></script>
   <script src="../../js/dong_co/suy_dien_tien.js"></script>
   <script src="../../js/dong_co/thuat_toan_rpg_fpg.js"></script>
+  <script src="../../js/dong_co/go_roi_suy_dien.js"></script>
   <script src="ve_do_thi_fpg.js"></script>
 
   <script>
@@ -319,12 +327,41 @@
       const btnStepSim = document.getElementById("btnStepSim");
       const btnAutoSim = document.getElementById("btnAutoSim");
       const btnResetSim = document.getElementById("btnResetSim");
+      const btnToggleDebug = document.getElementById("btnToggleDebug");
+      const inferenceDebugPanel = document.getElementById("inferenceDebugPanel");
 
       let currentCase = null;
       let currentMode = "forward";
       let simulationResult = null;
       let currentStepIndex = 0;
       let isFilterRelated = true;
+      let currentDirectionInfo = null;
+
+      function updateDebugButtonState() {
+        if (!btnToggleDebug || !inferenceDebugger) return;
+        const opened = inferenceDebugger.isOpen();
+        btnToggleDebug.className = opened ? "btn-primary" : "btn-secondary";
+        btnToggleDebug.style.borderColor = opened ? "#a855f7" : "rgba(168, 85, 247, 0.55)";
+        btnToggleDebug.style.color = opened ? "#ffffff" : "#c084fc";
+        btnToggleDebug.style.background = opened ? "#9333ea" : "";
+        btnToggleDebug.innerHTML = opened
+          ? '<i class="fa-solid fa-bug"></i> Đóng Debug'
+          : '<i class="fa-solid fa-bug"></i> Debug';
+      }
+
+      const inferenceDebugger = (typeof InferenceDebugger !== "undefined")
+        ? new InferenceDebugger({
+            container: inferenceDebugPanel,
+            graphType: "fpg",
+            onJumpStep: (idx) => {
+              if (!simulationResult || !simulationResult.steps) return;
+              currentStepIndex = Math.max(0, Math.min(idx, simulationResult.steps.length - 1));
+              updateSimulationUI();
+            },
+            onClose: () => updateDebugButtonState()
+          })
+        : null;
+      updateDebugButtonState();
 
       function updateModeButtons() {
         const hasFiredRules = currentCase && Array.isArray(currentCase.firedRuleIds) && currentCase.firedRuleIds.length > 0;
@@ -516,9 +553,11 @@
         bannerKL.textContent = `{${(currentCase.kl || []).join(", ")}} (${currentCase.targetDiseaseName || ''})`;
         if (bannerDirectionHint && window.MedicalGraphAlgorithms && window.MedicalGraphAlgorithms.analyzeInferenceDirection) {
           const rules = window.MedicalGraphAlgorithms.getRulesForCase(currentCase);
-          const dir = window.MedicalGraphAlgorithms.analyzeInferenceDirection(rules, currentCase.gt, currentCase.kl);
-          bannerDirectionHint.textContent = `${dir.direction} (${dir.ruleCode}: b_t=${dir.bt}, b_l=${dir.bl})`;
-          bannerDirectionHint.title = dir.reason;
+          currentDirectionInfo = window.MedicalGraphAlgorithms.analyzeInferenceDirection(rules, currentCase.gt, currentCase.kl);
+          bannerDirectionHint.textContent = `${currentDirectionInfo.direction} (${currentDirectionInfo.ruleCode}: b_t=${currentDirectionInfo.bt}, b_l=${currentDirectionInfo.bl})`;
+          bannerDirectionHint.title = currentDirectionInfo.reason;
+        } else {
+          currentDirectionInfo = null;
         }
 
         initSimulation();
@@ -564,6 +603,17 @@
 
         renderTraceTable();
         renderAnalysisTable(currentCase, currentStep);
+        if (inferenceDebugger) {
+          inferenceDebugger.render({
+            clinicalCase: currentCase,
+            mode: currentMode,
+            conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
+            simulationResult,
+            currentStepIndex,
+            directionInfo: currentDirectionInfo,
+            facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
+          });
+        }
       }
 
       function renderAnalysisTable(clinicalCase, currentStep) {
@@ -830,6 +880,24 @@
         initSimulation(true);
       });
 
+      if (btnToggleDebug && inferenceDebugger) {
+        btnToggleDebug.addEventListener("click", () => {
+          inferenceDebugger.toggle();
+          updateDebugButtonState();
+          if (inferenceDebugger.isOpen()) {
+            inferenceDebugger.render({
+              clinicalCase: currentCase,
+              mode: currentMode,
+              conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
+              simulationResult,
+              currentStepIndex,
+              directionInfo: currentDirectionInfo,
+              facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
+            });
+          }
+        });
+      }
+
       fpgCaseSelect.addEventListener("change", (e) => {
         loadCase(e.target.value);
       });
@@ -884,7 +952,7 @@
 
         const emptyState = document.getElementById("noCasesPlaceholder");
         const graphLayout = document.querySelector(".fpg-layout");
-        const simButtons = [btnModeDiagnosis, btnModeForward, btnModeBackward, simStrategySelect, btnToggleFilterRelated, btnStepSim, btnAutoSim, btnResetSim];
+        const simButtons = [btnModeDiagnosis, btnModeForward, btnModeBackward, simStrategySelect, btnToggleFilterRelated, btnStepSim, btnAutoSim, btnResetSim, btnToggleDebug];
 
         if (cases.length === 0) {
           if (emptyState) emptyState.style.display = "block";

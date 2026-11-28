@@ -33,7 +33,7 @@ class DiseaseFrame {
       frameName: "Bệnh",
       frameType: "DISEASE",
       slots,
-      source: source
+      sourceId: source.id || ""
     };
   }
 

@@ -252,8 +252,8 @@ class HistoryController {
     const fromDateStr = this.filterDateFrom ? this.filterDateFrom.value : "";
     const toDateStr = this.filterDateTo ? this.filterDateTo.value : "";
 
-    const fromTime = fromDateStr ? new Date(fromDateStr + "T00:00:00").getTime() : null;
-    const toTime = toDateStr ? new Date(toDateStr + "T23:59:59").getTime() : null;
+    const fromTime = fromDateStr ? new Date(fromDateStr + "T00:00:00+07:00").getTime() : null;
+    const toTime = toDateStr ? new Date(toDateStr + "T23:59:59.999+07:00").getTime() : null;
 
     this.filteredSessions = this.allSessions.filter(session => {
       // 1. Lọc từ khóa mã phiên hoặc bệnh
@@ -286,9 +286,12 @@ class HistoryController {
         if (cfMaxVal !== null && !isNaN(cfMaxVal) && cfPercent > cfMaxVal) return false;
       }
 
-      // 4. Lọc theo khoảng ngày
+      // 4. Lọc theo khoảng ngày (theo múi giờ UTC+7)
       if (fromTime || toTime) {
-        const sessionTime = new Date(session.timestamp || 0).getTime();
+        const parsedDate = (window.MauBaoCaoYTe && window.MauBaoCaoYTe.docThoiGianUTC)
+          ? window.MauBaoCaoYTe.docThoiGianUTC(session.timestamp)
+          : new Date(session.timestamp || 0);
+        const sessionTime = parsedDate ? parsedDate.getTime() : 0;
         if (fromTime && sessionTime < fromTime) return false;
         if (toTime && sessionTime > toTime) return false;
       }

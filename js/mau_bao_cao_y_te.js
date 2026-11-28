@@ -16,18 +16,41 @@
   }
 }(typeof self !== 'undefined' ? self : this, function () {
 
+  /**
+   * Chuẩn hóa chuỗi thời gian (hỗ trợ cả SQLite UTC "YYYY-MM-DD HH:MM:SS" không có 'Z') về Date chuẩn UTC.
+   */
+  function docThoiGianUTC(giaTri) {
+    if (!giaTri) return null;
+    if (giaTri instanceof Date) return Number.isNaN(giaTri.getTime()) ? null : giaTri;
+    if (typeof giaTri === 'number') {
+      const d = new Date(giaTri);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+    const chuoi = String(giaTri).trim();
+    if (!chuoi) return null;
+    const chuanHoa = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(chuoi)
+      ? `${chuoi.replace(' ', 'T')}Z`
+      : chuoi;
+    const d = new Date(chuanHoa);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
   function dinhDangNgayGio(isoString) {
-    if (!isoString) return new Date().toLocaleString('vi-VN');
+    const tuyChon = {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    };
+    if (!isoString) return new Date().toLocaleString('vi-VN', tuyChon);
     try {
-      const d = new Date(isoString);
-      return d.toLocaleString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
+      const d = docThoiGianUTC(isoString);
+      if (!d) return String(isoString);
+      return d.toLocaleString('vi-VN', tuyChon);
     } catch (e) {
       return isoString;
     }
@@ -586,7 +609,8 @@
   return {
     taoBaoCaoHTML,
     xuatBaoCaoPDF,
-    dinhDangNgayGio
+    dinhDangNgayGio,
+    docThoiGianUTC
   };
 
 }));

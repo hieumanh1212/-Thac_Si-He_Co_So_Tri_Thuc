@@ -25,7 +25,8 @@ class RPGVisualizer {
     this.onNodeSelect = options.onNodeSelect || null;
     this.onNodeHover = options.onNodeHover || null;
 
-    // Trạng thái mô phỏng suy diễn tiến y tế trên mạng luật RPG
+    // Trạng thái mô phỏng suy diễn y tế trên mạng luật RPG (Tiến & Lùi)
+    this.inferenceMode = "forward";
     this.firedRules = new Set();
     this.activeRuleId = null;
     this.currentTG = new Set();
@@ -194,27 +195,28 @@ class RPGVisualizer {
 
   setCase(clinicalCase) {
     this.selectedCase = clinicalCase;
-    this.firedRules = new Set();
+    this.inferenceMode = (clinicalCase && clinicalCase.mode === "backward") ? "backward" : "forward";
+    this.firedRules = new Set(clinicalCase.firedRuleIds || []);
     this.activeRuleId = null;
     this.currentTG = new Set(clinicalCase.gt || []);
+    this.thoaRules = new Set();
     this.rpgData = window.MedicalGraphAlgorithms.buildMedicalRPG(clinicalCase);
     this.buildGraph();
     this.autoFit();
   }
 
-  setSimulationState(firedRules, activeRuleId = null, tgSet = null, thoaSet = null) {
+  setSimulationState(firedRules, activeRuleId = null, tgSet = null, thoaSet = null, extra = {}) {
     this.firedRules = firedRules instanceof Set ? firedRules : new Set(firedRules || []);
     this.activeRuleId = activeRuleId;
     if (tgSet) {
       this.currentTG = tgSet instanceof Set ? tgSet : new Set(tgSet || []);
     }
     this.thoaRules = thoaSet instanceof Set ? thoaSet : new Set(thoaSet || []);
-    if (this.filterRelatedOnly) {
-      this.buildGraph();
-      this.autoFit();
-    } else {
-      this.render();
+    if (extra && extra.mode) {
+      this.inferenceMode = extra.mode;
     }
+    this.buildGraph();
+    this.render();
   }
 
   setFilterRelatedOnly(filterOnly) {
@@ -230,30 +232,38 @@ class RPGVisualizer {
     this.edges = [];
 
     const nodeMap = new Map();
+    const klSet = new Set(this.selectedCase.kl || []);
+    const gtSet = new Set(this.selectedCase.gt || []);
     let rules = this.rpgData.rules || [];
 
     if (this.filterRelatedOnly) {
-      rules = rules.filter(r => {
-        const isFired = this.firedRules.has(r.id);
-        const isActive = this.activeRuleId === r.id;
-        const isInThoa = this.thoaRules.has(r.id);
-        const isR_KL = this.rpgData.rKlIds.has(r.id);
-        const isR_GT = this.firedRules.size === 0 && this.rpgData.rGtIds.has(r.id);
-        return isFired || isActive || isInThoa || isR_KL || isR_GT;
-      });
+      const extraIds = new Set([
+        ...(this.selectedCase.firedRuleIds || []),
+        ...this.firedRules,
+        ...this.thoaRules,
+        ...(this.activeRuleId ? [this.activeRuleId] : [])
+      ]);
+      const relevantRuleIds = window.MedicalGraphAlgorithms.getRelevantRuleIds(rules, klSet, extraIds, gtSet);
+      rules = rules.filter(r => relevantRuleIds.has(r.id));
     }
 
-    // Phân chia luật chuẩn theo 3 cột của tiến trình Suy diễn TIẾN (Slide 22 & 23 TS. Nguyễn Quốc Tuấn):
-    // Cột 1: R_GT - Các luật thỏa mãn ngay từ giả thiết ban đầu (left ⊆ GT)
-    // Cột 3: R_KL - Các luật trực tiếp kết luận mục tiêu (q ⊆ KL)
-    // Cột 2: Các luật liên hệ trước trung gian (kết nối giữa R_GT và R_KL)
+    // Phân chia luật chuẩn theo các tầng từ R_GT -> Trung gian -> R_KL
     const rKlRules = rules.filter(r => this.rpgData.rKlIds.has(r.id));
     const rGtRules = rules.filter(r => this.rpgData.rGtIds.has(r.id) && !this.rpgData.rKlIds.has(r.id));
     const rMidRules = rules.filter(r => !this.rpgData.rGtIds.has(r.id) && !this.rpgData.rKlIds.has(r.id));
 
+    const hasGtCol = rGtRules.length > 0;
+    const hasMidCol = rMidRules.length > 0;
+    const hasKlCol = rKlRules.length > 0;
+
     const col1X = 190; // Cột 1: R_GT (Xuất phát)
     const col2X = 520; // Cột 2: Trung gian
-    const col3X = 850; // Cột 3: R_KL (Đích)
+    const col3X = hasMidCol ? 850 : (hasGtCol ? 640 : 450); // Co gọn khoảng cách khi không có tầng trung gian
+    this.stageHeaderPositions = {
+      gtX: hasGtCol ? col1X : null,
+      midX: hasMidCol ? col2X : null,
+      klX: hasKlCol ? col3X : null
+    };
 
     const spacingY1 = this.filterRelatedOnly ? 95 : (rGtRules.length > 5 ? 75 : 95);
     const spacingY2 = this.filterRelatedOnly ? 90 : (rMidRules.length > 5 ? 70 : 90);
@@ -263,11 +273,15 @@ class RPGVisualizer {
     const startY2 = 110;
     const startY3 = 110;
 
-    // 1. Tạo node R_GT
-    rGtRules.forEach((r, idx) => {
-      const isR_GT = true;
+    const createRuleNode = (r, idx, stage, x, spacingY, startY) => {
+      const isR_GT = this.rpgData.rGtIds.has(r.id);
       const isR_KL = this.rpgData.rKlIds.has(r.id);
-      const kcToR_KL = window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, this.rpgData.rKlIds, this.rpgData.edges);
+      const kcToR_KL = isR_KL
+        ? 0
+        : window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, this.rpgData.rKlIds, this.rpgData.edges);
+      const kcFromR_GT = isR_GT
+        ? 0
+        : window.MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(r.id, this.rpgData.rGtIds, this.rpgData.edges);
 
       const node = {
         id: r.id,
@@ -280,95 +294,57 @@ class RPGVisualizer {
         isR_GT,
         isR_KL,
         kcToR_KL,
-        stage: 1,
-        x: col1X,
-        y: startY1 + idx * spacingY1,
+        kcFromR_GT,
+        stage,
+        x,
+        y: startY + idx * spacingY,
         radius: 28
       };
-
       this.nodes.push(node);
       nodeMap.set(r.id, node);
-    });
+    };
 
-    // 2. Tạo node luật trung gian
+    // 1. Tạo node R_GT
+    rGtRules.forEach((r, idx) => createRuleNode(r, idx, 1, col1X, spacingY1, startY1));
+
+    // 2. Tạo node luật trung gian (căn chỉnh X nếu có chuỗi luật trung gian nhiều bước)
     rMidRules.forEach((r, idx) => {
-      const isR_GT = false;
-      const isR_KL = false;
-      const kcToR_KL = window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, this.rpgData.rKlIds, this.rpgData.edges);
-
-      const node = {
-        id: r.id,
-        label: r.id,
-        name: r.name,
-        description: r.description,
-        ruleData: r,
-        premises: r.premises,
-        conclusion: r.conclusion,
-        isR_GT,
-        isR_KL,
-        kcToR_KL,
-        stage: 2,
-        x: col2X,
-        y: startY2 + idx * spacingY2,
-        radius: 28
-      };
-
-      this.nodes.push(node);
-      nodeMap.set(r.id, node);
+      const kcFromGT = window.MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(r.id, this.rpgData.rGtIds, this.rpgData.edges);
+      const kcToKL = window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, this.rpgData.rKlIds, this.rpgData.edges);
+      let midX = col2X;
+      if (kcFromGT !== Infinity && kcToKL !== Infinity && kcFromGT + kcToKL > 2) {
+        midX = col1X + (col3X - col1X) * (kcFromGT / (kcFromGT + kcToKL));
+      }
+      createRuleNode(r, idx, 2, midX, spacingY2, startY2);
     });
 
     // 3. Tạo node R_KL
-    rKlRules.forEach((r, idx) => {
-      const isR_GT = this.rpgData.rGtIds.has(r.id);
-      const isR_KL = true;
-      const kcToR_KL = 0;
+    rKlRules.forEach((r, idx) => createRuleNode(r, idx, 3, col3X, spacingY3, startY3));
 
-      const node = {
-        id: r.id,
-        label: r.id,
-        name: r.name,
-        description: r.description,
-        ruleData: r,
-        premises: r.premises,
-        conclusion: r.conclusion,
-        isR_GT,
-        isR_KL,
-        kcToR_KL,
-        stage: 3,
-        x: col3X,
-        y: startY3 + idx * spacingY3,
-        radius: 28
-      };
-
-      this.nodes.push(node);
-      nodeMap.set(r.id, node);
-    });
-
-    // 3. Tạo các cung giữa các luật
+    // 4. Tạo các cung giữa các luật (giữ trọn mạch liên kết, tách độ cong nếu trùng cặp)
+    const edgeGroups = new Map();
     this.rpgData.edges.forEach(e => {
       const fromNode = nodeMap.get(e.from);
       const toNode = nodeMap.get(e.to);
-      if (fromNode && toNode) {
-        if (this.filterRelatedOnly) {
-          const isFromFired = this.firedRules.has(e.from);
-          const isFromActive = this.activeRuleId === e.from;
-          const isFromThoa = this.thoaRules.has(e.from);
-          const isToActive = this.activeRuleId === e.to;
-          const isToFired = this.firedRules.has(e.to);
-          const isToThoa = this.thoaRules.has(e.to);
-          const isFromInitial = this.firedRules.size === 0 && this.rpgData.rGtIds.has(e.from);
-          if (!isFromFired && !isFromActive && !isFromThoa && !isToActive && !isToFired && !isToThoa && !isFromInitial) {
-            return;
-          }
-        }
-        this.edges.push({
-          from: fromNode,
-          to: toNode,
-          connectorFact: e.connectorFact,
-          connectorName: e.connectorName,
-          label: e.connectorFact
-        });
-      }
+      if (!fromNode || !toNode) return;
+      const key = `${fromNode.id}->${toNode.id}`;
+      if (!edgeGroups.has(key)) edgeGroups.set(key, []);
+      edgeGroups.get(key).push({
+        from: fromNode,
+        to: toNode,
+        connectorFact: e.connectorFact,
+        connectorName: e.connectorName,
+        label: e.connectorFact
+      });
+    });
+
+    edgeGroups.forEach(group => {
+      const count = group.length;
+      group.forEach((edge, idx) => {
+        edge.parallelIndex = idx;
+        edge.parallelCount = count;
+        this.edges.push(edge);
+      });
     });
   }
 
@@ -436,13 +412,50 @@ class RPGVisualizer {
     ctx.fillStyle = isLight ? "#475569" : "#94a3b8";
     ctx.textAlign = "center";
 
-    // Cột 1
-    ctx.fillText("TẬP XUẤT PHÁT: R_GT (left ⊆ GT)", 190, 45);
-    // Cột 2
-    ctx.fillText("CÁC LUẬT LIÊN HỆ TRƯỚC TRUNG GIAN", 520, 45);
-    // Cột 3
-    ctx.fillText("TẬP KẾT LUẬN: R_KL (q ⊆ KL)", 850, 45);
+    const pos = this.stageHeaderPositions || { gtX: 190, midX: 520, klX: 850 };
+    if (this.inferenceMode === "backward") {
+      if (pos.gtX !== null) ctx.fillText("TẬP NGUỒN: R_GT (left ⊆ GT)", pos.gtX, 45);
+      if (pos.midX !== null) ctx.fillText("LUẬT TRUNG GIAN (TRUY LÙI)", pos.midX, 45);
+      if (pos.klX !== null) ctx.fillText("MỤC TIÊU TRUY VẾT: R_KL (q ⊆ KL)", pos.klX, 45);
+    } else {
+      if (pos.gtX !== null) ctx.fillText("TẬP XUẤT PHÁT: R_GT (left ⊆ GT)", pos.gtX, 45);
+      if (pos.midX !== null) ctx.fillText("CÁC LUẬT LIÊN HỆ TRƯỚC TRUNG GIAN", pos.midX, 45);
+      if (pos.klX !== null) ctx.fillText("TẬP KẾT LUẬN: R_KL (q ⊆ KL)", pos.klX, 45);
+    }
     ctx.restore();
+  }
+
+  _computeEdgeCurveOffset(from, to, edge) {
+    const startX = from.x + from.radius;
+    const endX = to.x - to.radius - 5;
+    const minSpanX = Math.min(from.x, to.x) + 18;
+    const maxSpanX = Math.max(from.x, to.x) - 18;
+
+    const parallelCount = edge.parallelCount || 1;
+    const parallelIndex = edge.parallelIndex || 0;
+    let curveOffset = parallelCount > 1 ? (parallelIndex - (parallelCount - 1) / 2) * 38 : 0;
+
+    // Tránh đè qua đỉnh trung gian (vd cạnh vượt tầng từ R_GT -> R_KL đi ngang qua nút ở giữa)
+    const blockingNodes = this.nodes.filter(n =>
+      n.id !== from.id && n.id !== to.id && n.x > minSpanX && n.x < maxSpanX
+    );
+    if (blockingNodes.length > 0 && endX > startX) {
+      const midX = (startX + endX) * 0.5;
+      const baseMidY = (from.y + to.y) * 0.5;
+      const candMidY = baseMidY + 0.75 * curveOffset;
+      const collides = blockingNodes.some(n =>
+        Math.abs(midX - n.x) < n.radius + 65 && Math.abs(candMidY - n.y) < n.radius + 36
+      );
+      if (collides) {
+        const minObsY = Math.min(...blockingNodes.map(n => n.y - n.radius));
+        const maxObsY = Math.max(...blockingNodes.map(n => n.y + n.radius));
+        const goAbove = Math.abs(baseMidY - minObsY) <= Math.abs(maxObsY - baseMidY);
+        const stagger = (parallelIndex - (parallelCount - 1) / 2) * 28;
+        const targetMidY = goAbove ? (minObsY - 58 - Math.abs(stagger)) : (maxObsY + 58 + Math.abs(stagger));
+        curveOffset = (targetMidY - baseMidY) / 0.75;
+      }
+    }
+    return curveOffset;
   }
 
   drawEdge(ctx, edge, isLight = false) {
@@ -451,10 +464,9 @@ class RPGVisualizer {
 
     const isSelectedEdge = this.selectedNode && (edge.from.id === this.selectedNode.id || edge.to.id === this.selectedNode.id);
     const isHoveredEdge = this.hoveredNode && (edge.from.id === this.hoveredNode.id || edge.to.id === this.hoveredNode.id);
-    const isPathToGoal = from.isR_GT && to.isR_KL;
     const isFromFired = this.firedRules.has(edge.from.id);
     const isEdgeActive = isFromFired && (this.activeRuleId === edge.to.id || this.firedRules.has(edge.to.id));
-    const isHighlighted = isSelectedEdge || isHoveredEdge || isPathToGoal || isEdgeActive;
+    const isHighlighted = isSelectedEdge || isHoveredEdge || isEdgeActive;
 
     ctx.save();
 
@@ -463,10 +475,12 @@ class RPGVisualizer {
     const endX = to.x - to.radius - 5;
     const endY = to.y;
 
+    const curveOffset = this._computeEdgeCurveOffset(from, to, edge);
+
     const cp1X = startX + (endX - startX) * 0.5;
-    const cp1Y = startY;
+    const cp1Y = startY + curveOffset;
     const cp2X = startX + (endX - startX) * 0.5;
-    const cp2Y = endY;
+    const cp2Y = endY + curveOffset;
 
     ctx.beginPath();
     ctx.moveTo(startX, startY);
@@ -495,10 +509,10 @@ class RPGVisualizer {
     const arrowColor = isEdgeActive ? "#10b981" : (isHighlighted ? "#38bdf8" : (isLight ? "#475569" : "#94a3b8"));
     this.drawArrowHeadAt(ctx, endX, endY, arrowAngle, arrowColor);
 
-    // Nhãn hội chứng cầu nối trên cung
+    // Nhãn hội chứng cầu nối tại điểm giữa Bezier B(0.5)
     if (edge.connectorFact) {
-      const midX = (startX + endX) / 2;
-      const midY = (startY + endY) / 2;
+      const midX = 0.125 * startX + 0.375 * cp1X + 0.375 * cp2X + 0.125 * endX;
+      const midY = 0.125 * startY + 0.375 * cp1Y + 0.375 * cp2Y + 0.125 * endY;
       this.drawEdgeLabel(ctx, edge.connectorFact, midX, midY, isLight, isHighlighted, isEdgeActive);
     }
 
@@ -640,10 +654,13 @@ class RPGVisualizer {
       ctx.fillText(node.label, node.x, node.y);
     }
 
-    // 5. Badge khoảng cách heuristic KC(R, R_KL)
-    const kcText = node.kcToR_KL === Infinity ? "h^ = ∞" : `h^ = ${node.kcToR_KL}`;
+    // 5. Badge khoảng cách heuristic theo chế độ Tiến / Lùi
+    const kcVal = this.inferenceMode === "backward" ? node.kcFromR_GT : node.kcToR_KL;
+    const kcText = this.inferenceMode === "backward"
+      ? (kcVal === Infinity ? "h = ∞" : `h = ${kcVal}`)
+      : (kcVal === Infinity ? "h^ = ∞" : `h^ = ${kcVal}`);
     ctx.font = "bold 10px 'Segoe UI Symbol', 'Segoe UI', Arial, sans-serif";
-    ctx.fillStyle = isFired ? "#10b981" : (node.kcToR_KL === 0 ? "#10b981" : (node.kcToR_KL === Infinity ? "#94a3b8" : "#38bdf8"));
+    ctx.fillStyle = isFired ? "#10b981" : (kcVal === 0 ? "#10b981" : (kcVal === Infinity ? "#94a3b8" : "#38bdf8"));
     ctx.textAlign = "center";
     ctx.fillText(kcText, node.x, node.y + node.radius + 15);
 
@@ -718,7 +735,9 @@ class RPGVisualizer {
     ctx.save();
     const line1 = `Luật Y tế: [${node.id}] - ${node.name}`;
     const line2 = `Nội dung: ${(node.premises || []).join(" ∧ ")} → ${node.conclusion}`;
-    const line3 = `Độ đo Heuristic: h^(${node.id}) = KC(${node.id}, R_KL) = ${node.kcToR_KL === Infinity ? "∞" : node.kcToR_KL} bước tới bệnh kết luận`;
+    const line3 = this.inferenceMode === "backward"
+      ? `Heuristic Lùi: h(${node.id}) = KC(R_GT, ${node.id}) = ${node.kcFromR_GT === Infinity ? "∞" : node.kcFromR_GT} bước từ R_GT`
+      : `Heuristic Tiến: h^(${node.id}) = KC(${node.id}, R_KL) = ${node.kcToR_KL === Infinity ? "∞" : node.kcToR_KL} bước tới R_KL`;
 
     ctx.font = "12px sans-serif";
     const maxW = Math.max(

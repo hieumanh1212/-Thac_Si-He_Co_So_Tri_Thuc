@@ -588,8 +588,9 @@ class MedicalGraphAlgorithms {
   }
 
   /**
-   * Tái hiện đúng chuỗi luật thực tế đã kích hoạt từ phân hệ Chẩn đoán (ForwardChainingEngine.infer)
-   * Giúp đồng bộ 100% kết quả Chẩn đoán (bao gồm hội chứng trung gian & đa luật CF) lên đồ thị RPG/FPG.
+   * Tái hiện đúng chuỗi luật & chu kỳ thực tế đã thực thi từ phân hệ Chẩn đoán
+   * (Hỗ trợ cả ForwardChainingEngine MYCIN CF theo từng cycle lẫn BackwardChainingEngine WHY/CF)
+   * Giúp đồng nhất 100% kết quả, từng chu kỳ và vết luật từ Chẩn đoán lên đồ thị RPG/FPG.
    */
   static simulateDiagnosisReplay(selectedCase, graphType = "rpg", customKB = null) {
     if (!selectedCase) return { success: false, steps: [], finalVET: [], finalTG: [], isGoalReached: false };
@@ -602,82 +603,290 @@ class MedicalGraphAlgorithms {
     const fpgData = graphType === "fpg" ? this.buildMedicalFPG(selectedCase, kb) : null;
     const rpgData = graphType === "rpg" ? this.buildMedicalRPG(selectedCase, kb) : null;
 
-    // Thu thập danh sách luật đã kích hoạt theo đúng thứ tự (ưu tiên sinh hội chứng trung gian trước)
-    const rawFired = Array.isArray(selectedCase.firedRules) && selectedCase.firedRules.length > 0
-      ? selectedCase.firedRules.map(item => (typeof item === "string" ? item : (item.ruleId || item.id))).filter(Boolean)
-      : (selectedCase.firedRuleIds || []);
-    const uniqueFired = Array.from(new Set(rawFired)).filter(id => ruleMap.has(id));
+    const evalRule = (r, extra = {}) => {
+      const kc = graphType === "fpg"
+        ? this.calculateFPGDistanceToKL(r.conclusion, klSet, fpgData.edges)
+        : this.calculateRPGDistanceToR_KL(r.id, rpgData.rKlIds, rpgData.edges);
+      return {
+        rule: r,
+        ruleId: r.id,
+        ruleName: r.name,
+        conclusion: r.conclusion,
+        kc,
+        ...extra
+      };
+    };
 
-    // Sắp xếp lại theo phụ thuộc nhân quả (luật sinh tiền đề đi trước)
-    const orderedFired = [];
-    const simTG = new Set(gtSet);
-    const remainingFired = [...uniqueFired];
-    while (remainingFired.length > 0) {
-      const idx = remainingFired.findIndex(id => {
-        const r = ruleMap.get(id);
-        return r && (r.premises || []).every(p => simTG.has(p));
+    const loc = (t, rList) => rList.filter(r => (r.premises || []).length > 0 && (r.premises || []).every(p => t.has(p)));
+
+    // --- NHÁNH 1: TÁI HIỆN SUY DIỄN LÙI TỪ CHẨN ĐOÁN (BackwardChainingEngine.evaluateHypothesis) ---
+    if (selectedCase.diagnosisOriginMode === "backward" && selectedCase.backwardInfo) {
+      const bInfo = selectedCase.backwardInfo;
+      const targetDisId = bInfo.targetDiseaseId || (selectedCase.kl && selectedCase.kl[0]) || "";
+      const involvedSet = new Set(bInfo.involvedRuleIds || []);
+      const satisfiedList = Array.isArray(bInfo.satisfiedRules) && bInfo.satisfiedRules.length > 0
+        ? bInfo.satisfiedRules
+        : (bInfo.firedRuleIds || []).map(id => ({ ruleId: id }));
+      const satisfiedMap = new Map(satisfiedList.map(s => [s.ruleId, s]));
+      const missingLeafIds = Array.isArray(bInfo.missingSymptomIds) ? bInfo.missingSymptomIds : [];
+
+      const tg = new Set(gtSet);
+      const vet = [];
+      const steps = [];
+
+      const goalCandidates = rules.filter(r => r.conclusion === targetDisId || involvedSet.has(r.id) || satisfiedMap.has(r.id));
+      const directGoalRules = goalCandidates.filter(r => r.conclusion === targetDisId);
+      const subGoalRules = goalCandidates.filter(r => r.conclusion !== targetDisId);
+
+      steps.push({
+        cycle: 0,
+        mode: "diagnosis",
+        diagnosisSubMode: "backward",
+        currentGoal: targetDisId,
+        stepName: "Khởi tạo Lùi (KT)",
+        TG: Array.from(tg),
+        R: goalCandidates.map(r => r.id),
+        THOA: directGoalRules.map(r => r.id),
+        VET: [],
+        GOALS: targetDisId ? [targetDisId] : [],
+        MISSING: [],
+        evaluations: directGoalRules.map(r => evalRule(r)),
+        selectedRule: null,
+        selectedRules: [],
+        isGoalReached: false,
+        message: `Khởi tạo Kiểm chứng Lùi từ Chẩn đoán cho mục tiêu [${targetDisId}]. Đã có GT = {${Array.from(tg).join(", ")}}.`
       });
-      const pickedIdx = idx >= 0 ? idx : 0;
-      const pickedId = remainingFired.splice(pickedIdx, 1)[0];
-      orderedFired.push(pickedId);
-      const r = ruleMap.get(pickedId);
-      if (r && r.conclusion) simTG.add(r.conclusion);
+
+      const phases = [];
+      if (subGoalRules.length > 0) {
+        phases.push({ label: "Chu kỳ 1 (Kiểm chứng Hội chứng trung gian)", rules: subGoalRules });
+      }
+      if (directGoalRules.length > 0) {
+        phases.push({ label: `Chu kỳ ${phases.length + 1} (Kiểm chứng Luật bệnh đích ${targetDisId})`, rules: directGoalRules });
+      }
+
+      phases.forEach((ph, idx) => {
+        const newlyFired = [];
+        const phaseMissing = new Set();
+        const evals = ph.rules.map(r => {
+          const isSat = satisfiedMap.has(r.id) || (r.premises || []).every(p => tg.has(p));
+          const satMeta = satisfiedMap.get(r.id);
+          const missingPrems = (r.premises || []).filter(p => !tg.has(p));
+          missingPrems.forEach(p => { if (missingLeafIds.includes(p) || !rules.some(other => other.conclusion === p)) phaseMissing.add(p); });
+          if (isSat) {
+            newlyFired.push(r);
+          }
+          return evalRule(r, {
+            outputCF: satMeta ? satMeta.outputCF : undefined,
+            missingPremises: missingPrems,
+            missingCount: missingPrems.length
+          });
+        });
+
+        newlyFired.forEach(r => {
+          if (!vet.includes(r.id)) vet.push(r.id);
+          if (r.conclusion) tg.add(r.conclusion);
+        });
+
+        const isLast = idx === phases.length - 1;
+        const stepMissing = isLast ? missingLeafIds : Array.from(phaseMissing);
+        const cfPct = Math.round((bInfo.currentCF || 0) * 100);
+        const isConfirmed = bInfo.status === "CONFIRMED" || (klSet.size > 0 && Array.from(klSet).every(k => tg.has(k)));
+        const selectedIds = newlyFired.map(r => r.id);
+
+        steps.push({
+          cycle: idx + 1,
+          mode: "diagnosis",
+          diagnosisSubMode: "backward",
+          currentGoal: targetDisId,
+          stepName: ph.label,
+          selectedRule: selectedIds[selectedIds.length - 1] || null,
+          selectedRules: selectedIds,
+          evaluations: evals,
+          TG: Array.from(tg),
+          R: goalCandidates.filter(r => !vet.includes(r.id)).map(r => r.id),
+          THOA: ph.rules.map(r => r.id),
+          VET: [...vet],
+          GOALS: isConfirmed ? [] : [targetDisId],
+          MISSING: stepMissing,
+          isGoalReached: isLast ? isConfirmed : false,
+          message: isLast
+            ? `Chẩn đoán Lùi [${targetDisId}]: ${bInfo.status} (CF=${cfPct}%), thỏa ${newlyFired.length}/${ph.rules.length} luật${stepMissing.length > 0 ? `, còn thiếu (WHY): {${stepMissing.join(", ")}}` : ""}.`
+            : `Kiểm chứng ${ph.rules.length} luật trung gian: thỏa {${selectedIds.join(", ") || "∅"}}.`
+        });
+      });
+
+      const isGoalReached = bInfo.status === "CONFIRMED" || (klSet.size > 0 && Array.from(klSet).every(k => tg.has(k)));
+      return {
+        success: isGoalReached,
+        mode: "diagnosis",
+        diagnosisSubMode: "backward",
+        backwardStatus: bInfo.status,
+        diagnosisCF: bInfo.currentCF,
+        status: bInfo.status === "CONFIRMED" ? "Đúng (CONFIRMED)" : (bInfo.status === "REFUTED" ? "REFUTED" : "Cần thêm dữ kiện (WHY)"),
+        steps,
+        finalVET: vet,
+        finalTG: Array.from(tg),
+        missingFacts: missingLeafIds,
+        isGoalReached,
+        totalCycles: phases.length
+      };
     }
 
-    const evalRule = (r) => {
-      if (graphType === "fpg") {
-        const kc = this.calculateFPGDistanceToKL(r.conclusion, klSet, fpgData.edges);
-        return { rule: r, ruleId: r.id, conclusion: r.conclusion, kc };
+    // --- NHÁNH 2: TÁI HIỆN SUY DIỄN TIẾN CF TỪ CHẨN ĐOÁN (ForwardChainingEngine.infer) ---
+    const firedEntries = [];
+    const seenIds = new Set();
+    if (Array.isArray(selectedCase.firedRules) && selectedCase.firedRules.length > 0) {
+      selectedCase.firedRules.forEach(item => {
+        const id = typeof item === "string" ? item : (item.ruleId || item.id);
+        if (!id || seenIds.has(id) || !ruleMap.has(id)) return;
+        seenIds.add(id);
+        firedEntries.push(typeof item === "string"
+          ? { ruleId: id, cycle: 0 }
+          : { ...item, ruleId: id });
+      });
+    } else {
+      (selectedCase.firedRuleIds || []).forEach(id => {
+        if (!id || seenIds.has(id) || !ruleMap.has(id)) return;
+        seenIds.add(id);
+        firedEntries.push({ ruleId: id, cycle: 0 });
+      });
+    }
+
+    // Lọc các luật đóng góp cho bệnh KL đang xem (giữ toàn bộ nếu chưa có luật nào chạm KL)
+    let relevantEntries = firedEntries;
+    if (klSet.size > 0 && firedEntries.length > 0) {
+      const neededFacts = new Set(klSet);
+      const closureIds = new Set();
+      let changed = true;
+      while (changed) {
+        changed = false;
+        firedEntries.forEach(entry => {
+          const r = ruleMap.get(entry.ruleId);
+          if (r && neededFacts.has(r.conclusion) && !closureIds.has(r.id)) {
+            closureIds.add(r.id);
+            (r.premises || []).forEach(p => neededFacts.add(p));
+            changed = true;
+          }
+        });
       }
-      const kc = this.calculateRPGDistanceToR_KL(r.id, rpgData.rKlIds, rpgData.edges);
-      return { rule: r, ruleId: r.id, ruleName: r.name, conclusion: r.conclusion, kc };
-    };
+      if (closureIds.size > 0) {
+        relevantEntries = firedEntries.filter(e => closureIds.has(e.ruleId));
+      }
+    }
+
+    // Nhóm các luật theo đúng cycle thực tế của ForwardChainingEngine.infer()
+    const hasRealCycles = relevantEntries.some(e => Number(e.cycle) > 0);
+    const cycleBuckets = [];
+    if (hasRealCycles) {
+      const byCycle = new Map();
+      relevantEntries.forEach(entry => {
+        const c = Number(entry.cycle) > 0 ? Number(entry.cycle) : 1;
+        if (!byCycle.has(c)) byCycle.set(c, []);
+        byCycle.get(c).push(entry);
+      });
+      Array.from(byCycle.keys()).sort((a, b) => a - b).forEach(c => {
+        cycleBuckets.push({ cycleNum: c, entries: byCycle.get(c) });
+      });
+    } else {
+      // Fallback theo từng chu kỳ đồng bộ nếu dữ liệu lịch sử cũ chưa ghi trường cycle
+      const simTG = new Set(gtSet);
+      let remaining = [...relevantEntries];
+      let c = 1;
+      while (remaining.length > 0) {
+        const ready = remaining.filter(e => {
+          const r = ruleMap.get(e.ruleId);
+          return r && (r.premises || []).every(p => simTG.has(p));
+        });
+        const batch = ready.length > 0 ? ready : [remaining[0]];
+        cycleBuckets.push({ cycleNum: c++, entries: batch });
+        const batchSet = new Set(batch.map(b => b.ruleId));
+        remaining = remaining.filter(e => !batchSet.has(e.ruleId));
+        batch.forEach(b => {
+          const r = ruleMap.get(b.ruleId);
+          if (r && r.conclusion) simTG.add(r.conclusion);
+        });
+      }
+    }
 
     const tg = new Set(gtSet);
     const vet = [];
     let remRules = [...rules];
-    const loc = (t, rList) => rList.filter(r => (r.premises || []).length > 0 && (r.premises || []).every(p => t.has(p)));
 
     const steps = [];
     const initThoa = loc(tg, remRules);
     steps.push({
       cycle: 0,
       mode: "diagnosis",
+      diagnosisSubMode: "forward",
       stepName: "Khởi tạo (KT)",
       TG: Array.from(tg),
       R: remRules.map(r => r.id),
       THOA: initThoa.map(r => r.id),
       VET: [],
-      evaluations: initThoa.map(evalRule),
+      evaluations: initThoa.map(r => evalRule(r)),
       selectedRule: null,
+      selectedRules: [],
       isGoalReached: klSet.size > 0 && Array.from(klSet).every(k => tg.has(k)),
-      message: `Khởi tạo ca Chẩn đoán: GT = {${Array.from(tg).join(", ")}}.`
+      message: `Khởi tạo ca Chẩn đoán MYCIN CF: GT = {${Array.from(tg).join(", ")}}.`
     });
 
-    orderedFired.forEach((ruleId, idx) => {
-      const r = ruleMap.get(ruleId);
-      if (!r) return;
-      const curThoa = loc(tg, remRules);
-      const evals = (curThoa.some(x => x.id === r.id) ? curThoa : [r, ...curThoa]).map(evalRule);
-      vet.push(r.id);
-      remRules = remRules.filter(x => x.id !== r.id);
-      if (r.conclusion) tg.add(r.conclusion);
-      const nextThoa = loc(tg, remRules);
+    cycleBuckets.forEach((bucket, idx) => {
+      const snapshotThoa = loc(tg, remRules);
+      const metaById = new Map(bucket.entries.map(e => [e.ruleId, e]));
+      const cycleRuleObjs = bucket.entries.map(e => ruleMap.get(e.ruleId)).filter(Boolean);
+      const evalCandidates = [...snapshotThoa];
+      cycleRuleObjs.forEach(r => {
+        if (!evalCandidates.some(x => x.id === r.id)) evalCandidates.push(r);
+      });
+
+      const evals = evalCandidates.map(r => {
+        const meta = metaById.get(r.id);
+        return evalRule(r, {
+          outputCF: meta ? meta.outputCF : undefined,
+          formulaStr: meta ? meta.formulaStr : undefined
+        });
+      });
+
+      const firedIdsInCycle = [];
+      cycleRuleObjs.forEach(r => {
+        firedIdsInCycle.push(r.id);
+        if (!vet.includes(r.id)) vet.push(r.id);
+        if (r.conclusion) tg.add(r.conclusion);
+      });
+      const firedSetInCycle = new Set(firedIdsInCycle);
+      remRules = remRules.filter(x => !firedSetInCycle.has(x.id));
+
       const isGoal = klSet.size > 0 && Array.from(klSet).every(k => tg.has(k));
+      const detailSummary = cycleRuleObjs.map(r => {
+        const meta = metaById.get(r.id);
+        const cfStr = meta && meta.outputCF !== undefined ? ` (CF=${meta.outputCF})` : "";
+        return `${r.id} → ${r.conclusion}${cfStr}`;
+      }).join("; ");
+
+      const isLastBucket = idx === cycleBuckets.length - 1;
+      const disMeta = isLastBucket && Array.isArray(selectedCase.results)
+        ? selectedCase.results.find(res => klSet.has(res.diseaseId))
+        : null;
+      const combinedSuffix = disMeta && disMeta.finalCF !== undefined
+        ? ` | Tổng CF(${disMeta.diseaseId}) = ${Math.round(disMeta.finalCF * 100)}% (${disMeta.finalCF}).`
+        : "";
 
       steps.push({
-        cycle: idx + 1,
+        cycle: bucket.cycleNum,
         mode: "diagnosis",
-        stepName: `Chu kỳ ${idx + 1}`,
-        selectedRule: r.id,
-        selectedRuleObj: r,
+        diagnosisSubMode: "forward",
+        stepName: `Chu kỳ ${bucket.cycleNum}`,
+        selectedRule: firedIdsInCycle[firedIdsInCycle.length - 1] || null,
+        selectedRules: firedIdsInCycle,
+        selectedRuleObj: cycleRuleObjs[cycleRuleObjs.length - 1] || null,
         evaluations: evals,
         TG: Array.from(tg),
         R: remRules.map(x => x.id),
-        THOA: nextThoa.map(x => x.id),
+        THOA: snapshotThoa.map(x => x.id),
         VET: [...vet],
         isGoalReached: isGoal,
-        message: `Chẩn đoán kích hoạt [${r.id}] -> ${r.conclusion}.`
+        message: `Chu kỳ ${bucket.cycleNum} (Chẩn đoán CF): Kích hoạt [${detailSummary}]${combinedSuffix}`
       });
     });
 
@@ -685,12 +894,13 @@ class MedicalGraphAlgorithms {
     return {
       success: isGoalReached,
       mode: "diagnosis",
-      status: isGoalReached ? "Đúng" : "Sai",
+      diagnosisSubMode: "forward",
+      status: isGoalReached ? "Đúng" : (vet.length > 0 ? "Chưa chạm bệnh đích (mới đạt hội chứng/trung gian)" : "Sai"),
       steps,
       finalVET: vet,
       finalTG: Array.from(tg),
       isGoalReached,
-      totalCycles: orderedFired.length
+      totalCycles: cycleBuckets.length
     };
   }
 }

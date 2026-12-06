@@ -1810,6 +1810,27 @@ class DiagnosisController {
     `;
   }
 
+  // Thanh nút xem đồ thị RPG/FPG khi không có khung hội chứng trung gian (khung đó đã có sẵn 2 nút này)
+  _renderQuickGraphBar() {
+    return `
+      <div class="chain-pipeline-banner" style="padding: 0.75rem 1.15rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+        <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">
+          <i class="fa-solid fa-diagram-project" style="color: var(--color-primary); margin-right: 0.4rem;"></i>Xem đường suy diễn của bệnh dẫn đầu trên đồ thị
+        </span>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="btn-toggle-chain-detail btn-quick-view-rpg" style="cursor: pointer;" title="Xem đường suy diễn trên Đồ thị mạng luật RPG">
+            <i class="fa-solid fa-project-diagram"></i>
+            <span>Xem Đồ thị RPG</span>
+          </button>
+          <button type="button" class="btn-toggle-chain-detail btn-quick-view-fpg" style="cursor: pointer; background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #38bdf8;" title="Xem lan truyền sự kiện trên Đồ thị FPG">
+            <i class="fa-solid fa-diagram-successor"></i>
+            <span>Xem Đồ thị FPG</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   /* --- 6. RENDER KẾT QUẢ CHẨN ĐOÁN CAO CẤP (CLINICAL SHOWCASE) --- */
   renderResults(result) {
     const targetContainer = this.paneForward || this.resultsContainer;
@@ -1852,7 +1873,7 @@ class DiagnosisController {
     }
 
     targetContainer.innerHTML = `
-      ${intermediateHtml}
+      ${intermediateHtml || this._renderQuickGraphBar()}
       <div class="result-card-list">
         ${result.results.map((item, index) => {
       const isTop = index === 0;
@@ -2091,18 +2112,6 @@ class DiagnosisController {
                   <i class="fa-solid fa-file-shield"></i>
                   <span>${dis.reference || 'Hướng dẫn chẩn đoán - Bộ Y Tế'}</span>
                 </div>
-
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                  <button class="btn-card-action btn-action-backward btn-backward-query" data-disease-id="${dis.id || item.diseaseId}" title="Chuyển sang tab Suy diễn lùi (WHY) để kiểm chứng giả thuyết">
-                    <i class="fa-solid fa-bullseye"></i> Suy diễn lùi (WHY)
-                  </button>
-                  <button class="btn-card-action btn-action-graph btn-focus-graph" data-disease-id="${dis.id || item.diseaseId}" title="Xem đường suy diễn trên đồ thị RPG">
-                    <i class="fa-solid fa-project-diagram"></i> Đồ thị RPG
-                  </button>
-                  <button class="btn-card-action btn-action-graph btn-focus-fpg" data-disease-id="${dis.id || item.diseaseId}" title="Xem lan truyền sự kiện trên đồ thị FPG" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #38bdf8;">
-                    <i class="fa-solid fa-diagram-successor"></i> Đồ thị FPG
-                  </button>
-                </div>
               </div>
 
             </div>
@@ -2110,27 +2119,6 @@ class DiagnosisController {
     }).join("")}
       </div>
     `;
-
-    targetContainer.querySelectorAll(".btn-backward-query").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        const disId = e.currentTarget.getAttribute("data-disease-id");
-        this.switchInferTab("backward", disId);
-      });
-    });
-
-    targetContainer.querySelectorAll(".btn-focus-graph").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        const disId = e.currentTarget.getAttribute("data-disease-id");
-        if (this.onFocusGraph) this.onFocusGraph(disId, "forward");
-      });
-    });
-
-    targetContainer.querySelectorAll(".btn-focus-fpg").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        const disId = e.currentTarget.getAttribute("data-disease-id");
-        if (this.onFocusFpg) this.onFocusFpg(disId, "forward");
-      });
-    });
 
     const btnQuickRpg = targetContainer.querySelector(".btn-quick-view-rpg");
     if (btnQuickRpg) {

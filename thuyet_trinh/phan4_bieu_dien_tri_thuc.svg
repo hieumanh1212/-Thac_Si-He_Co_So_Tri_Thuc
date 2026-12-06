@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="mui" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Đầu trang chung -->
+  <text x="80" y="134" font-size="52" font-weight="800" fill="#0F172A">Biểu diễn tri thức</text>
+  <text x="80" y="178" font-size="26" fill="#475569">Ba hình thức biểu diễn được kết hợp trong cơ sở tri thức</text>
+
+  <!-- ===== CỘT 1: LUẬT SINH ===== -->
+  <rect x="80" y="225" width="570" height="795" rx="22" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <circle cx="132" cy="276" r="26" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+  <text x="132" y="285" text-anchor="middle" font-size="24" font-weight="800" fill="#B45309">1</text>
+  <text x="172" y="272" font-size="29" font-weight="800" fill="#0F172A">Luật sinh</text>
+  <text x="172" y="302" font-size="20" fill="#64748B">(Production rule)</text>
+
+  <rect x="108" y="330" width="514" height="380" rx="16" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+  <text x="130" y="368" font-size="22" font-weight="800" fill="#92400E">Luật R01</text>
+  <g font-size="22" fill="#1E293B">
+    <text x="130" y="410"><tspan font-weight="800" fill="#2563EB">NẾU</tspan>  Sốt cao đột ngột</text>
+    <text x="130" y="446"><tspan font-weight="800" fill="#2563EB">VÀ</tspan>   Đau đầu vùng trán</text>
+    <text x="130" y="482"><tspan font-weight="800" fill="#2563EB">VÀ</tspan>   Đau nhức hai hốc mắt</text>
+    <text x="130" y="518"><tspan font-weight="800" fill="#2563EB">VÀ</tspan>   Đau mỏi cơ, khớp</text>
+    <text x="130" y="566"><tspan font-weight="800" fill="#059669">THÌ</tspan>  Sốt xuất huyết Dengue</text>
+  </g>
+  <line x1="130" y1="592" x2="600" y2="592" stroke="#FCD34D" stroke-width="2"/>
+  <text x="130" y="630" font-size="21" fill="#1E293B"><tspan font-weight="800">Độ tin cậy luật:</tspan> CF = 0,85</text>
+  <text x="130" y="668" font-size="21" fill="#1E293B"><tspan font-weight="800">Căn cứ:</tspan> QĐ 2760/QĐ-BYT</text>
+
+  <g font-size="21" fill="#334155">
+    <text x="108" y="766">• Tiền đề là các triệu chứng, nối bằng VÀ</text>
+    <text x="108" y="806">• Kết luận là một bệnh (hoặc hội chứng)</text>
+    <text x="108" y="846">• Mỗi luật có hệ số tin cậy CF ∈ (0; 1]</text>
+    <text x="108" y="886">• Mỗi luật dẫn chiếu văn bản gốc</text>
+    <text x="108" y="926">• Dùng cho suy diễn tiến và suy diễn lùi</text>
+  </g>
+
+  <!-- ===== CỘT 2: FRAME BỆNH ===== -->
+  <rect x="675" y="225" width="570" height="795" rx="22" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <circle cx="727" cy="276" r="26" fill="#D1FAE5" stroke="#059669" stroke-width="2.5"/>
+  <text x="727" y="285" text-anchor="middle" font-size="24" font-weight="800" fill="#047857">2</text>
+  <text x="767" y="272" font-size="29" font-weight="800" fill="#0F172A">Frame bệnh</text>
+  <text x="767" y="302" font-size="20" fill="#64748B">(Khung tri thức: slot – giá trị)</text>
+
+  <rect x="703" y="330" width="514" height="520" rx="16" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <rect x="703" y="330" width="514" height="56" rx="16" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+  <text x="960" y="366" text-anchor="middle" font-size="22" font-weight="800" fill="#065F46">Frame: Sốt xuất huyết Dengue</text>
+  <g font-size="20">
+    <line x1="703" y1="452" x2="1217" y2="452" stroke="#A7F3D0" stroke-width="2"/>
+    <line x1="703" y1="518" x2="1217" y2="518" stroke="#A7F3D0" stroke-width="2"/>
+    <line x1="703" y1="584" x2="1217" y2="584" stroke="#A7F3D0" stroke-width="2"/>
+    <line x1="703" y1="650" x2="1217" y2="650" stroke="#A7F3D0" stroke-width="2"/>
+    <line x1="703" y1="716" x2="1217" y2="716" stroke="#A7F3D0" stroke-width="2"/>
+    <line x1="703" y1="782" x2="1217" y2="782" stroke="#A7F3D0" stroke-width="2"/>
+    <line x1="900" y1="386" x2="900" y2="850" stroke="#A7F3D0" stroke-width="2"/>
+
+    <text x="722" y="427" font-weight="800" fill="#047857">Nhóm bệnh</text><text x="918" y="427" fill="#1E293B">Truyền nhiễm do vi rút</text>
+    <text x="722" y="493" font-weight="800" fill="#047857">Mức độ</text><text x="918" y="493" fill="#1E293B">Nguy cơ sốc, xuất huyết</text>
+    <text x="722" y="559" font-weight="800" fill="#047857">Triệu chứng</text><text x="918" y="559" fill="#1E293B">Sốt cao, đau hốc mắt…</text>
+    <text x="722" y="625" font-weight="800" fill="#047857">Cảnh báo</text><text x="918" y="625" fill="#1E293B">Đau bụng, nôn nhiều…</text>
+    <text x="722" y="691" font-weight="800" fill="#047857">Xử trí</text><text x="918" y="691" fill="#1E293B">Hạ sốt, bù nước…</text>
+    <text x="722" y="757" font-weight="800" fill="#047857">Luật liên quan</text><text x="918" y="757" fill="#1E293B">R01, R02, R03…</text>
+    <text x="722" y="823" font-weight="800" fill="#047857">Nguồn</text><text x="918" y="823" fill="#1E293B">QĐ 2760/QĐ-BYT</text>
+  </g>
+  <g font-size="21" fill="#334155">
+    <text x="703" y="902">• Gom mọi thông tin về một bệnh</text>
+    <text x="703" y="942">• Dùng để hiển thị và giải thích kết quả</text>
+  </g>
+
+  <!-- ===== CỘT 3: HỘI CHỨNG TRUNG GIAN ===== -->
+  <rect x="1270" y="225" width="570" height="795" rx="22" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3"/>
+  <circle cx="1322" cy="276" r="26" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="1322" y="285" text-anchor="middle" font-size="24" font-weight="800" fill="#6D28D9">3</text>
+  <text x="1362" y="272" font-size="29" font-weight="800" fill="#0F172A">Hội chứng trung gian</text>
+  <text x="1362" y="302" font-size="20" fill="#64748B">(Suy diễn nhiều tầng)</text>
+
+  <!-- tầng 1 -->
+  <text x="1298" y="352" font-size="19" font-weight="800" fill="#1D4ED8" letter-spacing="2">TRIỆU CHỨNG</text>
+  <g font-size="20" text-anchor="middle" fill="#1E3A8A">
+    <rect x="1298" y="366" width="160" height="46" rx="23" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="1378" y="396">Ho</text>
+    <rect x="1475" y="366" width="160" height="46" rx="23" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="1555" y="396">Sổ mũi</text>
+    <rect x="1652" y="366" width="160" height="46" rx="23" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="1732" y="396">Đau họng</text>
+  </g>
+  <line x1="1555" y1="418" x2="1555" y2="470" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <!-- tầng 2 -->
+  <rect x="1360" y="478" width="390" height="70" rx="16" fill="#F5F3FF" stroke="#7C3AED" stroke-width="3"/>
+  <text x="1555" y="508" text-anchor="middle" font-size="18" font-weight="800" fill="#6D28D9" letter-spacing="1">HỘI CHỨNG (KẾT LUẬN TRUNG GIAN)</text>
+  <text x="1555" y="536" text-anchor="middle" font-size="21" font-weight="700" fill="#4C1D95">Viêm đường hô hấp trên</text>
+  <line x1="1555" y1="554" x2="1555" y2="606" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <text x="1572" y="587" font-size="20" font-weight="700" fill="#334155">+ Sốt cao, đau mỏi cơ</text>
+  <!-- tầng 3 -->
+  <rect x="1400" y="614" width="310" height="62" rx="31" fill="#D1FAE5" stroke="#059669" stroke-width="3"/>
+  <text x="1555" y="653" text-anchor="middle" font-size="22" font-weight="800" fill="#065F46">Cúm mùa</text>
+
+  <g font-size="21" fill="#334155">
+    <text x="1298" y="742">• Kết luận của luật trước trở thành</text>
+    <text x="1314" y="776">sự kiện mới cho luật sau</text>
+    <text x="1298" y="816">• Giảm số tiền đề trong mỗi luật,</text>
+    <text x="1314" y="850">tái sử dụng tri thức chung</text>
+    <text x="1298" y="890">• Gần với cách chuyên gia lập luận:</text>
+    <text x="1314" y="924">triệu chứng → hội chứng → bệnh</text>
+  </g>
+  <text x="1555" y="988" text-anchor="middle" font-size="19" font-style="italic" fill="#64748B">(ví dụ minh họa cấu trúc)</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="mui" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Đầu trang -->
+  <text x="80" y="134" font-size="52" font-weight="800" fill="#0F172A">Trợ lý AI có kiểm soát</text>
+  <text x="80" y="178" font-size="26" fill="#475569"><tspan font-weight="700" fill="#6D28D9">AI hỗ trợ</tspan> – <tspan font-weight="700" fill="#1D4ED8">luật sinh quyết định</tspan></text>
+
+  <!-- ================= THẺ 1: CHẨN ĐOÁN TỪ LỜI KỂ ================= -->
+  <rect x="80" y="225" width="573" height="525" rx="24" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3"/>
+  <!-- biểu tượng bong bóng hội thoại -->
+  <circle cx="366" cy="312" r="54" fill="#EDE9FE" stroke="#7C3AED" stroke-width="3"/>
+  <path d="M338,290 h56 a8,8 0 0 1 8,8 v26 a8,8 0 0 1 -8,8 h-30 l-14,12 v-12 h-12 a8,8 0 0 1 -8,-8 v-26 a8,8 0 0 1 8,-8 z" fill="#FFFFFF" stroke="#6D28D9" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="344" y1="304" x2="388" y2="304" stroke="#6D28D9" stroke-width="2.5"/>
+  <line x1="344" y1="316" x2="376" y2="316" stroke="#6D28D9" stroke-width="2.5"/>
+  <text x="366" y="410" text-anchor="middle" font-size="31" font-weight="800" fill="#0F172A">Chẩn đoán từ lời kể</text>
+
+  <rect x="126" y="440" width="480" height="58" rx="18" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="366" y="477" text-anchor="middle" font-size="22" font-style="italic" fill="#4C1D95">“Sốt cao 3 ngày, nổi chấm đỏ…”</text>
+  <line x1="366" y1="504" x2="366" y2="536" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <g font-size="20" font-weight="600" text-anchor="middle" fill="#1E3A8A">
+    <rect x="163" y="544" width="150" height="44" rx="22" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="238" y="573">Sốt cao</text>
+    <rect x="329" y="544" width="240" height="44" rx="22" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="449" y="573">Xuất huyết dưới da</text>
+  </g>
+  <line x1="366" y1="594" x2="366" y2="626" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <rect x="166" y="634" width="400" height="58" rx="29" fill="#EFF6FF" stroke="#2563EB" stroke-width="3"/>
+  <text x="366" y="671" text-anchor="middle" font-size="23" font-weight="800" fill="#1D4ED8">Luật sinh kết luận</text>
+
+  <!-- ================= THẺ 2: HỎI VỀ LỊCH SỬ ================= -->
+  <rect x="673" y="225" width="573" height="525" rx="24" fill="#FFFFFF" stroke="#0891B2" stroke-width="3"/>
+  <!-- biểu tượng đồng hồ / lịch sử -->
+  <circle cx="960" cy="312" r="54" fill="#CFFAFE" stroke="#0891B2" stroke-width="3"/>
+  <circle cx="960" cy="312" r="28" fill="#FFFFFF" stroke="#0E7490" stroke-width="3.5"/>
+  <path d="M960,296 V312 L972,320" fill="none" stroke="#0E7490" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="960" y="410" text-anchor="middle" font-size="31" font-weight="800" fill="#0F172A">Hỏi về lịch sử chẩn đoán</text>
+
+  <rect x="720" y="440" width="480" height="58" rx="18" fill="#ECFEFF" stroke="#0891B2" stroke-width="2.5"/>
+  <text x="960" y="477" text-anchor="middle" font-size="22" font-style="italic" fill="#155E75">“Bệnh nào gặp nhiều nhất?”</text>
+  <line x1="960" y1="504" x2="960" y2="536" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <rect x="810" y="544" width="300" height="44" rx="22" fill="#F8FAFC" stroke="#0891B2" stroke-width="2.5"/>
+  <text x="960" y="573" text-anchor="middle" font-size="20" font-weight="600" fill="#155E75">Dữ liệu các phiên đã lưu</text>
+  <line x1="960" y1="594" x2="960" y2="626" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <rect x="760" y="634" width="400" height="58" rx="29" fill="#ECFEFF" stroke="#0891B2" stroke-width="3"/>
+  <text x="960" y="671" text-anchor="middle" font-size="23" font-weight="800" fill="#0E7490">Trả lời + mã phiên ↗</text>
+
+  <!-- ================= THẺ 3: TRA CỨU TRI THỨC ================= -->
+  <rect x="1266" y="225" width="574" height="525" rx="24" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <!-- biểu tượng sách mở -->
+  <circle cx="1553" cy="312" r="54" fill="#D1FAE5" stroke="#059669" stroke-width="3"/>
+  <path d="M1553,298 C1541,290 1527,288 1515,290 V332 C1527,330 1541,332 1553,340 C1565,332 1579,330 1591,332 V290 C1579,288 1565,290 1553,298 Z" fill="#FFFFFF" stroke="#047857" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="1553" y1="298" x2="1553" y2="340" stroke="#047857" stroke-width="3"/>
+  <text x="1553" y="410" text-anchor="middle" font-size="31" font-weight="800" fill="#0F172A">Tra cứu cơ sở tri thức</text>
+
+  <rect x="1313" y="440" width="480" height="58" rx="18" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+  <text x="1553" y="477" text-anchor="middle" font-size="22" font-style="italic" fill="#065F46">“Luật nào suy ra bệnh Sởi?”</text>
+  <line x1="1553" y1="504" x2="1553" y2="536" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <g font-size="21" font-weight="800" text-anchor="middle" fill="#1D4ED8">
+    <rect x="1404" y="544" width="90" height="44" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.5"/>
+    <text x="1449" y="574" text-decoration="underline">R08</text>
+    <rect x="1508" y="544" width="90" height="44" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.5"/>
+    <text x="1553" y="574" text-decoration="underline">R09</text>
+    <rect x="1612" y="544" width="90" height="44" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.5"/>
+    <text x="1657" y="574" text-decoration="underline">D04</text>
+  </g>
+  <line x1="1553" y1="594" x2="1553" y2="626" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <rect x="1353" y="634" width="400" height="58" rx="29" fill="#ECFDF5" stroke="#059669" stroke-width="3"/>
+  <text x="1553" y="671" text-anchor="middle" font-size="23" font-weight="800" fill="#047857">Bấm mã → mở bản ghi gốc</text>
+
+  <!-- ================= KIỂM SOÁT RỦI RO ================= -->
+  <text x="80" y="808" font-size="21" font-weight="800" fill="#64748B" letter-spacing="3">KIỂM SOÁT RỦI RO</text>
+
+  <!-- 1. Chỉ dùng tri thức có sẵn (CSDL) -->
+  <rect x="80" y="826" width="425" height="170" rx="20" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <circle cx="150" cy="911" r="42" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+  <ellipse cx="150" cy="893" rx="20" ry="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <path d="M130,893 v34 a20,7 0 0 0 40,0 v-34" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <path d="M130,910 a20,7 0 0 0 40,0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="212" y="902" font-size="25" font-weight="800" fill="#0F172A">Chỉ dùng mã</text>
+  <text x="212" y="936" font-size="25" font-weight="800" fill="#0F172A">có trong tri thức</text>
+
+  <!-- 2. Luật sinh quyết định (hình thoi) -->
+  <rect x="525" y="826" width="425" height="170" rx="20" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <circle cx="595" cy="911" r="42" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+  <path d="M595,888 L618,911 L595,934 L572,911 Z" fill="#FFFFFF" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+  <text x="657" y="902" font-size="25" font-weight="800" fill="#0F172A">Luật sinh quyết</text>
+  <text x="657" y="936" font-size="25" font-weight="800" fill="#0F172A">định kết luận</text>
+
+  <!-- 3. Cảnh báo & xác nhận (tam giác) -->
+  <rect x="970" y="826" width="425" height="170" rx="20" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <circle cx="1040" cy="911" r="42" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+  <path d="M1040,887 L1064,929 L1016,929 Z" fill="#FFFFFF" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round"/>
+  <text x="1040" y="924" text-anchor="middle" font-size="22" font-weight="800" fill="#B91C1C">!</text>
+  <text x="1102" y="902" font-size="25" font-weight="800" fill="#0F172A">Cảnh báo &amp;</text>
+  <text x="1102" y="936" font-size="25" font-weight="800" fill="#0F172A">xác nhận khi lưu</text>
+
+  <!-- 4. Ghi lại mọi lượt hỏi (danh sách) -->
+  <rect x="1415" y="826" width="425" height="170" rx="20" fill="#FFFFFF" stroke="#475569" stroke-width="3"/>
+  <circle cx="1485" cy="911" r="42" fill="#F1F5F9" stroke="#475569" stroke-width="3"/>
+  <g stroke="#334155" stroke-width="3.5" stroke-linecap="round">
+    <line x1="1474" y1="897" x2="1502" y2="897"/>
+    <line x1="1474" y1="911" x2="1502" y2="911"/>
+    <line x1="1474" y1="925" x2="1502" y2="925"/>
+  </g>
+  <g fill="#334155"><circle cx="1466" cy="897" r="3"/><circle cx="1466" cy="911" r="3"/><circle cx="1466" cy="925" r="3"/></g>
+  <text x="1547" y="902" font-size="25" font-weight="800" fill="#0F172A">Ghi lại mọi</text>
+  <text x="1547" y="936" font-size="25" font-weight="800" fill="#0F172A">lượt hỏi AI</text>
+</svg>

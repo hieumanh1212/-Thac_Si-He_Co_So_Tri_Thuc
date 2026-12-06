@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <!-- Nền trắng tinh, không họa tiết; viền đậm cho máy chiếu cũ -->
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Học phần -->
+  <rect x="80" y="80" width="520" height="52" rx="26" fill="#EFF6FF" stroke="#2563EB" stroke-width="3"/>
+  <text x="340" y="115" text-anchor="middle" font-size="24" font-weight="800" fill="#1D4ED8" letter-spacing="1">HỌC PHẦN: HỆ CƠ SỞ TRI THỨC</text>
+  <text x="1840" y="115" text-anchor="end" font-size="24" font-weight="700" fill="#475569" letter-spacing="1">BÁO CÁO ĐỀ TÀI HỌC PHẦN</text>
+
+  <!-- Đề tài -->
+  <text x="80" y="300" font-size="24" font-weight="800" fill="#64748B" letter-spacing="4">ĐỀ TÀI</text>
+  <text x="80" y="402" font-size="88" font-weight="800" fill="#0F172A">Hệ cơ sở tri thức</text>
+  <text x="80" y="508" font-size="88" font-weight="800" fill="#2563EB">hỗ trợ chẩn đoán bệnh</text>
+  <rect x="80" y="540" width="180" height="9" rx="4.5" fill="#2563EB"/>
+  <text x="80" y="612" font-size="30" fill="#334155">Luật sinh · Độ tin cậy MYCIN · Giải thích HOW / WHY · Trợ lý AI có kiểm soát</text>
+
+  <!-- Minh họa bên phải: triệu chứng → luật → kết luận -->
+  <g>
+    <!-- cạnh -->
+    <g stroke="#2563EB" stroke-width="5" fill="none" stroke-linecap="round">
+      <path d="M1386,262 C1430,262 1430,365 1462,365"/>
+      <path d="M1386,365 L1462,365"/>
+      <path d="M1386,468 C1430,468 1430,365 1462,365"/>
+      <path d="M1522,365 L1572,365"/>
+    </g>
+    <!-- triệu chứng -->
+    <g font-size="24" font-weight="600" text-anchor="middle" fill="#1E3A8A">
+      <rect x="1176" y="234" width="210" height="56" rx="28" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+      <text x="1281" y="271">Sốt cao</text>
+      <rect x="1176" y="337" width="210" height="56" rx="28" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+      <text x="1281" y="374">Đau đầu</text>
+      <rect x="1176" y="440" width="210" height="56" rx="28" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+      <text x="1281" y="477">Đau hốc mắt</text>
+    </g>
+    <!-- luật -->
+    <path d="M1492,329 L1528,365 L1492,401 L1456,365 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+    <text x="1492" y="373" text-anchor="middle" font-size="22" font-weight="800" fill="#92400E">R</text>
+    <text x="1492" y="440" text-anchor="middle" font-size="20" font-weight="700" fill="#B45309">CF 0,85</text>
+    <!-- kết luận -->
+    <rect x="1578" y="333" width="262" height="64" rx="32" fill="#D1FAE5" stroke="#059669" stroke-width="4"/>
+    <text x="1709" y="374" text-anchor="middle" font-size="24" font-weight="800" fill="#065F46">Sốt xuất huyết</text>
+    <rect x="1614" y="248" width="190" height="42" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+    <text x="1709" y="276" text-anchor="middle" font-size="19" font-weight="800" fill="#047857">Kết luận + lý do</text>
+    <line x1="1709" y1="292" x2="1709" y2="330" stroke="#059669" stroke-width="2.5"/>
+    <!-- chú thích -->
+    <g font-size="20" font-weight="800" letter-spacing="2" text-anchor="middle">
+      <text x="1281" y="546" fill="#1D4ED8">TRIỆU CHỨNG</text>
+      <text x="1492" y="546" fill="#B45309">LUẬT</text>
+      <text x="1709" y="546" fill="#047857">KẾT LUẬN</text>
+    </g>
+  </g>
+
+  <!-- Giảng viên hướng dẫn -->
+  <rect x="80" y="712" width="620" height="280" rx="24" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="120" y="772" font-size="22" font-weight="800" fill="#047857" letter-spacing="3">GIẢNG VIÊN HƯỚNG DẪN</text>
+  <line x1="120" y1="792" x2="660" y2="792" stroke="#A7F3D0" stroke-width="2.5"/>
+  <!-- biểu tượng người (nét sáng) -->
+  <circle cx="160" cy="862" r="24" fill="#D1FAE5" stroke="#059669" stroke-width="3"/>
+  <path d="M124,926 C124,894 196,894 196,926" fill="#D1FAE5" stroke="#059669" stroke-width="3"/>
+  <text x="222" y="892" font-size="38" font-weight="800" fill="#0F172A">TS. Nguyễn Quốc Tuấn</text>
+
+  <!-- Nhóm thực hiện -->
+  <rect x="740" y="712" width="1100" height="280" rx="24" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="780" y="772" font-size="22" font-weight="800" fill="#1D4ED8" letter-spacing="3">NHÓM THỰC HIỆN</text>
+  <line x1="780" y1="792" x2="1800" y2="792" stroke="#BFDBFE" stroke-width="2.5"/>
+
+  <g font-size="32" font-weight="700" fill="#0F172A">
+    <!-- hàng 1 -->
+    <circle cx="804" cy="850" r="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <path d="M780,892 C780,870 828,870 828,892" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="848" y="882">Đặng Mạnh Hiếu</text>
+
+    <circle cx="1324" cy="850" r="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <path d="M1300,892 C1300,870 1348,870 1348,892" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="1368" y="882">Đinh Anh Tiến</text>
+
+    <!-- hàng 2 -->
+    <circle cx="804" cy="928" r="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <path d="M780,970 C780,948 828,948 828,970" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="848" y="960">Hoàng Minh Tuấn</text>
+
+    <circle cx="1324" cy="928" r="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <path d="M1300,970 C1300,948 1348,948 1348,970" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="1368" y="960">Trần Xuân Tiến</text>
+  </g>
+</svg>

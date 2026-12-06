@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Đầu trang chung -->
+  <text x="80" y="134" font-size="52" font-weight="800" fill="#0F172A">Kết luận và hướng phát triển</text>
+  <text x="80" y="178" font-size="26" fill="#475569">Kết quả đạt được, hạn chế còn tồn tại và hướng mở rộng của đề tài</text>
+
+  <!-- ===== ĐẠT ĐƯỢC ===== -->
+  <rect x="80" y="225" width="570" height="580" rx="22" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <rect x="80" y="225" width="570" height="84" rx="22" fill="#ECFDF5" stroke="#059669" stroke-width="3"/>
+  <circle cx="134" cy="267" r="24" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <path d="M123,267 L131,276 L146,259" fill="none" stroke="#047857" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="174" y="278" font-size="30" font-weight="800" fill="#047857">Kết quả đạt được</text>
+  <g font-size="22" fill="#1E293B">
+    <text x="112" y="370"><tspan font-weight="800">Cơ sở tri thức</tspan> 56 bệnh, gần 200 luật,</text>
+    <text x="132" y="402">mỗi bệnh, mỗi luật có văn bản căn cứ</text>
+    <text x="112" y="462"><tspan font-weight="800">Động cơ suy diễn</tspan> tiến – lùi,</text>
+    <text x="132" y="494">độ tin cậy theo mô hình MYCIN</text>
+    <text x="112" y="554"><tspan font-weight="800">Giải thích</tspan> HOW / WHY,</text>
+    <text x="132" y="586">đồ thị suy luận RPG / FPG</text>
+    <text x="112" y="646"><tspan font-weight="800">Trợ lý AI có kiểm soát</tspan>:</text>
+    <text x="132" y="678">chẩn đoán từ lời kể, hỏi đáp lịch sử, tri thức</text>
+    <text x="112" y="738"><tspan font-weight="800">Ứng dụng web</tspan>: quản lý tri thức,</text>
+    <text x="132" y="770">lịch sử chẩn đoán, xuất phiếu PDF</text>
+  </g>
+  <g fill="#059669">
+    <circle cx="98" cy="363" r="5"/><circle cx="98" cy="455" r="5"/><circle cx="98" cy="547" r="5"/><circle cx="98" cy="639" r="5"/><circle cx="98" cy="731" r="5"/>
+  </g>
+
+  <!-- ===== HẠN CHẾ ===== -->
+  <rect x="675" y="225" width="570" height="580" rx="22" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <rect x="675" y="225" width="570" height="84" rx="22" fill="#FFFBEB" stroke="#D97706" stroke-width="3"/>
+  <circle cx="729" cy="267" r="24" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <text x="729" y="277" text-anchor="middle" font-size="28" font-weight="800" fill="#B45309">!</text>
+  <text x="769" y="278" font-size="30" font-weight="800" fill="#B45309">Hạn chế</text>
+  <g font-size="22" fill="#1E293B">
+    <text x="707" y="370"><tspan font-weight="800">Hệ số CF</tspan> do nhóm ước lượng,</text>
+    <text x="727" y="402">chưa được chuyên gia y tế hiệu chỉnh</text>
+    <text x="707" y="462"><tspan font-weight="800">Chưa đối chiếu nguyên văn</tspan></text>
+    <text x="727" y="494">toàn bộ nội dung các phác đồ</text>
+    <text x="707" y="554"><tspan font-weight="800">Luật chỉ dùng phép VÀ</tspan>; chưa có</text>
+    <text x="727" y="586">HOẶC, phủ định, ngưỡng xét nghiệm</text>
+    <text x="707" y="646"><tspan font-weight="800">Chưa đánh giá</tspan> trên dữ liệu</text>
+    <text x="727" y="678">ca bệnh thực tế</text>
+    <text x="707" y="738"><tspan font-weight="800">Nguồn</tspan> mới gắn ở mức bệnh và luật,</text>
+    <text x="727" y="770">chưa đến từng triệu chứng</text>
+  </g>
+  <g fill="#D97706">
+    <circle cx="693" cy="363" r="5"/><circle cx="693" cy="455" r="5"/><circle cx="693" cy="547" r="5"/><circle cx="693" cy="639" r="5"/><circle cx="693" cy="731" r="5"/>
+  </g>
+
+  <!-- ===== HƯỚNG PHÁT TRIỂN ===== -->
+  <rect x="1270" y="225" width="570" height="580" rx="22" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <rect x="1270" y="225" width="570" height="84" rx="22" fill="#EFF6FF" stroke="#2563EB" stroke-width="3"/>
+  <circle cx="1324" cy="267" r="24" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <path d="M1312,276 L1324,256 L1336,276 M1324,256 V282" fill="none" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1364" y="278" font-size="30" font-weight="800" fill="#1D4ED8">Hướng phát triển</text>
+  <g font-size="22" fill="#1E293B">
+    <text x="1302" y="370"><tspan font-weight="800">Chuyên gia y tế thẩm định</tspan></text>
+    <text x="1322" y="402">luật và hiệu chỉnh hệ số CF</text>
+    <text x="1302" y="462"><tspan font-weight="800">Học CF từ dữ liệu</tspan> ca bệnh</text>
+    <text x="1322" y="494">(kết hợp học máy)</text>
+    <text x="1302" y="554"><tspan font-weight="800">Mở rộng biểu diễn</tspan>: HOẶC,</text>
+    <text x="1322" y="586">phủ định, ngưỡng chỉ số xét nghiệm</text>
+    <text x="1302" y="646"><tspan font-weight="800">Gắn nguồn</tspan> đến từng triệu chứng</text>
+    <text x="1322" y="678">và từng trang của văn bản</text>
+    <text x="1302" y="738"><tspan font-weight="800">Mở rộng miền tri thức</tspan></text>
+    <text x="1322" y="770">sang các chuyên khoa khác</text>
+  </g>
+  <g fill="#2563EB">
+    <circle cx="1288" cy="363" r="5"/><circle cx="1288" cy="455" r="5"/><circle cx="1288" cy="547" r="5"/><circle cx="1288" cy="639" r="5"/><circle cx="1288" cy="731" r="5"/>
+  </g>
+
+  <!-- câu chốt -->
+  <g>
+    <rect x="112" y="830" width="1696" height="150" rx="18" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
+    <text x="960" y="894" text-anchor="middle" font-size="27" font-weight="800" fill="#0F172A">Hệ cơ sở tri thức giúp kết luận <tspan fill="#2563EB">minh bạch, kiểm chứng được</tspan>;</text>
+    <text x="960" y="938" text-anchor="middle" font-size="27" font-weight="800" fill="#0F172A">AI là công cụ hỗ trợ – <tspan fill="#059669">tri thức chuyên môn vẫn là nền tảng</tspan>.</text>
+  </g>
+</svg>

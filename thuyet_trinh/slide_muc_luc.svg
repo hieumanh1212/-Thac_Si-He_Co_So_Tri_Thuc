@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <!-- Nền trắng tinh, không họa tiết; viền đậm cho máy chiếu cũ -->
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Tiêu đề -->
+  <text x="80" y="122" font-size="58" font-weight="800" fill="#0F172A">Nội dung trình bày</text>
+  <rect x="80" y="148" width="140" height="7" rx="3.5" fill="#2563EB"/>
+
+  <!-- ===== CỘT TRÁI: 1 - 4 ===== -->
+  <!-- 1 -->
+  <rect x="80" y="210" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <circle cx="160" cy="295" r="46" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+  <text x="160" y="310" text-anchor="middle" font-size="42" font-weight="800" fill="#1D4ED8">1</text>
+  <text x="236" y="284" font-size="33" font-weight="800" fill="#0F172A">Giới thiệu đề tài</text>
+  <text x="236" y="326" font-size="23" fill="#475569">Bối cảnh, bài toán và mục tiêu</text>
+
+  <!-- 2 -->
+  <rect x="80" y="410" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#4F46E5" stroke-width="3"/>
+  <circle cx="160" cy="495" r="46" fill="#E0E7FF" stroke="#4F46E5" stroke-width="3"/>
+  <text x="160" y="510" text-anchor="middle" font-size="42" font-weight="800" fill="#4338CA">2</text>
+  <text x="236" y="484" font-size="33" font-weight="800" fill="#0F172A">Kiến trúc hệ thống</text>
+  <text x="236" y="526" font-size="23" fill="#475569">Các thành phần và luồng hoạt động của hệ</text>
+
+  <!-- 3 -->
+  <rect x="80" y="610" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/>
+  <circle cx="160" cy="695" r="46" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/>
+  <text x="160" y="710" text-anchor="middle" font-size="42" font-weight="800" fill="#0F766E">3</text>
+  <text x="236" y="684" font-size="33" font-weight="800" fill="#0F172A">Bộ dữ liệu sử dụng</text>
+  <text x="236" y="726" font-size="23" fill="#475569">Nguồn tri thức từ hướng dẫn của Bộ Y tế</text>
+
+  <!-- 4 -->
+  <rect x="80" y="810" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <circle cx="160" cy="895" r="46" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+  <text x="160" y="910" text-anchor="middle" font-size="42" font-weight="800" fill="#B45309">4</text>
+  <text x="236" y="884" font-size="33" font-weight="800" fill="#0F172A">Biểu diễn tri thức</text>
+  <text x="236" y="926" font-size="23" fill="#475569">Luật sinh NẾU – THÌ, Frame bệnh, hội chứng trung gian</text>
+
+  <!-- ===== CỘT PHẢI: 5 - 8 ===== -->
+  <!-- 5 -->
+  <rect x="990" y="210" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#EA580C" stroke-width="3"/>
+  <circle cx="1070" cy="295" r="46" fill="#FFEDD5" stroke="#EA580C" stroke-width="3"/>
+  <text x="1070" y="310" text-anchor="middle" font-size="42" font-weight="800" fill="#C2410C">5</text>
+  <text x="1146" y="284" font-size="33" font-weight="800" fill="#0F172A">Suy diễn và giải thích</text>
+  <text x="1146" y="326" font-size="23" fill="#475569">Suy diễn tiến – lùi, độ tin cậy MYCIN, HOW / WHY</text>
+
+  <!-- 6 -->
+  <rect x="990" y="410" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3"/>
+  <circle cx="1070" cy="495" r="46" fill="#EDE9FE" stroke="#7C3AED" stroke-width="3"/>
+  <text x="1070" y="510" text-anchor="middle" font-size="42" font-weight="800" fill="#6D28D9">6</text>
+  <text x="1146" y="484" font-size="33" font-weight="800" fill="#0F172A">Trợ lý AI có kiểm soát</text>
+  <text x="1146" y="526" font-size="23" fill="#475569">AI đọc hiểu lời kể; luật quyết định kết luận</text>
+
+  <!-- 7 -->
+  <rect x="990" y="610" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <circle cx="1070" cy="695" r="46" fill="#D1FAE5" stroke="#059669" stroke-width="3"/>
+  <text x="1070" y="710" text-anchor="middle" font-size="42" font-weight="800" fill="#047857">7</text>
+  <text x="1146" y="684" font-size="33" font-weight="800" fill="#0F172A">Demo và đánh giá</text>
+  <text x="1146" y="726" font-size="23" fill="#475569">Chạy thử hệ thống trên các ca kiểm thử</text>
+
+  <!-- 8 -->
+  <rect x="990" y="810" width="850" height="170" rx="22" fill="#FFFFFF" stroke="#475569" stroke-width="3"/>
+  <circle cx="1070" cy="895" r="46" fill="#F1F5F9" stroke="#475569" stroke-width="3"/>
+  <text x="1070" y="910" text-anchor="middle" font-size="42" font-weight="800" fill="#334155">8</text>
+  <text x="1146" y="884" font-size="33" font-weight="800" fill="#0F172A">Kết luận và hướng phát triển</text>
+  <text x="1146" y="926" font-size="23" fill="#475569">Kết quả đạt được, hạn chế và hướng mở rộng</text>
+</svg>

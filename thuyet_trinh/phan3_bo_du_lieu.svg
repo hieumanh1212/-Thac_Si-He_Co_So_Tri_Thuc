@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Đầu trang chung -->
+  <text x="80" y="134" font-size="52" font-weight="800" fill="#0F172A">Bộ dữ liệu sử dụng</text>
+  <text x="80" y="178" font-size="26" fill="#475569">Tri thức được xây dựng từ các văn bản hướng dẫn chẩn đoán, điều trị của Bộ Y tế</text>
+
+  <!-- ===== CỘT TRÁI: SỐ LIỆU + CẤU TRÚC ===== -->
+  <text x="80" y="240" font-size="21" font-weight="800" fill="#64748B" letter-spacing="3">QUY MÔ CƠ SỞ TRI THỨC</text>
+  <g>
+    <rect x="80" y="258" width="250" height="140" rx="18" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+    <text x="205" y="330" text-anchor="middle" font-size="54" font-weight="800" fill="#047857">56</text>
+    <text x="205" y="372" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">bệnh</text>
+    <rect x="350" y="258" width="250" height="140" rx="18" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="475" y="330" text-anchor="middle" font-size="54" font-weight="800" fill="#1D4ED8">123</text>
+    <text x="475" y="372" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">triệu chứng</text>
+    <rect x="80" y="414" width="250" height="140" rx="18" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+    <text x="205" y="486" text-anchor="middle" font-size="54" font-weight="800" fill="#B45309">195</text>
+    <text x="205" y="528" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">luật sinh</text>
+    <rect x="350" y="414" width="250" height="140" rx="18" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3"/>
+    <text x="475" y="486" text-anchor="middle" font-size="54" font-weight="800" fill="#6D28D9">31</text>
+    <text x="475" y="528" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">văn bản Bộ Y tế</text>
+  </g>
+
+  <text x="80" y="606" font-size="21" font-weight="800" fill="#64748B" letter-spacing="3">CẤU TRÚC LƯU TRỮ (SQLITE)</text>
+  <rect x="80" y="622" width="520" height="398" rx="18" fill="#FFFFFF" stroke="#64748B" stroke-width="3"/>
+  <g font-size="21">
+    <rect x="104" y="644" width="472" height="56" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="122" y="679" font-weight="800" fill="#0F172A">nhom_trieu_chung</text><text x="560" y="679" text-anchor="end" fill="#475569">nhóm triệu chứng</text>
+    <rect x="104" y="712" width="472" height="56" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="122" y="747" font-weight="800" fill="#0F172A">trieu_chung</text><text x="560" y="747" text-anchor="end" fill="#475569">triệu chứng + câu hỏi</text>
+    <rect x="104" y="780" width="472" height="56" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="122" y="815" font-weight="800" fill="#0F172A">danh_muc_benh</text><text x="560" y="815" text-anchor="end" fill="#475569">bệnh + nguồn tham khảo</text>
+    <rect x="104" y="848" width="472" height="56" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="122" y="883" font-weight="800" fill="#0F172A">tap_luat</text><text x="560" y="883" text-anchor="end" fill="#475569">luật + CF + căn cứ</text>
+    <rect x="104" y="916" width="472" height="56" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="122" y="951" font-weight="800" fill="#0F172A">tien_de_luat</text><text x="560" y="951" text-anchor="end" fill="#475569">luật ↔ triệu chứng</text>
+  </g>
+  <text x="340" y="1004" text-anchor="middle" font-size="19" font-style="italic" fill="#475569">Mỗi bệnh và mỗi luật đều ghi văn bản căn cứ</text>
+
+  <!-- ===== CỘT PHẢI: NGUỒN VĂN BẢN ===== -->
+  <text x="650" y="240" font-size="21" font-weight="800" fill="#64748B" letter-spacing="3">NGUỒN TRI THỨC: QUYẾT ĐỊNH CỦA BỘ Y TẾ (SỐ HIỆU / NĂM)</text>
+
+  <!-- Truyền nhiễm -->
+  <rect x="650" y="258" width="1190" height="372" rx="18" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="676" y="300" font-size="25" font-weight="800" fill="#B91C1C">Bệnh truyền nhiễm &amp; ký sinh trùng</text>
+  <g font-size="20" fill="#1E293B">
+    <!-- cột 1 -->
+    <text x="676" y="346">Truyền nhiễm (tổng hợp)</text><text x="1030" y="346" text-anchor="end" font-weight="800" fill="#B91C1C">5642/2015</text>
+    <text x="676" y="392">Sốt xuất huyết Dengue</text><text x="1030" y="392" text-anchor="end" font-weight="800" fill="#B91C1C">2760/2023</text>
+    <text x="676" y="438">Cúm mùa</text><text x="1030" y="438" text-anchor="end" font-weight="800" fill="#B91C1C">1840/2025</text>
+    <text x="676" y="484">COVID-19</text><text x="1030" y="484" text-anchor="end" font-weight="800" fill="#B91C1C">2671/2023</text>
+    <text x="676" y="530">Sởi</text><text x="1030" y="530" text-anchor="end" font-weight="800" fill="#B91C1C">1019/2025</text>
+    <text x="676" y="576">Tay chân miệng</text><text x="1030" y="576" text-anchor="end" font-weight="800" fill="#B91C1C">292/2024</text>
+    <!-- cột 2 -->
+    <text x="1070" y="346">Sốt rét</text><text x="1420" y="346" text-anchor="end" font-weight="800" fill="#B91C1C">3377/2023</text>
+    <text x="1070" y="392">Bệnh tả</text><text x="1420" y="392" text-anchor="end" font-weight="800" fill="#B91C1C">4178/2007</text>
+    <text x="1070" y="438">Bạch hầu</text><text x="1420" y="438" text-anchor="end" font-weight="800" fill="#B91C1C">2957/2020</text>
+    <text x="1070" y="484">Đậu mùa khỉ (Mpox)</text><text x="1420" y="484" text-anchor="end" font-weight="800" fill="#B91C1C">465/2024</text>
+    <text x="1070" y="530">Bệnh lao</text><text x="1420" y="530" text-anchor="end" font-weight="800" fill="#B91C1C">162/2024</text>
+    <text x="1070" y="576">Viêm gan vi rút B</text><text x="1420" y="576" text-anchor="end" font-weight="800" fill="#B91C1C">3310/2019</text>
+    <!-- cột 3 -->
+    <text x="1460" y="346">Viêm gan vi rút C</text><text x="1814" y="346" text-anchor="end" font-weight="800" fill="#B91C1C">2855/2024</text>
+    <text x="1460" y="392">HIV/AIDS</text><text x="1814" y="392" text-anchor="end" font-weight="800" fill="#B91C1C">5968/2021</text>
+    <text x="1460" y="438">Sán lá gan nhỏ</text><text x="1814" y="438" text-anchor="end" font-weight="800" fill="#B91C1C">1172/2022</text>
+    <text x="1460" y="484">Sán lá gan lớn</text><text x="1814" y="484" text-anchor="end" font-weight="800" fill="#B91C1C">1203/2022</text>
+    <text x="1460" y="530">Bệnh Whitmore</text><text x="1814" y="530" text-anchor="end" font-weight="800" fill="#B91C1C">6101/2019</text>
+  </g>
+  <line x1="1050" y1="322" x2="1050" y2="596" stroke="#FECACA" stroke-width="2"/>
+  <line x1="1440" y1="322" x2="1440" y2="596" stroke="#FECACA" stroke-width="2"/>
+
+  <!-- Hô hấp -->
+  <rect x="650" y="650" width="383" height="370" rx="18" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="674" y="692" font-size="25" font-weight="800" fill="#1D4ED8">Hô hấp</text>
+  <g font-size="20" fill="#1E293B">
+    <text x="674" y="740">Viêm phổi cộng đồng</text><text x="1010" y="740" text-anchor="end" font-weight="800" fill="#1D4ED8">4815/2020</text>
+    <text x="674" y="786">Hen phế quản</text><text x="1010" y="786" text-anchor="end" font-weight="800" fill="#1D4ED8">1851/2020</text>
+    <text x="674" y="832">COPD</text><text x="1010" y="832" text-anchor="end" font-weight="800" fill="#1D4ED8">2767/2023</text>
+    <text x="674" y="878">Bệnh hô hấp</text><text x="1010" y="878" text-anchor="end" font-weight="800" fill="#1D4ED8">4235/2012</text>
+  </g>
+
+  <!-- Nội tiết - Tim mạch - Thần kinh -->
+  <rect x="1053" y="650" width="383" height="370" rx="18" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1077" y="692" font-size="25" font-weight="800" fill="#047857">Nội tiết – Tim mạch</text>
+  <g font-size="20" fill="#1E293B">
+    <text x="1077" y="740">Đái tháo đường típ 2</text><text x="1413" y="740" text-anchor="end" font-weight="800" fill="#047857">5481/2020</text>
+    <text x="1077" y="786">Nội tiết – chuyển hóa</text><text x="1413" y="786" text-anchor="end" font-weight="800" fill="#047857">3879/2014</text>
+    <text x="1077" y="832">Tăng huyết áp</text><text x="1413" y="832" text-anchor="end" font-weight="800" fill="#047857">3192/2010</text>
+    <text x="1077" y="878">Đột quỵ não</text><text x="1413" y="878" text-anchor="end" font-weight="800" fill="#047857">5331/2020</text>
+  </g>
+
+  <!-- Chuyên khoa -->
+  <rect x="1456" y="650" width="384" height="370" rx="18" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <text x="1480" y="692" font-size="25" font-weight="800" fill="#B45309">Chuyên khoa khác</text>
+  <g font-size="20" fill="#1E293B">
+    <text x="1480" y="740">Cơ xương khớp</text><text x="1816" y="740" text-anchor="end" font-weight="800" fill="#B45309">361/2014</text>
+    <text x="1480" y="786">Da liễu</text><text x="1816" y="786" text-anchor="end" font-weight="800" fill="#B45309">75/2015</text>
+    <text x="1480" y="832">Thận – tiết niệu</text><text x="1816" y="832" text-anchor="end" font-weight="800" fill="#B45309">3931/2015</text>
+    <text x="1480" y="878">Mắt</text><text x="1816" y="878" text-anchor="end" font-weight="800" fill="#B45309">40/2015</text>
+    <text x="1480" y="924">Tai Mũi Họng</text><text x="1816" y="924" text-anchor="end" font-weight="800" fill="#B45309">5643/2015</text>
+    <text x="1480" y="970">Nhi khoa</text><text x="1816" y="970" text-anchor="end" font-weight="800" fill="#B45309">3312/2015</text>
+  </g>
+
+  <!-- ghi chú CF (trong khung Hô hấp + Nội tiết, phía dưới) -->
+  <text x="674" y="960" font-size="19" font-style="italic" fill="#475569">Văn bản Bộ Y tế không quy định hệ số CF;</text>
+  <text x="674" y="990" font-size="19" font-style="italic" fill="#475569">CF của luật do nhóm ước lượng.</text>
+</svg>

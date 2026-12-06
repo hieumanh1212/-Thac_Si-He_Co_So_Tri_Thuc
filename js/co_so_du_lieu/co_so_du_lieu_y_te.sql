@@ -1,12 +1,11 @@
 -- ============================================================================
--- HỆ CƠ SỞ TRI THỨC Y TẾ (MED-EXPERT)
--- SCRIPT KHỞI TẠO CƠ SỞ DỮ LIỆU SQLITE CHUẨN 3NF
--- Học phần: Hệ cơ sở tri thức (Chương trình Thạc sĩ CNTT)
+-- HỆ CƠ SỞ TRI THỨC Y TẾ (MED-EXPERT) - SCRIPT KHỞI TẠO CSDL SQLITE CHUẨN 3NF
+-- FILE ĐƯỢC SINH TỰ ĐỘNG bởi cong_cu/tao_tri_thuc/tao_tri_thuc.cjs - KHÔNG SỬA TAY.
+-- Tri thức v2.0.0: 16 nhóm, 479 triệu chứng, 115 bệnh, 371 luật bệnh, 910 tiền đề.
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
 
--- 1. BẢNG: nhom_trieu_chung (Nhóm phân loại triệu chứng)
 DROP TABLE IF EXISTS tien_de_luat;
 DROP TABLE IF EXISTS tap_luat;
 DROP TABLE IF EXISTS trieu_chung;
@@ -16,37 +15,38 @@ DROP TABLE IF EXISTS lich_su_chan_doan;
 DROP TABLE IF EXISTS nhat_ky_csdl;
 DROP TABLE IF EXISTS lich_su_hoi_ai;
 
+-- 1. Nhóm phân loại triệu chứng
 CREATE TABLE nhom_trieu_chung (
-    ma_nhom VARCHAR(10) PRIMARY KEY,
+    ma_nhom VARCHAR(20) PRIMARY KEY,
     ten_nhom NVARCHAR(100) NOT NULL,
     bieu_tuong VARCHAR(50) DEFAULT 'fa-notes-medical',
     mo_ta NVARCHAR(255)
 );
 
--- 2. BẢNG: trieu_chung (21 triệu chứng lâm sàng)
+-- 2. Triệu chứng / sự kiện (kể cả hội chứng trung gian HCxx)
 CREATE TABLE trieu_chung (
     ma_trieu_chung VARCHAR(10) PRIMARY KEY,
-    ma_nhom VARCHAR(10) NOT NULL,
+    ma_nhom VARCHAR(20) NOT NULL,
     ten_trieu_chung NVARCHAR(150) NOT NULL,
     cau_hoi_suy_dien_lui NVARCHAR(255) NOT NULL,
     muc_do_canh_bao NVARCHAR(20) DEFAULT 'Bình thường',
     FOREIGN KEY (ma_nhom) REFERENCES nhom_trieu_chung(ma_nhom) ON DELETE CASCADE
 );
 
--- 3. BẢNG: danh_muc_benh (7 bệnh mục tiêu)
+-- 3. Danh mục bệnh (kết luận)
 CREATE TABLE danh_muc_benh (
     ma_benh VARCHAR(10) PRIMARY KEY,
     ten_benh NVARCHAR(150) NOT NULL,
     ten_khoa_hoc NVARCHAR(150),
     nhom_benh NVARCHAR(50),
-    mo_ta NVARCHAR(1000),
     muc_do_nguy_hiem NVARCHAR(50),
     huong_xu_tri NVARCHAR(500),
     trieu_chung_canh_bao NVARCHAR(500),
+    mo_ta NVARCHAR(1000),
     nguon_tham_khao NVARCHAR(500)
 );
 
--- 4. BẢNG: tap_luat (16 luật sinh chẩn đoán)
+-- 4. Tập luật sinh (chỉ luật kết luận ra bệnh; luật sinh hội chứng trung gian nằm trong tri_thuc_mac_dinh.js)
 CREATE TABLE tap_luat (
     ma_luat VARCHAR(10) PRIMARY KEY,
     ten_luat NVARCHAR(150) NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE tap_luat (
     FOREIGN KEY (ma_benh_ket_luan) REFERENCES danh_muc_benh(ma_benh) ON DELETE CASCADE
 );
 
--- 5. BẢNG: tien_de_luat (Bảng nối quan hệ N-N giữa Luật và Triệu chứng tiền đề)
+-- 5. Tiền đề luật (quan hệ N-N)
 CREATE TABLE tien_de_luat (
     ma_luat VARCHAR(10) NOT NULL,
     ma_trieu_chung VARCHAR(10) NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE tien_de_luat (
     FOREIGN KEY (ma_trieu_chung) REFERENCES trieu_chung(ma_trieu_chung) ON DELETE CASCADE
 );
 
--- 6. BẢNG: lich_su_chan_doan (Lưu vết các phiên suy diễn)
+-- 6. Lịch sử chẩn đoán
 CREATE TABLE lich_su_chan_doan (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ma_phien VARCHAR(50) NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE lich_su_chan_doan (
     chi_tiet_ket_qua_json TEXT
 );
 
--- 7. BẢNG: nhat_ky_csdl (Audit logs thao tác CSDL)
+-- 7. Nhật ký thao tác CSDL
 CREATE TABLE nhat_ky_csdl (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     thoi_gian TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -86,11 +86,11 @@ CREATE TABLE nhat_ky_csdl (
     chi_tiet NVARCHAR(255)
 );
 
--- 8. BẢNG: lich_su_hoi_ai (Lịch sử các lần hỏi Trợ lý AI - ghi tự động bởi máy chủ)
+-- 8. Lịch sử hỏi Trợ lý AI
 CREATE TABLE lich_su_hoi_ai (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     thoi_gian TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    loai VARCHAR(20) NOT NULL,            -- chan_doan | lich_su | tri_thuc
+    loai VARCHAR(20) NOT NULL,
     cau_hoi TEXT NOT NULL,
     tra_loi TEXT,
     tham_chieu_json TEXT,
@@ -99,950 +99,1906 @@ CREATE TABLE lich_su_hoi_ai (
     model VARCHAR(80)
 );
 
--- ============================================================================
--- DỮ LIỆU MẪU (SEED DATA CHUẨN BỘ Y TẾ & WHO)
--- ============================================================================
 
--- Nạp nhóm triệu chứng
-INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES
-('G01', 'Hội chứng Sốt & Toàn thân', 'fa-temperature-high', 'Các triệu chứng sốt và biểu hiện toàn thân'),
-('G02', 'Hệ Hô hấp & Tai Mũi Họng', 'fa-lungs', 'Các biểu hiện tại đường hô hấp trên và dưới'),
-('G03', 'Hệ Tiêu hóa', 'fa-viruses', 'Rối loạn đường tiêu hóa và đau bụng'),
-('G04', 'Dấu hiệu Ngoài da & Xuất huyết', 'fa-hand-dots', 'Ban da, dát đỏ, ban bọng nước, xuất huyết dưới da');
+-- Dữ liệu bảng nhom_trieu_chung
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G01', 'Toàn thân & Sốt', 'fa-temperature-high', 'Sốt, ớn lạnh, mệt mỏi, sụt cân, sưng hạch');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G02', 'Hô hấp', 'fa-lungs', 'Ho, khó thở, khò khè, đau ngực kiểu hô hấp');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G03', 'Tai Mũi Họng', 'fa-ear-listen', 'Họng, mũi xoang, tai, thanh quản');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G04', 'Tiêu hóa - Gan mật', 'fa-utensils', 'Đau bụng, nôn, tiêu chảy, vàng da, xuất huyết tiêu hóa');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G05', 'Da - Niêm mạc', 'fa-hand-dots', 'Ban, mụn nước, bọng nước, ngứa, xuất huyết dưới da');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G06', 'Thần kinh', 'fa-brain', 'Ý thức, co giật, đau đầu, liệt, dấu hiệu màng não');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G07', 'Tim mạch', 'fa-heart-pulse', 'Đau ngực, hồi hộp, huyết áp, tuần hoàn');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G08', 'Nội tiết - Chuyển hóa', 'fa-vial', 'Tuyến giáp, đường huyết, thượng thận');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G09', 'Cơ - Xương - Khớp', 'fa-bone', 'Đau, sưng, cứng, biến dạng khớp và cột sống');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G10', 'Thận - Tiết niệu', 'fa-droplet', 'Rối loạn tiểu tiện, phù, đau hông lưng');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G11', 'Mắt', 'fa-eye', 'Mắt đỏ, đau mắt, giảm thị lực');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G12', 'Sản phụ khoa', 'fa-person-pregnant', 'Thai kỳ, kinh nguyệt, khí hư');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G13', 'Dịch tễ & Tiền sử', 'fa-map-location-dot', 'Tiếp xúc, vùng dịch, tiêm chủng, thuốc đang dùng, bệnh nền');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G14', 'Xét nghiệm & Thăm dò', 'fa-flask', 'Kết quả xét nghiệm, chẩn đoán hình ảnh, điện tim, đo chức năng');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('G15', 'Đặc điểm người bệnh', 'fa-user', 'Tuổi, giới, thể trạng');
+INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES ('group_syndrome', 'Hội chứng Lâm sàng (Sự kiện Trung gian)', 'fas fa-network-wired', 'Sự kiện trung gian do hệ thống suy ra trong suy diễn nhiều bước');
 
--- Nạp 21 triệu chứng
-INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES
-('S01', 'G01', 'Sốt cao đột ngột (≥ 39°C)', 'Bệnh nhân có bị sốt cao đột ngột từ 39°C trở lên không?', 'Cao'),
-('S02', 'G01', 'Sốt nhẹ / sốt vừa (< 38.5°C)', 'Bệnh nhân có sốt nhẹ hoặc sốt vừa âm ỉ không?', 'Bình thường'),
-('S03', 'G01', 'Ớn lạnh, rét run từng cơn', 'Bệnh nhân có cảm giác ớn lạnh hoặc rét run theo cơn không?', 'Cảnh báo'),
-('S04', 'G01', 'Đau đầu dữ dội vùng trán', 'Bệnh nhân có bị đau đầu dữ dội đặc biệt là vùng trán không?', 'Bình thường'),
-('S05', 'G01', 'Đau nhức hai hốc mắt', 'Bệnh nhân có cảm giác đau tức sâu sau hai hốc mắt khi liếc không?', 'Cảnh báo'),
-('S06', 'G01', 'Đau mỏi cơ bắp và khớp dữ dội', 'Bệnh nhân có bị đau nhức toàn thân như bị đập vào cơ khớp không?', 'Bình thường'),
-('S07', 'G01', 'Mệt mỏi suy kiệt nặng', 'Bệnh nhân có cảm thấy kiệt sức, không tự đứng dậy đi lại được không?', 'Cảnh báo'),
-('S08', 'G02', 'Ho khan kéo dài', 'Bệnh nhân có bị ho khan nhiều không?', 'Bình thường'),
-('S09', 'G02', 'Ho có đờm đặc quánh', 'Bệnh nhân có bị ho có đờm đục, vàng hoặc xanh không?', 'Bình thường'),
-('S10', 'G02', 'Đau rát họng khi nuốt', 'Bệnh nhân có bị đau rát cổ họng tăng lên khi nuốt không?', 'Bình thường'),
-('S11', 'G02', 'Nghẹt mũi, chảy nước mũi trong', 'Bệnh nhân có biểu hiện nghẹt mũi hoặc chảy dịch mũi không?', 'Bình thường'),
-('S12', 'G02', 'Mất khứu giác hoặc vị giác đột ngột', 'Bệnh nhân có bị mất mùi hoặc mất vị giác đột ngột không?', 'Cảnh báo'),
-('S13', 'G02', 'Khó thở, thở nhanh gấp (≥ 24 lần/phút)', 'Bệnh nhân có cảm thấy tức ngực, khó thở, thở dốc không?', 'Nguy hiểm'),
-('S14', 'G03', 'Buồn nôn hoặc nôn nhiều', 'Bệnh nhân có bị nôn liên tục hoặc buồn nôn khó ăn uống không?', 'Bình thường'),
-('S15', 'G03', 'Đau bụng âm ỉ hoặc đau thượng vị', 'Bệnh nhân có bị đau vùng bụng hoặc đau tức hạ sườn phải không?', 'Cảnh báo'),
-('S16', 'G03', 'Tiêu chảy phân lỏng nhiều lần', 'Bệnh nhân có bị đi ngoài phân lỏng nhiều lần trong ngày không?', 'Bình thường'),
-('S17', 'G04', 'Xuất huyết dưới da (dạng chấm/mảng bầm)', 'Bệnh nhân có xuất hiện các chấm đỏ xuất huyết li ti dưới da không biến mất khi căng da?', 'Nguy hiểm'),
-('S18', 'G04', 'Chảy máu chân răng hoặc chảy máu cam', 'Bệnh nhân có bị chảy máu chân răng hoặc chảy máu mũi tự nhiên không?', 'Nguy hiểm'),
-('S19', 'G04', 'Phát ban đỏ dạng sởi lan từ mặt xuống', 'Bệnh nhân có xuất hiện phát ban dát sẩn đỏ mịn bắt đầu từ sau tai, mặt lan dần xuống thân mình không?', 'Cảnh báo'),
-('S20', 'G04', 'Ban bọng nước lòng bàn tay, bàn chân, miệng', 'Bệnh nhân có nổi các nốt bọng nước ở lòng bàn tay, bàn chân hoặc loét trong vòm miệng không?', 'Cảnh báo'),
-('S21', 'G04', 'Mắt đỏ, viêm kết mạc', 'Bệnh nhân có bị đỏ mắt, kèm cộm rát mắt nhưng không có mủ không?', 'Bình thường');
+-- Dữ liệu bảng trieu_chung
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S001', 'G01', 'Sốt (≥ 38°C)', 'Người bệnh có sốt (≥ 38°C) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S002', 'G01', 'Sốt cao đột ngột (39 - 40°C)', 'Người bệnh có sốt cao đột ngột (39 - 40°C) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S003', 'G01', 'Sốt nhẹ (37,5 - 38°C)', 'Người bệnh có sốt nhẹ (37,5 - 38°C) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S004', 'G01', 'Sốt nhẹ về chiều', 'Người bệnh có sốt nhẹ về chiều không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S005', 'G01', 'Sốt kéo dài, tăng dần theo kiểu bậc thang', 'Người bệnh có sốt kéo dài, tăng dần theo kiểu bậc thang không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S006', 'G01', 'Sốt kéo dài trên 1 tháng', 'Người bệnh có sốt kéo dài trên 1 tháng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S007', 'G01', 'Cơn sốt điển hình: rét run - sốt nóng - vã mồ hôi', 'Người bệnh có cơn sốt điển hình: rét run - sốt nóng - vã mồ hôi không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S008', 'G01', 'Ớn lạnh, rét run', 'Người bệnh có ớn lạnh, rét run không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S009', 'G01', 'Không sốt hoặc chỉ sốt nhẹ', 'Người bệnh có không sốt hoặc chỉ sốt nhẹ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S010', 'G01', 'Mệt mỏi, chán ăn', 'Người bệnh có mệt mỏi, chán ăn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S011', 'G01', 'Sụt cân không rõ nguyên nhân', 'Người bệnh có sụt cân không rõ nguyên nhân không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S012', 'G01', 'Ra mồ hôi về đêm', 'Người bệnh có ra mồ hôi về đêm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S013', 'G01', 'Sưng nổi hạch', 'Người bệnh có sưng nổi hạch không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S014', 'G01', 'Hạch sau tai, vùng chẩm sưng đau', 'Người bệnh có hạch sau tai, vùng chẩm sưng đau không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S015', 'G01', 'Đau mỏi cơ toàn thân', 'Người bệnh có đau mỏi cơ toàn thân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S016', 'G01', 'Đau cơ bắp chân dữ dội', 'Người bệnh có đau cơ bắp chân dữ dội không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S017', 'G01', 'Mạch nhiệt phân ly (sốt cao nhưng mạch chậm)', 'Người bệnh có mạch nhiệt phân ly (sốt cao nhưng mạch chậm) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S018', 'G01', 'Vật vã, li bì', 'Người bệnh có vật vã, li bì không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S019', 'G01', 'Da xanh, niêm mạc nhợt', 'Người bệnh có da xanh, niêm mạc nhợt không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S020', 'G01', 'Run tay, vã mồ hôi, đói cồn cào', 'Người bệnh có run tay, vã mồ hôi, đói cồn cào không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S021', 'G01', 'Triệu chứng hết khi ăn/uống đường', 'Người bệnh có triệu chứng hết khi ăn/uống đường không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S022', 'G01', 'Sạm da, sạm niêm mạc', 'Người bệnh có sạm da, sạm niêm mạc không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S023', 'G01', 'Mặt tròn đỏ, béo trung tâm, gù trâu', 'Người bệnh có mặt tròn đỏ, béo trung tâm, gù trâu không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S024', 'G02', 'Ho (ho khan)', 'Người bệnh có ho (ho khan) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S025', 'G02', 'Ho khạc đờm', 'Người bệnh có ho khạc đờm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S026', 'G02', 'Ho kéo dài trên 2 tuần', 'Người bệnh có ho kéo dài trên 2 tuần không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S027', 'G02', 'Ho khạc đờm mạn tính (nhiều tháng trong năm)', 'Người bệnh có ho khạc đờm mạn tính (nhiều tháng trong năm) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S028', 'G02', 'Ho khạc đờm mủ nhiều, nhất là buổi sáng', 'Người bệnh có ho khạc đờm mủ nhiều, nhất là buổi sáng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S029', 'G02', 'Ho thành cơn kịch phát, liên tiếp', 'Người bệnh có ho thành cơn kịch phát, liên tiếp không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S030', 'G02', 'Tiếng rít khi hít vào sau cơn ho', 'Người bệnh có tiếng rít khi hít vào sau cơn ho không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S031', 'G02', 'Nôn sau cơn ho', 'Người bệnh có nôn sau cơn ho không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S032', 'G02', 'Ho ra máu', 'Người bệnh có ho ra máu không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S033', 'G02', 'Ho về đêm hoặc sáng sớm', 'Người bệnh có ho về đêm hoặc sáng sớm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S034', 'G02', 'Đờm mủ (vàng, xanh)', 'Người bệnh có đờm mủ (vàng, xanh) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S035', 'G02', 'Khó thở', 'Người bệnh có khó thở không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S036', 'G02', 'Khó thở xuất hiện đột ngột', 'Người bệnh có khó thở xuất hiện đột ngột không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S037', 'G02', 'Khó thở khi gắng sức', 'Người bệnh có khó thở khi gắng sức không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S038', 'G02', 'Khó thở tăng hơn bình thường', 'Người bệnh có khó thở tăng hơn bình thường không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S039', 'G02', 'Khó thở từng cơn', 'Người bệnh có khó thở từng cơn không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S040', 'G02', 'Khò khè', 'Người bệnh có khò khè không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S041', 'G02', 'Thở nhanh (theo tuổi; người lớn ≥ 22 lần/phút)', 'Người bệnh có thở nhanh (theo tuổi; người lớn ≥ 22 lần/phút) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S042', 'G02', 'Rút lõm lồng ngực', 'Người bệnh có rút lõm lồng ngực không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S043', 'G02', 'Cơn ngừng thở, tím tái ở trẻ nhỏ', 'Người bệnh có cơn ngừng thở, tím tái ở trẻ nhỏ không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S044', 'G02', 'Thở rít', 'Người bệnh có thở rít không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S045', 'G02', 'Nghe phổi có ran nổ', 'Người bệnh có nghe phổi có ran nổ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S046', 'G02', 'Nghe phổi có ran rít, ran ngáy', 'Người bệnh có nghe phổi có ran rít, ran ngáy không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S047', 'G02', 'Đau ngực tăng khi hít sâu, khi ho', 'Người bệnh có đau ngực tăng khi hít sâu, khi ho không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S048', 'G02', 'Đau ngực đột ngột một bên như dao đâm', 'Người bệnh có đau ngực đột ngột một bên như dao đâm không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S049', 'G02', 'Gõ vang, rung thanh mất, rì rào phế nang mất (tam chứng Galliard)', 'Người bệnh có gõ vang, rung thanh mất, rì rào phế nang mất (tam chứng Galliard) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S050', 'G02', 'Gõ đục, rung thanh giảm, rì rào phế nang giảm (hội chứng ba giảm)', 'Người bệnh có gõ đục, rung thanh giảm, rì rào phế nang giảm (hội chứng ba giảm) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S051', 'G02', 'Ngón tay dùi trống', 'Người bệnh có ngón tay dùi trống không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S052', 'G02', 'Triệu chứng xuất hiện khi gặp lạnh, khói, bụi, gắng sức', 'Người bệnh có triệu chứng xuất hiện khi gặp lạnh, khói, bụi, gắng sức không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S053', 'G03', 'Đau rát họng', 'Người bệnh có đau rát họng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S054', 'G03', 'Nuốt đau', 'Người bệnh có nuốt đau không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S055', 'G03', 'Amidan sưng đỏ, có mủ', 'Người bệnh có amidan sưng đỏ, có mủ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S056', 'G03', 'Hạch góc hàm sưng đau', 'Người bệnh có hạch góc hàm sưng đau không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S057', 'G03', 'Giả mạc trắng ngà/xám, dai, dính ở họng, amidan', 'Người bệnh có giả mạc trắng ngà/xám, dai, dính ở họng, amidan không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S058', 'G03', 'Cổ sưng to (cổ bạnh)', 'Người bệnh có cổ sưng to (cổ bạnh) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S059', 'G03', 'Nghẹt mũi', 'Người bệnh có nghẹt mũi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S060', 'G03', 'Chảy nước mũi trong', 'Người bệnh có chảy nước mũi trong không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S061', 'G03', 'Chảy mũi mủ (trước hoặc xuống họng)', 'Người bệnh có chảy mũi mủ (trước hoặc xuống họng) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S062', 'G03', 'Hắt hơi thành tràng', 'Người bệnh có hắt hơi thành tràng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S063', 'G03', 'Ngứa mũi', 'Người bệnh có ngứa mũi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S064', 'G03', 'Giảm ngửi', 'Người bệnh có giảm ngửi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S065', 'G03', 'Mất hoặc giảm khứu giác, vị giác', 'Người bệnh có mất hoặc giảm khứu giác, vị giác không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S066', 'G03', 'Đau tức vùng mặt (má, trán)', 'Người bệnh có đau tức vùng mặt (má, trán) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S067', 'G03', 'Triệu chứng mũi kéo dài trên 10 ngày hoặc nặng lên sau khi đã đỡ', 'Người bệnh có triệu chứng mũi kéo dài trên 10 ngày hoặc nặng lên sau khi đã đỡ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S068', 'G03', 'Đau tai', 'Người bệnh có đau tai không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S069', 'G03', 'Chảy mủ tai', 'Người bệnh có chảy mủ tai không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S070', 'G03', 'Màng nhĩ đỏ, phồng', 'Người bệnh có màng nhĩ đỏ, phồng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S071', 'G03', 'Đau tai tăng khi kéo vành tai, ấn bình tai', 'Người bệnh có đau tai tăng khi kéo vành tai, ấn bình tai không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S072', 'G03', 'Ống tai ngoài sưng nề', 'Người bệnh có ống tai ngoài sưng nề không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S073', 'G03', 'Ngứa tai', 'Người bệnh có ngứa tai không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S074', 'G03', 'Khàn tiếng', 'Người bệnh có khàn tiếng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S075', 'G03', 'Ho ông ổng', 'Người bệnh có ho ông ổng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S076', 'G03', 'Sưng đau tuyến mang tai (góc hàm, trước tai)', 'Người bệnh có sưng đau tuyến mang tai (góc hàm, trước tai) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S077', 'G04', 'Buồn nôn', 'Người bệnh có buồn nôn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S078', 'G04', 'Nôn', 'Người bệnh có nôn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S079', 'G04', 'Nôn nhiều lần', 'Người bệnh có nôn nhiều lần không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S080', 'G04', 'Nôn vọt', 'Người bệnh có nôn vọt không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S081', 'G04', 'Tiêu chảy ồ ạt, phân toàn nước như nước vo gạo', 'Người bệnh có tiêu chảy ồ ạt, phân toàn nước như nước vo gạo không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S082', 'G04', 'Đi ngoài phân lỏng ≥ 3 lần/ngày', 'Người bệnh có đi ngoài phân lỏng ≥ 3 lần/ngày không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S083', 'G04', 'Tiêu chảy kéo dài trên 1 tháng', 'Người bệnh có tiêu chảy kéo dài trên 1 tháng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S084', 'G04', 'Đi ngoài nhiều lần, mỗi lần ít phân', 'Người bệnh có đi ngoài nhiều lần, mỗi lần ít phân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S085', 'G04', 'Táo bón hoặc tiêu chảy (xen kẽ)', 'Người bệnh có táo bón hoặc tiêu chảy (xen kẽ) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S086', 'G04', 'Thay đổi số lần đi ngoài hoặc hình dạng phân', 'Người bệnh có thay đổi số lần đi ngoài hoặc hình dạng phân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S087', 'G04', 'Đau bụng liên quan đến đại tiện', 'Người bệnh có đau bụng liên quan đến đại tiện không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S088', 'G04', 'Đau bụng tái diễn ≥ 1 ngày/tuần trong 3 tháng', 'Người bệnh có đau bụng tái diễn ≥ 1 ngày/tuần trong 3 tháng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S089', 'G04', 'Đau bụng vùng gan / ấn đau vùng gan', 'Người bệnh có đau bụng vùng gan / ấn đau vùng gan không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S090', 'G04', 'Đau bụng lan tỏa', 'Người bệnh có đau bụng lan tỏa không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S091', 'G04', 'Đau bụng hố chậu phải', 'Người bệnh có đau bụng hố chậu phải không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S092', 'G04', 'Đau khởi đầu quanh rốn rồi khu trú xuống hố chậu phải', 'Người bệnh có đau khởi đầu quanh rốn rồi khu trú xuống hố chậu phải không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S093', 'G04', 'Phản ứng thành bụng hố chậu phải, ấn đau điểm McBurney', 'Người bệnh có phản ứng thành bụng hố chậu phải, ấn đau điểm McBurney không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S094', 'G04', 'Đau thượng vị có chu kỳ, liên quan bữa ăn', 'Người bệnh có đau thượng vị có chu kỳ, liên quan bữa ăn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S095', 'G04', 'Đau thượng vị dữ dội lan ra sau lưng', 'Người bệnh có đau thượng vị dữ dội lan ra sau lưng không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S096', 'G04', 'Đau hạ sườn phải', 'Người bệnh có đau hạ sườn phải không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S097', 'G04', 'Dấu hiệu Murphy dương tính', 'Người bệnh có dấu hiệu Murphy dương tính không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S098', 'G04', 'Đau xuất hiện sau bữa ăn nhiều mỡ', 'Người bệnh có đau xuất hiện sau bữa ăn nhiều mỡ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S099', 'G04', 'Ợ chua, ợ hơi', 'Người bệnh có ợ chua, ợ hơi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S100', 'G04', 'Nóng rát sau xương ức', 'Người bệnh có nóng rát sau xương ức không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S101', 'G04', 'Triệu chứng tăng khi nằm hoặc sau ăn no', 'Người bệnh có triệu chứng tăng khi nằm hoặc sau ăn no không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S102', 'G04', 'Nôn ra máu hoặc đi ngoài phân đen/máu', 'Người bệnh có nôn ra máu hoặc đi ngoài phân đen/máu không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S103', 'G04', 'Nôn ra máu, đi ngoài phân đen như bã cà phê', 'Người bệnh có nôn ra máu, đi ngoài phân đen như bã cà phê không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S104', 'G04', 'Gan to, lách to', 'Người bệnh có gan to, lách to không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S105', 'G04', 'Lách to', 'Người bệnh có lách to không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S106', 'G04', 'Vàng da, vàng mắt', 'Người bệnh có vàng da, vàng mắt không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S107', 'G04', 'Nước tiểu sẫm màu', 'Người bệnh có nước tiểu sẫm màu không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S108', 'G04', 'Cổ trướng (bụng báng)', 'Người bệnh có cổ trướng (bụng báng) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S109', 'G04', 'Sao mạch, bàn tay son', 'Người bệnh có sao mạch, bàn tay son không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S110', 'G04', 'Tuần hoàn bàng hệ ở bụng', 'Người bệnh có tuần hoàn bàng hệ ở bụng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S111', 'G04', 'Môi khô, lưỡi bẩn, hơi thở hôi', 'Người bệnh có môi khô, lưỡi bẩn, hơi thở hôi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S112', 'G04', 'Đau quặn bụng', 'Người bệnh có đau quặn bụng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S113', 'G04', 'Mót rặn', 'Người bệnh có mót rặn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S114', 'G04', 'Phân nhầy máu', 'Người bệnh có phân nhầy máu không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S115', 'G04', 'Loét miệng, nhiệt miệng', 'Người bệnh có loét miệng, nhiệt miệng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S116', 'G04', 'Nấm miệng (mảng trắng ở lưỡi, niêm mạc miệng)', 'Người bệnh có nấm miệng (mảng trắng ở lưỡi, niêm mạc miệng) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S117', 'G05', 'Chấm/nốt xuất huyết dưới da, chảy máu cam, chảy máu chân răng', 'Người bệnh có chấm/nốt xuất huyết dưới da, chảy máu cam, chảy máu chân răng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S118', 'G05', 'Xuất huyết niêm mạc (lợi, mũi, kinh nguyệt kéo dài)', 'Người bệnh có xuất huyết niêm mạc (lợi, mũi, kinh nguyệt kéo dài) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S119', 'G05', 'Ban xuất huyết hoại tử lan nhanh', 'Người bệnh có ban xuất huyết hoại tử lan nhanh không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S120', 'G05', 'Ban dát sẩn đỏ mọc từ sau tai, mặt lan xuống thân, chi', 'Người bệnh có ban dát sẩn đỏ mọc từ sau tai, mặt lan xuống thân, chi không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S121', 'G05', 'Hạt Koplik (chấm trắng nhỏ ở niêm mạc má)', 'Người bệnh có hạt Koplik (chấm trắng nhỏ ở niêm mạc má) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S122', 'G05', 'Ban dát sẩn nhỏ, lan nhanh trong 24 giờ', 'Người bệnh có ban dát sẩn nhỏ, lan nhanh trong 24 giờ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S123', 'G05', 'Phỏng nước ở lòng bàn tay, bàn chân, gối, mông', 'Người bệnh có phỏng nước ở lòng bàn tay, bàn chân, gối, mông không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S124', 'G05', 'Phỏng nước nhiều lứa tuổi (mới, cũ, đóng vảy) rải rác toàn thân', 'Người bệnh có phỏng nước nhiều lứa tuổi (mới, cũ, đóng vảy) rải rác toàn thân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S125', 'G05', 'Phỏng nước ở niêm mạc miệng, sinh dục', 'Người bệnh có phỏng nước ở niêm mạc miệng, sinh dục không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S126', 'G05', 'Ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy', 'Người bệnh có ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S127', 'G05', 'Mụn nước thành chùm theo một khoanh da một bên cơ thể', 'Người bệnh có mụn nước thành chùm theo một khoanh da một bên cơ thể không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S128', 'G05', 'Đau rát, châm chích vùng da', 'Người bệnh có đau rát, châm chích vùng da không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S129', 'G05', 'Ngứa da', 'Người bệnh có ngứa da không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S130', 'G05', 'Ngứa mạn tính, tái phát', 'Người bệnh có ngứa mạn tính, tái phát không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S131', 'G05', 'Ngứa dữ dội về đêm', 'Người bệnh có ngứa dữ dội về đêm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S132', 'G05', 'Mụn nước ở kẽ ngón tay, cổ tay, nếp gấp', 'Người bệnh có mụn nước ở kẽ ngón tay, cổ tay, nếp gấp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S133', 'G05', 'Rãnh ghẻ (đường hầm nhỏ dưới da)', 'Người bệnh có rãnh ghẻ (đường hầm nhỏ dưới da) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S134', 'G05', 'Bọng nước nông, dễ vỡ', 'Người bệnh có bọng nước nông, dễ vỡ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S135', 'G05', 'Vảy tiết màu vàng mật ong', 'Người bệnh có vảy tiết màu vàng mật ong không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S136', 'G05', 'Sẩn phù ngứa, xuất hiện và mất đi trong 24 giờ', 'Người bệnh có sẩn phù ngứa, xuất hiện và mất đi trong 24 giờ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S137', 'G05', 'Phù môi, mi mắt, lưỡi (phù mạch)', 'Người bệnh có phù môi, mi mắt, lưỡi (phù mạch) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S138', 'G05', 'Da khô', 'Người bệnh có da khô không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S139', 'G05', 'Tổn thương chàm ở nếp gấp khuỷu, khoeo', 'Người bệnh có tổn thương chàm ở nếp gấp khuỷu, khoeo không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S140', 'G05', 'Tổn thương chàm ở hai má (trẻ nhũ nhi)', 'Người bệnh có tổn thương chàm ở hai má (trẻ nhũ nhi) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S141', 'G05', 'Mảng đỏ ranh giới rõ, phủ vảy trắng dày', 'Người bệnh có mảng đỏ ranh giới rõ, phủ vảy trắng dày không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S142', 'G05', 'Tổn thương ở vùng tì đè (khuỷu, gối, da đầu)', 'Người bệnh có tổn thương ở vùng tì đè (khuỷu, gối, da đầu) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S143', 'G05', 'Cạo vảy thấy giọt sương máu (dấu hiệu Auspitz)', 'Người bệnh có cạo vảy thấy giọt sương máu (dấu hiệu Auspitz) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S144', 'G05', 'Móng rỗ, dày móng', 'Người bệnh có móng rỗ, dày móng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S145', 'G05', 'Dát đỏ hình tròn, bờ có mụn nước, lành ở giữa', 'Người bệnh có dát đỏ hình tròn, bờ có mụn nước, lành ở giữa không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S146', 'G05', 'Dát giảm/tăng sắc tố có vảy mịn như phấn', 'Người bệnh có dát giảm/tăng sắc tố có vảy mịn như phấn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S147', 'G05', 'Tổn thương ở ngực, lưng, cổ', 'Người bệnh có tổn thương ở ngực, lưng, cổ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S148', 'G05', 'Bọng nước, trợt da lan rộng', 'Người bệnh có bọng nước, trợt da lan rộng không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S149', 'G05', 'Tổn thương ≥ 2 niêm mạc (mắt, miệng, sinh dục)', 'Người bệnh có tổn thương ≥ 2 niêm mạc (mắt, miệng, sinh dục) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S150', 'G05', 'Ban đỏ hình cánh bướm ở mặt', 'Người bệnh có ban đỏ hình cánh bướm ở mặt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S151', 'G05', 'Nhạy cảm ánh nắng (ban xuất hiện khi ra nắng)', 'Người bệnh có nhạy cảm ánh nắng (ban xuất hiện khi ra nắng) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S152', 'G05', 'Rạn da màu đỏ tím', 'Người bệnh có rạn da màu đỏ tím không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S153', 'G05', 'Vết loét đóng vảy đen ở vùng da ẩm kín (nách, bẹn)', 'Người bệnh có vết loét đóng vảy đen ở vùng da ẩm kín (nách, bẹn) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S154', 'G05', 'Đào ban (dát hồng nhỏ ở bụng, ngực)', 'Người bệnh có đào ban (dát hồng nhỏ ở bụng, ngực) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S155', 'G05', 'Hạt tophi quanh khớp, vành tai', 'Người bệnh có hạt tophi quanh khớp, vành tai không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S156', 'G06', 'Đau đầu', 'Người bệnh có đau đầu không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S157', 'G06', 'Đau nhức hai hốc mắt', 'Người bệnh có đau nhức hai hốc mắt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S158', 'G06', 'Đau đầu vùng chẩm', 'Người bệnh có đau đầu vùng chẩm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S159', 'G06', 'Đau đầu dữ dội đột ngột, chưa từng có', 'Người bệnh có đau đầu dữ dội đột ngột, chưa từng có không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S160', 'G06', 'Đau nửa đầu theo nhịp mạch', 'Người bệnh có đau nửa đầu theo nhịp mạch không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S161', 'G06', 'Đau đầu hai bên kiểu đè ép, thắt chặt', 'Người bệnh có đau đầu hai bên kiểu đè ép, thắt chặt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S162', 'G06', 'Đau đầu tái diễn nhiều lần', 'Người bệnh có đau đầu tái diễn nhiều lần không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S163', 'G06', 'Đau tăng khi vận động thông thường', 'Người bệnh có đau tăng khi vận động thông thường không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S164', 'G06', 'Sợ ánh sáng, sợ tiếng động', 'Người bệnh có sợ ánh sáng, sợ tiếng động không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S165', 'G06', 'Tiền triệu thị giác trước cơn đau (chớp sáng, ám điểm)', 'Người bệnh có tiền triệu thị giác trước cơn đau (chớp sáng, ám điểm) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S166', 'G06', 'Không kèm buồn nôn', 'Người bệnh có không kèm buồn nôn không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S167', 'G06', 'Chóng mặt', 'Người bệnh có chóng mặt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S168', 'G06', 'Chóng mặt quay khi thay đổi tư thế đầu', 'Người bệnh có chóng mặt quay khi thay đổi tư thế đầu không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S169', 'G06', 'Cơn chóng mặt ngắn dưới 1 phút', 'Người bệnh có cơn chóng mặt ngắn dưới 1 phút không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S170', 'G06', 'Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê)', 'Người bệnh có rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S171', 'G06', 'Rối loạn hành vi, tâm thần', 'Người bệnh có rối loạn hành vi, tâm thần không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S172', 'G06', 'Co giật', 'Người bệnh có co giật không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S173', 'G06', '≥ 2 cơn co giật không có yếu tố khởi phát, cách nhau > 24 giờ', 'Người bệnh có ≥ 2 cơn co giật không có yếu tố khởi phát, cách nhau > 24 giờ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S174', 'G06', 'Mất ý thức tạm thời trong cơn', 'Người bệnh có mất ý thức tạm thời trong cơn không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S175', 'G06', 'Cắn lưỡi, tiểu dầm trong cơn', 'Người bệnh có cắn lưỡi, tiểu dầm trong cơn không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S176', 'G06', 'Giật mình chới với khi ngủ', 'Người bệnh có giật mình chới với khi ngủ không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S177', 'G06', 'Cứng gáy', 'Người bệnh có cứng gáy không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S178', 'G06', 'Dấu hiệu Kernig / Brudzinski dương tính', 'Người bệnh có dấu hiệu Kernig / Brudzinski dương tính không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S179', 'G06', 'Không có dấu hiệu màng não', 'Người bệnh có không có dấu hiệu màng não không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S180', 'G06', 'Cứng hàm, khó há miệng', 'Người bệnh có cứng hàm, khó há miệng không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S181', 'G06', 'Co cứng cơ toàn thân', 'Người bệnh có co cứng cơ toàn thân không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S182', 'G06', 'Cơn co giật khi bị kích thích (ánh sáng, tiếng động)', 'Người bệnh có cơn co giật khi bị kích thích (ánh sáng, tiếng động) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S183', 'G06', 'Sợ nước, sợ gió, sợ ánh sáng', 'Người bệnh có sợ nước, sợ gió, sợ ánh sáng không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S184', 'G06', 'Kích động, tăng tiết nước bọt', 'Người bệnh có kích động, tăng tiết nước bọt không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S185', 'G06', 'Yếu, liệt nửa người', 'Người bệnh có yếu, liệt nửa người không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S186', 'G06', 'Méo miệng', 'Người bệnh có méo miệng không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S187', 'G06', 'Nói khó, nói ngọng', 'Người bệnh có nói khó, nói ngọng không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S188', 'G06', 'Triệu chứng khởi phát đột ngột', 'Người bệnh có triệu chứng khởi phát đột ngột không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S189', 'G06', 'Triệu chứng hồi phục hoàn toàn trong 24 giờ', 'Người bệnh có triệu chứng hồi phục hoàn toàn trong 24 giờ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S190', 'G06', 'Liệt mặt một bên', 'Người bệnh có liệt mặt một bên không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S191', 'G06', 'Không nhắm kín mắt bên liệt', 'Người bệnh có không nhắm kín mắt bên liệt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S192', 'G06', 'Mất nếp nhăn trán bên liệt', 'Người bệnh có mất nếp nhăn trán bên liệt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S193', 'G06', 'Không yếu liệt tay chân', 'Người bệnh có không yếu liệt tay chân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S194', 'G06', 'Chậm vận động', 'Người bệnh có chậm vận động không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S195', 'G06', 'Run khi nghỉ', 'Người bệnh có run khi nghỉ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S196', 'G06', 'Cứng đờ cơ (tăng trương lực kiểu ống chì)', 'Người bệnh có cứng đờ cơ (tăng trương lực kiểu ống chì) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S197', 'G06', 'Tê bì chân', 'Người bệnh có tê bì chân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S198', 'G07', 'Đau thắt ngực kiểu đè ép sau xương ức, lan tay trái/hàm, kéo dài > 20 phút', 'Người bệnh có đau thắt ngực kiểu đè ép sau xương ức, lan tay trái/hàm, kéo dài > 20 phút không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S199', 'G07', 'Vã mồ hôi', 'Người bệnh có vã mồ hôi không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S200', 'G07', 'Hồi hộp, đánh trống ngực', 'Người bệnh có hồi hộp, đánh trống ngực không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S201', 'G07', 'Mạch không đều', 'Người bệnh có mạch không đều không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S202', 'G07', 'Nhịp tim nhanh', 'Người bệnh có nhịp tim nhanh không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S203', 'G07', 'Huyết áp ≥ 140/90 mmHg qua nhiều lần đo', 'Người bệnh có huyết áp ≥ 140/90 mmHg qua nhiều lần đo không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S204', 'G07', 'Huyết áp đo tại nhà ≥ 135/85 mmHg', 'Người bệnh có huyết áp đo tại nhà ≥ 135/85 mmHg không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S205', 'G07', 'Huyết áp thấp', 'Người bệnh có huyết áp thấp không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S206', 'G07', 'Tụt huyết áp (HA tâm thu < 90 mmHg)', 'Người bệnh có tụt huyết áp (HA tâm thu < 90 mmHg) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S207', 'G07', 'Huyết áp tâm thu ≤ 100 mmHg', 'Người bệnh có huyết áp tâm thu ≤ 100 mmHg không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S208', 'G07', 'Huyết áp kẹt (hiệu áp ≤ 20 mmHg)', 'Người bệnh có huyết áp kẹt (hiệu áp ≤ 20 mmHg) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S209', 'G07', 'Chân tay lạnh, mạch nhanh nhỏ', 'Người bệnh có chân tay lạnh, mạch nhanh nhỏ không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S210', 'G07', 'Khó thở khi nằm, phải kê cao gối', 'Người bệnh có khó thở khi nằm, phải kê cao gối không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S211', 'G07', 'Khó thở kịch phát về đêm', 'Người bệnh có khó thở kịch phát về đêm không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S212', 'G07', 'Phù chân', 'Người bệnh có phù chân không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S213', 'G07', 'Tĩnh mạch cổ nổi', 'Người bệnh có tĩnh mạch cổ nổi không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S214', 'G07', 'Đau ngực nhói, tăng khi nằm ngửa, giảm khi ngồi cúi ra trước', 'Người bệnh có đau ngực nhói, tăng khi nằm ngửa, giảm khi ngồi cúi ra trước không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S215', 'G07', 'Tiếng cọ màng ngoài tim', 'Người bệnh có tiếng cọ màng ngoài tim không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S216', 'G07', 'Sưng, đau, nóng một bên chân', 'Người bệnh có sưng, đau, nóng một bên chân không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S217', 'G07', 'Đau bắp chân khi đi, đỡ khi nghỉ (đau cách hồi)', 'Người bệnh có đau bắp chân khi đi, đỡ khi nghỉ (đau cách hồi) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S218', 'G07', 'Mạch chi dưới yếu hoặc mất', 'Người bệnh có mạch chi dưới yếu hoặc mất không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S219', 'G08', 'Khát nhiều, uống nhiều, tiểu nhiều', 'Người bệnh có khát nhiều, uống nhiều, tiểu nhiều không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S220', 'G08', 'Ăn nhiều nhưng gầy sút', 'Người bệnh có ăn nhiều nhưng gầy sút không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S221', 'G08', 'Thở nhanh sâu (kiểu Kussmaul)', 'Người bệnh có thở nhanh sâu (kiểu Kussmaul) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S222', 'G08', 'Hơi thở có mùi trái cây (mùi ceton)', 'Người bệnh có hơi thở có mùi trái cây (mùi ceton) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S223', 'G08', 'Bỏ hoặc giảm liều insulin', 'Người bệnh có bỏ hoặc giảm liều insulin không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S224', 'G08', 'Run tay', 'Người bệnh có run tay không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S225', 'G08', 'Sợ nóng, ra nhiều mồ hôi', 'Người bệnh có sợ nóng, ra nhiều mồ hôi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S226', 'G08', 'Bướu giáp lan tỏa', 'Người bệnh có bướu giáp lan tỏa không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S227', 'G08', 'Lồi mắt', 'Người bệnh có lồi mắt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S228', 'G08', 'Sợ lạnh', 'Người bệnh có sợ lạnh không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S229', 'G08', 'Tăng cân, táo bón', 'Người bệnh có tăng cân, táo bón không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S230', 'G08', 'Phù niêm (da khô, dày, phù cứng không ấn lõm)', 'Người bệnh có phù niêm (da khô, dày, phù cứng không ấn lõm) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S231', 'G08', 'Yếu cơ gốc chi', 'Người bệnh có yếu cơ gốc chi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S232', 'G09', 'Đau khớp', 'Người bệnh có đau khớp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S233', 'G09', 'Khớp sưng nóng đỏ đau cấp tính', 'Người bệnh có khớp sưng nóng đỏ đau cấp tính không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S234', 'G09', 'Sưng nóng đỏ đau dữ dội khớp bàn ngón chân cái', 'Người bệnh có sưng nóng đỏ đau dữ dội khớp bàn ngón chân cái không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S235', 'G09', 'Cơn đau khởi phát đột ngột về đêm', 'Người bệnh có cơn đau khởi phát đột ngột về đêm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S236', 'G09', 'Sưng đau nhiều khớp', 'Người bệnh có sưng đau nhiều khớp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S237', 'G09', 'Viêm các khớp nhỏ bàn tay, cổ tay đối xứng hai bên', 'Người bệnh có viêm các khớp nhỏ bàn tay, cổ tay đối xứng hai bên không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S238', 'G09', 'Cứng khớp buổi sáng kéo dài trên 1 giờ', 'Người bệnh có cứng khớp buổi sáng kéo dài trên 1 giờ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S239', 'G09', 'Cứng khớp buổi sáng dưới 30 phút', 'Người bệnh có cứng khớp buổi sáng dưới 30 phút không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S240', 'G09', 'Triệu chứng kéo dài trên 6 tuần', 'Người bệnh có triệu chứng kéo dài trên 6 tuần không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S241', 'G09', 'Đau khớp gối tăng khi vận động, giảm khi nghỉ', 'Người bệnh có đau khớp gối tăng khi vận động, giảm khi nghỉ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S242', 'G09', 'Tiếng lục khục khi cử động khớp', 'Người bệnh có tiếng lục khục khi cử động khớp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S243', 'G09', 'Gãy xương sau chấn thương nhẹ', 'Người bệnh có gãy xương sau chấn thương nhẹ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S244', 'G09', 'Giảm chiều cao, gù lưng', 'Người bệnh có giảm chiều cao, gù lưng không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S245', 'G09', 'Đau thắt lưng kiểu viêm > 3 tháng (đau đêm, cứng sáng, đỡ khi vận động)', 'Người bệnh có đau thắt lưng kiểu viêm > 3 tháng (đau đêm, cứng sáng, đỡ khi vận động) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S246', 'G09', 'Đau thắt lưng lan xuống mông, chân', 'Người bệnh có đau thắt lưng lan xuống mông, chân không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S247', 'G09', 'Dấu hiệu Lasègue dương tính', 'Người bệnh có dấu hiệu Lasègue dương tính không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S248', 'G09', 'Khởi phát sau mang vác nặng, sai tư thế', 'Người bệnh có khởi phát sau mang vác nặng, sai tư thế không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S249', 'G09', 'Đau vùng vai', 'Người bệnh có đau vùng vai không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S250', 'G09', 'Hạn chế dạng, xoay khớp vai', 'Người bệnh có hạn chế dạng, xoay khớp vai không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S251', 'G09', 'Đau tăng về đêm', 'Người bệnh có đau tăng về đêm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S252', 'G10', 'Tiểu buốt', 'Người bệnh có tiểu buốt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S253', 'G10', 'Tiểu rắt, tiểu gấp', 'Người bệnh có tiểu rắt, tiểu gấp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S254', 'G10', 'Nước tiểu đục', 'Người bệnh có nước tiểu đục không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S255', 'G10', 'Đau vùng hông lưng', 'Người bệnh có đau vùng hông lưng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S256', 'G10', 'Rung thận dương tính', 'Người bệnh có rung thận dương tính không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S257', 'G10', 'Cơn đau quặn dữ dội vùng thắt lưng lan xuống bẹn', 'Người bệnh có cơn đau quặn dữ dội vùng thắt lưng lan xuống bẹn không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S258', 'G10', 'Tiểu ra máu (nước tiểu đỏ, màu nước rửa thịt)', 'Người bệnh có tiểu ra máu (nước tiểu đỏ, màu nước rửa thịt) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S259', 'G10', 'Tiểu ít', 'Người bệnh có tiểu ít không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S260', 'G10', 'Nước tiểu nhiều bọt', 'Người bệnh có nước tiểu nhiều bọt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S261', 'G10', 'Phù mặt, mi mắt (rõ buổi sáng)', 'Người bệnh có phù mặt, mi mắt (rõ buổi sáng) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S262', 'G10', 'Phù toàn thân', 'Người bệnh có phù toàn thân không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S263', 'G11', 'Mắt đỏ', 'Người bệnh có mắt đỏ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S264', 'G11', 'Cộm mắt như có cát', 'Người bệnh có cộm mắt như có cát không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S265', 'G11', 'Nhiều tiết tố (ghèn) ở mắt', 'Người bệnh có nhiều tiết tố (ghèn) ở mắt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S266', 'G11', 'Ngứa mắt', 'Người bệnh có ngứa mắt không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S267', 'G11', 'Thị lực bình thường', 'Người bệnh có thị lực bình thường không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S268', 'G11', 'Nhìn mờ, giảm thị lực', 'Người bệnh có nhìn mờ, giảm thị lực không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S269', 'G11', 'Đau nhức mắt', 'Người bệnh có đau nhức mắt không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S270', 'G11', 'Mắt đỏ, đau, sợ ánh sáng', 'Người bệnh có mắt đỏ, đau, sợ ánh sáng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S271', 'G11', 'Đau nhức mắt dữ dội lan lên nửa đầu', 'Người bệnh có đau nhức mắt dữ dội lan lên nửa đầu không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S272', 'G11', 'Nhìn đèn thấy quầng xanh đỏ', 'Người bệnh có nhìn đèn thấy quầng xanh đỏ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S273', 'G11', 'Đồng tử giãn, mất phản xạ', 'Người bệnh có đồng tử giãn, mất phản xạ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S274', 'G11', 'Đồng tử co nhỏ, méo', 'Người bệnh có đồng tử co nhỏ, méo không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S275', 'G11', 'Cương tụ rìa giác mạc', 'Người bệnh có cương tụ rìa giác mạc không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S276', 'G11', 'Ổ loét trắng đục trên giác mạc', 'Người bệnh có ổ loét trắng đục trên giác mạc không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S277', 'G11', 'Xung huyết kết mạc (không có tiết tố)', 'Người bệnh có xung huyết kết mạc (không có tiết tố) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S278', 'G12', 'Đang mang thai trên 20 tuần', 'Người bệnh có đang mang thai trên 20 tuần không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S279', 'G12', 'Đau đầu, nhìn mờ khi mang thai', 'Người bệnh có đau đầu, nhìn mờ khi mang thai không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S280', 'G12', 'Chậm kinh', 'Người bệnh có chậm kinh không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S281', 'G12', 'Ra huyết âm đạo bất thường', 'Người bệnh có ra huyết âm đạo bất thường không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S282', 'G12', 'Đau bụng vùng hạ vị', 'Người bệnh có đau bụng vùng hạ vị không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S283', 'G12', 'Ngứa rát âm hộ', 'Người bệnh có ngứa rát âm hộ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S284', 'G12', 'Khí hư trắng đặc như bột, váng sữa', 'Người bệnh có khí hư trắng đặc như bột, váng sữa không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S285', 'G12', 'Khí hư vàng xanh, có bọt, mùi hôi', 'Người bệnh có khí hư vàng xanh, có bọt, mùi hôi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S286', 'G12', 'Rong kinh, cường kinh', 'Người bệnh có rong kinh, cường kinh không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S287', 'G12', 'Phụ nữ đã mãn kinh', 'Người bệnh có phụ nữ đã mãn kinh không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S288', 'G13', 'Sống/đến vùng có sốt xuất huyết lưu hành hoặc đang có dịch', 'Người bệnh có sống/đến vùng có sốt xuất huyết lưu hành hoặc đang có dịch không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S289', 'G13', 'Sống/đến vùng sốt rét lưu hành, ngủ rừng', 'Người bệnh có sống/đến vùng sốt rét lưu hành, ngủ rừng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S290', 'G13', 'Ở/đến vùng có dịch tả, ăn hải sản sống', 'Người bệnh có ở/đến vùng có dịch tả, ăn hải sản sống không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S291', 'G13', 'Tiếp xúc người mắc cúm', 'Người bệnh có tiếp xúc người mắc cúm không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S292', 'G13', 'Tiếp xúc ca bệnh COVID-19', 'Người bệnh có tiếp xúc ca bệnh COVID-19 không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S293', 'G13', 'Tiếp xúc gần với người nghi mắc mpox trong 21 ngày', 'Người bệnh có tiếp xúc gần với người nghi mắc mpox trong 21 ngày không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S294', 'G13', 'Tiếp xúc gần với người mắc lao', 'Người bệnh có tiếp xúc gần với người mắc lao không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S295', 'G13', 'Tiếp xúc người mắc quai bị', 'Người bệnh có tiếp xúc người mắc quai bị không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S296', 'G13', 'Tiếp xúc người mắc thủy đậu hoặc zona', 'Người bệnh có tiếp xúc người mắc thủy đậu hoặc zona không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S297', 'G13', 'Tiếp xúc người đau mắt đỏ', 'Người bệnh có tiếp xúc người đau mắt đỏ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S298', 'G13', 'Lội nước lũ, bùn, làm ruộng, tiếp xúc chuột', 'Người bệnh có lội nước lũ, bùn, làm ruộng, tiếp xúc chuột không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S299', 'G13', 'Vừa tiếp xúc dị nguyên (thuốc, thức ăn, côn trùng đốt, phấn hoa)', 'Người bệnh có vừa tiếp xúc dị nguyên (thuốc, thức ăn, côn trùng đốt, phấn hoa) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S300', 'G13', 'Phơi nhiễm khói bếp, bụi nghề nghiệp', 'Người bệnh có phơi nhiễm khói bếp, bụi nghề nghiệp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S301', 'G13', 'Đi rừng, làm nương rẫy, nằm ngồi bãi cỏ', 'Người bệnh có đi rừng, làm nương rẫy, nằm ngồi bãi cỏ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S302', 'G13', 'Ăn tiết canh, thịt lợn chưa chín hoặc giết mổ lợn ốm', 'Người bệnh có ăn tiết canh, thịt lợn chưa chín hoặc giết mổ lợn ốm không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S303', 'G13', 'Ăn uống thực phẩm, nước không bảo đảm vệ sinh', 'Người bệnh có ăn uống thực phẩm, nước không bảo đảm vệ sinh không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S304', 'G13', 'Bị chó, mèo hoặc động vật cắn, cào', 'Người bệnh có bị chó, mèo hoặc động vật cắn, cào không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S305', 'G13', 'Có vết thương bẩn, vết đâm gần đây', 'Người bệnh có có vết thương bẩn, vết đâm gần đây không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S306', 'G13', 'Chưa tiêm đủ vắc xin sởi', 'Người bệnh có chưa tiêm đủ vắc xin sởi không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S307', 'G13', 'Chưa tiêm đủ vắc xin bạch hầu', 'Người bệnh có chưa tiêm đủ vắc xin bạch hầu không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S308', 'G13', 'Đã từng mắc thủy đậu', 'Người bệnh có đã từng mắc thủy đậu không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S309', 'G13', 'Có hành vi nguy cơ (tiêm chích, quan hệ không an toàn)', 'Người bệnh có có hành vi nguy cơ (tiêm chích, quan hệ không an toàn) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S310', 'G13', 'Yếu tố nguy cơ lây qua đường máu (tiêm chích, truyền máu, xăm)', 'Người bệnh có yếu tố nguy cơ lây qua đường máu (tiêm chích, truyền máu, xăm) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S311', 'G13', 'Hút thuốc lá (≥ 10 bao-năm)', 'Người bệnh có hút thuốc lá (≥ 10 bao-năm) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S312', 'G13', 'Uống rượu bia nhiều', 'Người bệnh có uống rượu bia nhiều không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S313', 'G13', 'Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm)', 'Người bệnh có tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S314', 'G13', 'Bất động lâu, phẫu thuật hoặc ung thư gần đây', 'Người bệnh có bất động lâu, phẫu thuật hoặc ung thư gần đây không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S315', 'G13', 'Có yếu tố nguy cơ tim mạch (THA, ĐTĐ, rối loạn lipid, hút thuốc)', 'Người bệnh có có yếu tố nguy cơ tim mạch (THA, ĐTĐ, rối loạn lipid, hút thuốc) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S316', 'G13', 'Tiền sử bệnh tim, tăng huyết áp, nhồi máu cơ tim', 'Người bệnh có tiền sử bệnh tim, tăng huyết áp, nhồi máu cơ tim không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S317', 'G13', 'Đang mắc đái tháo đường', 'Người bệnh có đang mắc đái tháo đường không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S318', 'G13', 'Đang dùng insulin hoặc sulfonylurea', 'Người bệnh có đang dùng insulin hoặc sulfonylurea không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S319', 'G13', 'Dùng corticoid kéo dài', 'Người bệnh có dùng corticoid kéo dài không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S320', 'G13', 'Ngừng corticoid đột ngột', 'Người bệnh có ngừng corticoid đột ngột không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S321', 'G13', 'Dùng thuốc chống viêm NSAID/Aspirin', 'Người bệnh có dùng thuốc chống viêm NSAID/Aspirin không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S322', 'G13', 'Tiền sử loét dạ dày hoặc dùng NSAID', 'Người bệnh có tiền sử loét dạ dày hoặc dùng NSAID không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S323', 'G13', 'Bắt đầu dùng thuốc mới trong 1-3 tuần', 'Người bệnh có bắt đầu dùng thuốc mới trong 1-3 tuần không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S324', 'G13', 'Dùng thuốc độc với thận (NSAID, aminoglycosid, thuốc cản quang)', 'Người bệnh có dùng thuốc độc với thận (NSAID, aminoglycosid, thuốc cản quang) không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S325', 'G13', 'Tiền sử phẫu thuật hoặc điều trị iod phóng xạ tuyến giáp', 'Người bệnh có tiền sử phẫu thuật hoặc điều trị iod phóng xạ tuyến giáp không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S326', 'G13', 'Viêm họng hoặc chốc 1-3 tuần trước', 'Người bệnh có viêm họng hoặc chốc 1-3 tuần trước không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S327', 'G13', 'Chấn thương mắt hoặc đeo kính áp tròng', 'Người bệnh có chấn thương mắt hoặc đeo kính áp tròng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S328', 'G13', 'Bơi lội, ngoáy tai gần đây', 'Người bệnh có bơi lội, ngoáy tai gần đây không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S329', 'G13', 'Người sống cùng cũng bị ngứa', 'Người bệnh có người sống cùng cũng bị ngứa không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S330', 'G13', 'Căng thẳng, thiếu ngủ', 'Người bệnh có căng thẳng, thiếu ngủ không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S331', 'G13', 'Trẻ em, mắc bệnh vào mùa hè', 'Người bệnh có trẻ em, mắc bệnh vào mùa hè không?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S332', 'G14', 'NS1 kháng nguyên Dengue dương tính', 'Kết quả xét nghiệm/thăm dò: nS1 kháng nguyên Dengue dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S333', 'G14', 'Tiểu cầu giảm (≤ 100.000/mm³)', 'Kết quả xét nghiệm/thăm dò: tiểu cầu giảm (≤ 100.000/mm³)?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S334', 'G14', 'Bạch cầu giảm', 'Kết quả xét nghiệm/thăm dò: bạch cầu giảm?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S335', 'G14', 'Bạch cầu máu tăng', 'Kết quả xét nghiệm/thăm dò: bạch cầu máu tăng?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S336', 'G14', 'Hct tăng kèm tiểu cầu giảm nhanh', 'Kết quả xét nghiệm/thăm dò: hct tăng kèm tiểu cầu giảm nhanh?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S337', 'G14', 'Men gan (AST/ALT) tăng', 'Kết quả xét nghiệm/thăm dò: men gan (AST/ALT) tăng?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S338', 'G14', 'AST hoặc ALT ≥ 1000 U/L', 'Kết quả xét nghiệm/thăm dò: aST hoặc ALT ≥ 1000 U/L?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S339', 'G14', 'Test nhanh/RT-PCR cúm dương tính', 'Kết quả xét nghiệm/thăm dò: test nhanh/RT-PCR cúm dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S340', 'G14', 'Xét nghiệm SARS-CoV-2 dương tính', 'Kết quả xét nghiệm/thăm dò: xét nghiệm SARS-CoV-2 dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S341', 'G14', 'IgM sởi dương tính', 'Kết quả xét nghiệm/thăm dò: igM sởi dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S342', 'G14', 'IgM Rubella dương tính', 'Kết quả xét nghiệm/thăm dò: igM Rubella dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S343', 'G14', 'IgM viêm não Nhật Bản dịch não tủy dương tính', 'Kết quả xét nghiệm/thăm dò: igM viêm não Nhật Bản dịch não tủy dương tính?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S344', 'G14', 'IgM anti-HAV dương tính', 'Kết quả xét nghiệm/thăm dò: igM anti-HAV dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S345', 'G14', 'PCR mpox dương tính', 'Kết quả xét nghiệm/thăm dò: pCR mpox dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S346', 'G14', 'PCR Bordetella pertussis dương tính', 'Kết quả xét nghiệm/thăm dò: pCR Bordetella pertussis dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S347', 'G14', 'PCR HSV dịch não tủy dương tính', 'Kết quả xét nghiệm/thăm dò: pCR HSV dịch não tủy dương tính?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S348', 'G14', 'Cấy máu/phân có Salmonella Typhi', 'Kết quả xét nghiệm/thăm dò: cấy máu/phân có Salmonella Typhi?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S349', 'G14', 'Cấy phân có Vibrio cholerae', 'Kết quả xét nghiệm/thăm dò: cấy phân có Vibrio cholerae?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S350', 'G14', 'Cấy phân có Shigella', 'Kết quả xét nghiệm/thăm dò: cấy phân có Shigella?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S351', 'G14', 'Soi phân có amip ăn hồng cầu', 'Kết quả xét nghiệm/thăm dò: soi phân có amip ăn hồng cầu?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S352', 'G14', 'Nuôi cấy/PCR vi khuẩn bạch hầu dương tính', 'Kết quả xét nghiệm/thăm dò: nuôi cấy/PCR vi khuẩn bạch hầu dương tính?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S353', 'G14', 'Cấy máu dương tính', 'Kết quả xét nghiệm/thăm dò: cấy máu dương tính?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S354', 'G14', 'Cấy nước tiểu dương tính', 'Kết quả xét nghiệm/thăm dò: cấy nước tiểu dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S355', 'G14', 'AFB/Xpert MTB trong đờm dương tính', 'Kết quả xét nghiệm/thăm dò: aFB/Xpert MTB trong đờm dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S356', 'G14', 'X-quang tổn thương thâm nhiễm/hang ở đỉnh phổi', 'Kết quả xét nghiệm/thăm dò: x-quang tổn thương thâm nhiễm/hang ở đỉnh phổi?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S357', 'G14', 'X-quang có đám mờ mới ở phổi', 'Kết quả xét nghiệm/thăm dò: x-quang có đám mờ mới ở phổi?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S358', 'G14', 'X-quang phổi bình thường', 'Kết quả xét nghiệm/thăm dò: x-quang phổi bình thường?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S359', 'G14', 'X-quang có hình ảnh tràn khí màng phổi', 'Kết quả xét nghiệm/thăm dò: x-quang có hình ảnh tràn khí màng phổi?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S360', 'G14', 'Siêu âm/X-quang có dịch màng phổi', 'Kết quả xét nghiệm/thăm dò: siêu âm/X-quang có dịch màng phổi?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S361', 'G14', 'CT ngực thấy giãn phế quản', 'Kết quả xét nghiệm/thăm dò: cT ngực thấy giãn phế quản?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S362', 'G14', 'CT động mạch phổi thấy huyết khối', 'Kết quả xét nghiệm/thăm dò: cT động mạch phổi thấy huyết khối?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S363', 'G14', 'D-dimer tăng', 'Kết quả xét nghiệm/thăm dò: d-dimer tăng?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S364', 'G14', 'SpO2 < 96%', 'Kết quả xét nghiệm/thăm dò: spO2 < 96%?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S365', 'G14', 'Hô hấp ký: FEV1/FVC sau giãn phế quản < 0,70', 'Kết quả xét nghiệm/thăm dò: hô hấp ký: FEV1/FVC sau giãn phế quản < 0,70?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S366', 'G14', 'Test hồi phục phế quản dương tính', 'Kết quả xét nghiệm/thăm dò: test hồi phục phế quản dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S367', 'G14', 'Test RSV dương tính', 'Kết quả xét nghiệm/thăm dò: test RSV dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S368', 'G14', 'Test nhanh liên cầu nhóm A dương tính', 'Kết quả xét nghiệm/thăm dò: test nhanh liên cầu nhóm A dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S369', 'G14', 'HBsAg dương tính', 'Kết quả xét nghiệm/thăm dò: hBsAg dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S370', 'G14', 'HBsAg dương tính kéo dài trên 6 tháng', 'Kết quả xét nghiệm/thăm dò: hBsAg dương tính kéo dài trên 6 tháng?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S371', 'G14', 'Anti-HCV dương tính', 'Kết quả xét nghiệm/thăm dò: anti-HCV dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S372', 'G14', 'HCV RNA dương tính', 'Kết quả xét nghiệm/thăm dò: hCV RNA dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S373', 'G14', 'Xét nghiệm khẳng định HIV dương tính', 'Kết quả xét nghiệm/thăm dò: xét nghiệm khẳng định HIV dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S374', 'G14', 'Lam máu/test nhanh có ký sinh trùng sốt rét', 'Kết quả xét nghiệm/thăm dò: lam máu/test nhanh có ký sinh trùng sốt rét?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S375', 'G14', 'Dịch não tủy đục, tăng bạch cầu đa nhân', 'Kết quả xét nghiệm/thăm dò: dịch não tủy đục, tăng bạch cầu đa nhân?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S376', 'G14', 'Điện tim: ST chênh lên', 'Kết quả xét nghiệm/thăm dò: điện tim: ST chênh lên?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S377', 'G14', 'Troponin tim tăng', 'Kết quả xét nghiệm/thăm dò: troponin tim tăng?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S378', 'G14', 'Điện tim: mất sóng P, khoảng RR không đều', 'Kết quả xét nghiệm/thăm dò: điện tim: mất sóng P, khoảng RR không đều?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S379', 'G14', 'Điện tim: ST chênh lên lan tỏa', 'Kết quả xét nghiệm/thăm dò: điện tim: ST chênh lên lan tỏa?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S380', 'G14', 'Siêu âm tràn dịch màng ngoài tim', 'Kết quả xét nghiệm/thăm dò: siêu âm tràn dịch màng ngoài tim?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S381', 'G14', 'NT-proBNP tăng', 'Kết quả xét nghiệm/thăm dò: nT-proBNP tăng?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S382', 'G14', 'Siêu âm tim: phân suất tống máu giảm', 'Kết quả xét nghiệm/thăm dò: siêu âm tim: phân suất tống máu giảm?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S383', 'G14', 'CT/MRI sọ não có nhồi máu hoặc xuất huyết', 'Kết quả xét nghiệm/thăm dò: cT/MRI sọ não có nhồi máu hoặc xuất huyết?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S384', 'G14', 'Siêu âm Doppler có huyết khối tĩnh mạch sâu', 'Kết quả xét nghiệm/thăm dò: siêu âm Doppler có huyết khối tĩnh mạch sâu?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S385', 'G14', 'Chỉ số ABI ≤ 0,9', 'Kết quả xét nghiệm/thăm dò: chỉ số ABI ≤ 0,9?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S386', 'G14', 'Siêu âm/CT thấy ruột thừa viêm', 'Kết quả xét nghiệm/thăm dò: siêu âm/CT thấy ruột thừa viêm?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S387', 'G14', 'Nội soi có ổ loét dạ dày/tá tràng', 'Kết quả xét nghiệm/thăm dò: nội soi có ổ loét dạ dày/tá tràng?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S388', 'G14', 'Test H. pylori dương tính', 'Kết quả xét nghiệm/thăm dò: test H. pylori dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S389', 'G14', 'Nội soi có viêm thực quản trào ngược', 'Kết quả xét nghiệm/thăm dò: nội soi có viêm thực quản trào ngược?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S390', 'G14', 'Lipase/amylase máu tăng ≥ 3 lần giới hạn trên', 'Kết quả xét nghiệm/thăm dò: lipase/amylase máu tăng ≥ 3 lần giới hạn trên?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S391', 'G14', 'CT/siêu âm có hình ảnh viêm tụy', 'Kết quả xét nghiệm/thăm dò: cT/siêu âm có hình ảnh viêm tụy?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S392', 'G14', 'Siêu âm: túi mật to, thành dày, dịch quanh túi mật', 'Kết quả xét nghiệm/thăm dò: siêu âm: túi mật to, thành dày, dịch quanh túi mật?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S393', 'G14', 'Siêu âm có sỏi túi mật', 'Kết quả xét nghiệm/thăm dò: siêu âm có sỏi túi mật?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S394', 'G14', 'Siêu âm có giãn đường mật', 'Kết quả xét nghiệm/thăm dò: siêu âm có giãn đường mật?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S395', 'G14', 'Siêu âm/FibroScan có hình ảnh xơ gan', 'Kết quả xét nghiệm/thăm dò: siêu âm/FibroScan có hình ảnh xơ gan?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S396', 'G14', 'Glucose huyết tương lúc đói ≥ 7,0 mmol/L', 'Kết quả xét nghiệm/thăm dò: glucose huyết tương lúc đói ≥ 7,0 mmol/L?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S397', 'G14', 'HbA1c ≥ 6,5%', 'Kết quả xét nghiệm/thăm dò: hbA1c ≥ 6,5%?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S398', 'G14', 'Glucose huyết tương bất kỳ ≥ 11,1 mmol/L', 'Kết quả xét nghiệm/thăm dò: glucose huyết tương bất kỳ ≥ 11,1 mmol/L?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S399', 'G14', 'Glucose 2 giờ sau nghiệm pháp dung nạp ≥ 11,1 mmol/L', 'Kết quả xét nghiệm/thăm dò: glucose 2 giờ sau nghiệm pháp dung nạp ≥ 11,1 mmol/L?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S400', 'G14', 'Đường huyết > 13,9 mmol/L', 'Kết quả xét nghiệm/thăm dò: đường huyết > 13,9 mmol/L?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S401', 'G14', 'Ceton máu/niệu dương tính', 'Kết quả xét nghiệm/thăm dò: ceton máu/niệu dương tính?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S402', 'G14', 'Toan chuyển hóa (pH < 7,3 hoặc HCO3- < 18 mmol/L)', 'Kết quả xét nghiệm/thăm dò: toan chuyển hóa (pH < 7,3 hoặc HCO3- < 18 mmol/L)?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S403', 'G14', 'Glucose máu < 3,9 mmol/L', 'Kết quả xét nghiệm/thăm dò: glucose máu < 3,9 mmol/L?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S404', 'G14', 'TSH giảm, FT4 tăng', 'Kết quả xét nghiệm/thăm dò: tSH giảm, FT4 tăng?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S405', 'G14', 'TRAb dương tính', 'Kết quả xét nghiệm/thăm dò: tRAb dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S406', 'G14', 'TSH tăng, FT4 giảm', 'Kết quả xét nghiệm/thăm dò: tSH tăng, FT4 giảm?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S407', 'G14', 'Test ức chế dexamethason không ức chế được cortisol', 'Kết quả xét nghiệm/thăm dò: test ức chế dexamethason không ức chế được cortisol?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S408', 'G14', 'Cortisol máu 8 giờ sáng thấp', 'Kết quả xét nghiệm/thăm dò: cortisol máu 8 giờ sáng thấp?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S409', 'G14', 'Acid uric máu tăng (> 420 µmol/L)', 'Kết quả xét nghiệm/thăm dò: acid uric máu tăng (> 420 µmol/L)?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S410', 'G14', 'Dịch khớp có tinh thể urat', 'Kết quả xét nghiệm/thăm dò: dịch khớp có tinh thể urat?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S411', 'G14', 'RF hoặc anti-CCP dương tính', 'Kết quả xét nghiệm/thăm dò: rF hoặc anti-CCP dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S412', 'G14', 'CRP hoặc tốc độ máu lắng tăng', 'Kết quả xét nghiệm/thăm dò: cRP hoặc tốc độ máu lắng tăng?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S413', 'G14', 'X-quang khớp có gai xương', 'Kết quả xét nghiệm/thăm dò: x-quang khớp có gai xương?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S414', 'G14', 'Đo mật độ xương T-score ≤ -2,5', 'Kết quả xét nghiệm/thăm dò: đo mật độ xương T-score ≤ -2,5?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S415', 'G14', 'X-quang/MRI viêm khớp cùng chậu', 'Kết quả xét nghiệm/thăm dò: x-quang/MRI viêm khớp cùng chậu?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S416', 'G14', 'HLA-B27 dương tính', 'Kết quả xét nghiệm/thăm dò: hLA-B27 dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S417', 'G14', 'Kháng thể kháng nhân ANA dương tính', 'Kết quả xét nghiệm/thăm dò: kháng thể kháng nhân ANA dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S418', 'G14', 'Anti-dsDNA dương tính', 'Kết quả xét nghiệm/thăm dò: anti-dsDNA dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S419', 'G14', 'MRI có thoát vị đĩa đệm chèn ép rễ', 'Kết quả xét nghiệm/thăm dò: mRI có thoát vị đĩa đệm chèn ép rễ?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S420', 'G14', 'Siêu âm tổn thương gân, bao hoạt dịch khớp vai', 'Kết quả xét nghiệm/thăm dò: siêu âm tổn thương gân, bao hoạt dịch khớp vai?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S421', 'G14', 'Soi tươi có nấm', 'Kết quả xét nghiệm/thăm dò: soi tươi có nấm?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S422', 'G14', 'Nước tiểu có bạch cầu và/hoặc nitrit dương tính', 'Kết quả xét nghiệm/thăm dò: nước tiểu có bạch cầu và/hoặc nitrit dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S423', 'G14', 'Protein niệu dương tính', 'Kết quả xét nghiệm/thăm dò: protein niệu dương tính?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S424', 'G14', 'Protein niệu ≥ 3,5 g/24 giờ', 'Kết quả xét nghiệm/thăm dò: protein niệu ≥ 3,5 g/24 giờ?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S425', 'G14', 'Albumin máu < 30 g/L', 'Kết quả xét nghiệm/thăm dò: albumin máu < 30 g/L?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S426', 'G14', 'Cholesterol máu tăng', 'Kết quả xét nghiệm/thăm dò: cholesterol máu tăng?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S427', 'G14', 'Siêu âm/CT có sỏi tiết niệu', 'Kết quả xét nghiệm/thăm dò: siêu âm/CT có sỏi tiết niệu?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S428', 'G14', 'Creatinin tăng ≥ 26,5 µmol/L trong 48h hoặc ≥ 1,5 lần nền', 'Kết quả xét nghiệm/thăm dò: creatinin tăng ≥ 26,5 µmol/L trong 48h hoặc ≥ 1,5 lần nền?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S429', 'G14', 'eGFR < 60 ml/phút/1,73 m² kéo dài > 3 tháng', 'Kết quả xét nghiệm/thăm dò: eGFR < 60 ml/phút/1,73 m² kéo dài > 3 tháng?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S430', 'G14', 'Albumin niệu ACR ≥ 30 mg/g kéo dài > 3 tháng', 'Kết quả xét nghiệm/thăm dò: albumin niệu ACR ≥ 30 mg/g kéo dài > 3 tháng?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S431', 'G14', 'Thiếu máu mạn tính', 'Kết quả xét nghiệm/thăm dò: thiếu máu mạn tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S432', 'G14', 'Nhãn áp tăng cao', 'Kết quả xét nghiệm/thăm dò: nhãn áp tăng cao?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S433', 'G14', 'Điện não đồ có sóng động kinh', 'Kết quả xét nghiệm/thăm dò: điện não đồ có sóng động kinh?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S434', 'G14', 'Đáp ứng tốt với Levodopa', 'Kết quả xét nghiệm/thăm dò: đáp ứng tốt với Levodopa?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S435', 'G14', 'Nghiệm pháp Dix-Hallpike dương tính', 'Kết quả xét nghiệm/thăm dò: nghiệm pháp Dix-Hallpike dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S436', 'G14', 'Hemoglobin dưới ngưỡng theo tuổi, giới (WHO)', 'Kết quả xét nghiệm/thăm dò: hemoglobin dưới ngưỡng theo tuổi, giới (WHO)?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S437', 'G14', 'MCV giảm, ferritin thấp', 'Kết quả xét nghiệm/thăm dò: mCV giảm, ferritin thấp?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S438', 'G14', 'hCG dương tính', 'Kết quả xét nghiệm/thăm dò: hCG dương tính?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S439', 'G14', 'Siêu âm không thấy túi thai trong buồng tử cung', 'Kết quả xét nghiệm/thăm dò: siêu âm không thấy túi thai trong buồng tử cung?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S440', 'G14', 'Soi tươi khí hư có nấm Candida', 'Kết quả xét nghiệm/thăm dò: soi tươi khí hư có nấm Candida?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S441', 'G14', 'Soi tươi khí hư có Trichomonas', 'Kết quả xét nghiệm/thăm dò: soi tươi khí hư có Trichomonas?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S442', 'G14', 'Có ổ nhiễm khuẩn rõ (phổi, tiết niệu, da, ổ bụng)', 'Kết quả xét nghiệm/thăm dò: có ổ nhiễm khuẩn rõ (phổi, tiết niệu, da, ổ bụng)?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S443', 'G15', 'Trẻ dưới 2 tuổi', 'Người bệnh thuộc nhóm: trẻ dưới 2 tuổi?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S444', 'G15', 'Trẻ dưới 5 tuổi', 'Người bệnh thuộc nhóm: trẻ dưới 5 tuổi?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S445', 'G15', 'Trẻ từ 6 tháng đến 5 tuổi', 'Người bệnh thuộc nhóm: trẻ từ 6 tháng đến 5 tuổi?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S446', 'G15', 'Tuổi trên 40', 'Người bệnh thuộc nhóm: tuổi trên 40?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S447', 'G15', 'Tuổi trên 50', 'Người bệnh thuộc nhóm: tuổi trên 50?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S448', 'G15', 'Tuổi trên 65', 'Người bệnh thuộc nhóm: tuổi trên 65?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S449', 'G15', 'Nữ trong độ tuổi sinh đẻ', 'Người bệnh thuộc nhóm: nữ trong độ tuổi sinh đẻ?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S450', 'G15', 'Nam giới trẻ, thể trạng gầy cao', 'Người bệnh thuộc nhóm: nam giới trẻ, thể trạng gầy cao?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S451', 'G15', 'Thừa cân, béo phì', 'Người bệnh thuộc nhóm: thừa cân, béo phì?', 'Bình thường');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('S452', 'G15', 'Sưng đau tinh hoàn', 'Người bệnh thuộc nhóm: sưng đau tinh hoàn?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC01', 'group_syndrome', 'Hội chứng sốt cấp nhiễm vi rút', 'Người bệnh có biểu hiện hội chứng sốt cấp nhiễm vi rút không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC02', 'group_syndrome', 'Ca nghi ngờ sốt xuất huyết Dengue', 'Người bệnh có biểu hiện ca nghi ngờ sốt xuất huyết Dengue không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC03', 'group_syndrome', 'Hội chứng sốc', 'Người bệnh có biểu hiện hội chứng sốc không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC04', 'group_syndrome', 'Hội chứng giống cúm (ILI)', 'Người bệnh có biểu hiện hội chứng giống cúm (ILI) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC05', 'group_syndrome', 'Hội chứng viêm đường hô hấp trên', 'Người bệnh có biểu hiện hội chứng viêm đường hô hấp trên không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC06', 'group_syndrome', 'Hội chứng viêm long (ho, chảy mũi, mắt đỏ)', 'Người bệnh có biểu hiện hội chứng viêm long (ho, chảy mũi, mắt đỏ) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC07', 'group_syndrome', 'Hội chứng phỏng nước tay - chân - miệng', 'Người bệnh có biểu hiện hội chứng phỏng nước tay - chân - miệng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC08', 'group_syndrome', 'Hội chứng nhiễm trùng nhiễm độc', 'Người bệnh có biểu hiện hội chứng nhiễm trùng nhiễm độc không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC09', 'group_syndrome', 'Hội chứng mất nước', 'Người bệnh có biểu hiện hội chứng mất nước không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC10', 'group_syndrome', 'Hội chứng lỵ', 'Người bệnh có biểu hiện hội chứng lỵ không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC11', 'group_syndrome', 'Hội chứng viêm phổi lâm sàng', 'Người bệnh có biểu hiện hội chứng viêm phổi lâm sàng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC12', 'group_syndrome', 'Hội chứng vàng da', 'Người bệnh có biểu hiện hội chứng vàng da không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC13', 'group_syndrome', 'Hội chứng màng não', 'Người bệnh có biểu hiện hội chứng màng não không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC14', 'group_syndrome', 'Sàng lọc nhiễm khuẩn huyết: qSOFA ≥ 2', 'Người bệnh có biểu hiện sàng lọc nhiễm khuẩn huyết: qSOFA ≥ 2 không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC15', 'group_syndrome', 'Hội chứng nghi huyết khối tĩnh mạch sâu (Wells)', 'Người bệnh có biểu hiện hội chứng nghi huyết khối tĩnh mạch sâu (Wells) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC16', 'group_syndrome', 'Hội chứng suy tim lâm sàng', 'Người bệnh có biểu hiện hội chứng suy tim lâm sàng không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC17', 'group_syndrome', 'Hội chứng thần kinh khu trú (FAST)', 'Người bệnh có biểu hiện hội chứng thần kinh khu trú (FAST) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC18', 'group_syndrome', 'Hội chứng phản vệ', 'Người bệnh có biểu hiện hội chứng phản vệ không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC19', 'group_syndrome', 'Hội chứng xuất huyết tiêu hóa trên', 'Người bệnh có biểu hiện hội chứng xuất huyết tiêu hóa trên không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC20', 'group_syndrome', 'Tam chứng Charcot (sốt, đau hạ sườn phải, vàng da)', 'Người bệnh có biểu hiện tam chứng Charcot (sốt, đau hạ sườn phải, vàng da) không?', 'Nguy hiểm');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC21', 'group_syndrome', 'Hội chứng tăng đường huyết', 'Người bệnh có biểu hiện hội chứng tăng đường huyết không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC22', 'group_syndrome', 'Hội chứng nhiễm độc giáp', 'Người bệnh có biểu hiện hội chứng nhiễm độc giáp không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC23', 'group_syndrome', 'Hội chứng suy giáp', 'Người bệnh có biểu hiện hội chứng suy giáp không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC24', 'group_syndrome', 'Hội chứng viêm khớp', 'Người bệnh có biểu hiện hội chứng viêm khớp không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC25', 'group_syndrome', 'Hội chứng nhiễm khuẩn tiết niệu dưới (hội chứng bàng quang)', 'Người bệnh có biểu hiện hội chứng nhiễm khuẩn tiết niệu dưới (hội chứng bàng quang) không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC26', 'group_syndrome', 'Hội chứng phù', 'Người bệnh có biểu hiện hội chứng phù không?', 'Cảnh báo');
+INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES ('HC27', 'group_syndrome', 'Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm)', 'Người bệnh có biểu hiện hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) không?', 'Nguy hiểm');
 
--- Nạp 7 bệnh mục tiêu
-INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao) VALUES
-('D01', 'Sốt xuất huyết Dengue', 'Dengue Fever', 'Bệnh truyền nhiễm do virus qua muỗi', 'Nguy cơ sốc và xuất huyết nặng', 'Hạ sốt bằng Paracetamol (TUYỆT ĐỐI KHÔNG DÙNG Aspirin/Ibuprofen), bù nước điện giải Oresol đường uống tích cực. Theo dõi sát công thức máu và tiểu cầu ngày 3-7.', 'Đau bụng hạ sườn phải liên tục, nôn nhiều, chảy máu chân răng/mũi, mệt lả li bì, chân tay lạnh ẩm.'),
-('D02', 'Cúm mùa (Cúm A / B)', 'Influenza Virus Infection', 'Nhiễm virus đường hô hấp cấp', 'Trung bình (cần đề phòng viêm phổi bội nhiễm)', 'Nghỉ ngơi tại phòng thoáng khí, dùng thuốc hạ sốt, súc họng nước muối sinh lý, bổ sung vitamin C. Với ca có yếu tố nguy cơ cao dùng Oseltamivir (Tamiflu) theo chỉ định bác sĩ.', 'Khó thở, thở rít, SpO2 < 95%, ho ra máu, sốt tái phát cao sau khi đã hạ.'),
-('D03', 'Nhiễm COVID-19 cấp', 'SARS-CoV-2 Infection', 'Nhiễm virus đường hô hấp cấp', 'Trung bình đến Nặng', 'Cách ly y tế, theo dõi chỉ số SpO2 thường xuyên. Dùng hạ sốt, giảm ho, kháng viêm nếu có chỉ định. Báo cơ sở y tế khi có dấu hiệu suy hô hấp.', 'SpO2 đo ngón tay dưới 94%, thở dốc trên 24 nhịp/phút, tức ngực liên tục, tím tái môi đầu chi.'),
-('D04', 'Bệnh Sởi ở người lớn / trẻ em', 'Measles (Rubeola)', 'Nhiễm virus lây qua đường hô hấp', 'Cao do dễ biến chứng viêm phổi, viêm não', 'Cách ly tuyệt đối, phòng đủ ánh sáng không chói. Vệ sinh mắt mũi họng, uống bổ sung Vitamin A liều cao theo phác đồ Bộ Y Tế. Dinh dưỡng nâng cao thể trạng.', 'Sốt cao co giật, lơ mơ, thở rút lõm lồng ngực, ban lặn nhưng vẫn sốt cao, tiêu chảy mất nước nặng.'),
-('D05', 'Bệnh Tay Chân Miệng', 'Hand-Foot-Mouth Disease (EV71/Coxsackie)', 'Nhiễm virus đường tiêu hóa', 'Có thể biến chứng tim mạch - thần kinh độ 2b-4', 'Chăm sóc vệ sinh răng miệng bằng gel giảm đau rơ miệng, bôi dung dịch sát khuẩn các vết bọng nước ngoài da. Dùng hạ sốt khi sốt cao.', 'Sốt cao liên tục không đáp ứng thuốc hạ sốt, giật mình chới với lúc thiu thiu ngủ, đi loạng choạng, run chi, thở mệt.'),
-('D06', 'Sốt rét do ký sinh trùng Plasmodium', 'Malaria', 'Ký sinh trùng truyền qua muỗi Anopheles', 'Nguy hiểm (đe dọa sốt rét ác tính thể não)', 'Chuyển viện khẩn cấp, làm xét nghiệm máu tìm ký sinh trùng sốt rét. Sử dụng thuốc điều trị sốt rét đặc hiệu theo phác đồ Bộ Y Tế (như Arterakine / Artemisinin).', 'Sốt rét run từng cơn theo chu kỳ, da xanh tái thiếu máu, vàng mắt vàng da, mê sảng rối loạn tri giác.'),
-('D07', 'Viêm họng - Amidan cấp tính', 'Acute Pharyngitis / Tonsillitis', 'Nhiễm khuẩn đường hô hấp trên', 'Nhẹ đến Trung bình', 'Dùng giảm đau hạ sốt, kháng viêm, súc họng dung dịch sát khuẩn. Nếu do liên cầu khuẩn nhóm A (Streptococcus) cần dùng kháng sinh theo đơn bác sĩ đủ liệu trình.', 'Khó nuốt đến mức không uống được nước, sưng hạch góc hàm to đau dữ dội, khó há miệng.');
+-- Dữ liệu bảng danh_muc_benh
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D001', 'Sốt xuất huyết Dengue', 'Dengue fever', 'Bệnh truyền nhiễm do vi rút lây qua muỗi Aedes', 'Trung bình; có thể diễn tiến nặng vào ngày 3-7 (giai đoạn nguy hiểm)', 'Hạ sốt bằng Paracetamol đơn chất, tuyệt đối không dùng Aspirin, Ibuprofen; uống nhiều nước, Oresol; theo dõi công thức máu (Hct, tiểu cầu) hằng ngày từ ngày 3; tái khám ngay khi có dấu hiệu cảnh báo.', 'Vật vã, li bì; đau bụng vùng gan hoặc ấn đau vùng gan; nôn nhiều; xuất huyết niêm mạc; tiểu ít; Hct tăng kèm tiểu cầu giảm nhanh.', 'Bệnh truyền nhiễm cấp tính do vi rút Dengue (4 tuýp DEN-1 đến DEN-4) lây qua muỗi Aedes aegypti. Diễn tiến 3 giai đoạn: sốt, nguy hiểm (thoát huyết tương, xuất huyết) và hồi phục.', 'Quyết định 2760/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh sốt xuất huyết Dengue');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D002', 'Sốt xuất huyết Dengue có dấu hiệu cảnh báo', 'Dengue with warning signs', 'Bệnh truyền nhiễm do vi rút lây qua muỗi Aedes', 'Nặng - cần nhập viện theo dõi, truyền dịch khi có chỉ định', 'Nhập viện; truyền dịch Ringer lactat/NaCl 0,9% theo phác đồ khi có chỉ định; theo dõi mạch, huyết áp, nước tiểu, Hct mỗi 1-4 giờ.', 'Chân tay lạnh, mạch nhanh nhỏ, huyết áp kẹt (hiệu áp ≤ 20 mmHg), tiểu ít - dấu hiệu chuyển sang sốc Dengue.', 'Giai đoạn nguy hiểm của sốt xuất huyết Dengue (thường ngày 3-7) có một hoặc nhiều dấu hiệu cảnh báo, báo hiệu thoát huyết tương và nguy cơ sốc.', 'Quyết định 2760/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh sốt xuất huyết Dengue');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D003', 'Sốt xuất huyết Dengue nặng', 'Severe dengue', 'Bệnh truyền nhiễm do vi rút lây qua muỗi Aedes', 'Rất nặng - cấp cứu (sốc Dengue, xuất huyết nặng, suy tạng)', 'Cấp cứu hồi sức: chống sốc bằng dịch tinh thể/cao phân tử theo phác đồ, truyền máu khi xuất huyết nặng, điều trị suy tạng tại tuyến có khả năng hồi sức.', 'Sốc kéo dài, sốc sâu (không đo được mạch, huyết áp), xuất huyết tiêu hóa, rối loạn ý thức, AST/ALT ≥ 1000 U/L.', 'Thể nặng của sốt xuất huyết Dengue với thoát huyết tương nặng dẫn tới sốc, xuất huyết nặng hoặc suy tạng (gan, thần kinh, tim, thận).', 'Quyết định 2760/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh sốt xuất huyết Dengue');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D004', 'Cúm mùa', 'Seasonal influenza', 'Bệnh truyền nhiễm do vi rút lây qua đường hô hấp', 'Thường nhẹ, tự khỏi; nặng ở người cao tuổi, trẻ nhỏ, phụ nữ có thai, người có bệnh nền', 'Nghỉ ngơi, cách ly, hạ sốt bằng Paracetamol, uống đủ nước; thuốc kháng vi rút (Oseltamivir) cho nhóm nguy cơ cao hoặc thể nặng theo chỉ định của bác sĩ.', 'Khó thở, thở nhanh, SpO2 < 94%, đau ngực, lơ mơ, sốt cao kéo dài trên 3 ngày, bệnh nền nặng lên.', 'Bệnh nhiễm vi rút cúm A (H1N1, H3N2) hoặc cúm B, lây qua giọt bắn, khởi phát đột ngột với sốt, đau cơ, đau đầu và triệu chứng hô hấp.', 'Quyết định 1840/QĐ-BYT ngày 03/06/2025 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị cúm mùa');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D005', 'Bệnh sởi', 'Measles (Rubeola)', 'Bệnh truyền nhiễm do vi rút lây qua đường hô hấp', 'Trung bình đến nặng; biến chứng viêm phổi, viêm não, tiêu chảy, loét giác mạc', 'Cách ly ít nhất 4 ngày sau phát ban; hạ sốt, bù dịch, dinh dưỡng; bổ sung Vitamin A theo phác đồ; vệ sinh mắt, mũi, miệng; phát hiện sớm biến chứng.', 'Thở nhanh, rút lõm lồng ngực, li bì, co giật, tiêu chảy mất nước, giảm thị lực.', 'Bệnh truyền nhiễm cấp tính do vi rút sởi (Morbillivirus), lây rất mạnh qua đường hô hấp. Đặc trưng bởi sốt, viêm long (ho, chảy mũi, mắt đỏ), hạt Koplik và ban dát sẩn mọc theo trình tự từ sau tai, mặt xuống thân, chi.', 'Quyết định 1019/QĐ-BYT ngày 26/03/2025 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh sởi (thay thế QĐ 1327/QĐ-BYT năm 2014)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D006', 'Bệnh Rubella', 'Rubella (German measles)', 'Bệnh truyền nhiễm do vi rút lây qua đường hô hấp', 'Nhẹ ở trẻ em; nguy hiểm khi mắc trong 3 tháng đầu thai kỳ (hội chứng Rubella bẩm sinh)', 'Điều trị triệu chứng, cách ly 7 ngày sau phát ban; tiêm vắc xin MR/MMR phòng bệnh.', 'Phụ nữ mang thai tiếp xúc hoặc nghi mắc Rubella cần được tư vấn sản khoa ngay.', 'Bệnh do vi rút Rubella, biểu hiện sốt nhẹ, ban dát sẩn nhỏ lan nhanh trong 24 giờ, hạch sau tai - chẩm sưng đau, có thể đau khớp ở người lớn.', 'WHO - Vaccine-Preventable Diseases Surveillance Standards: Rubella (2018)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D007', 'COVID-19', 'Coronavirus disease 2019 (SARS-CoV-2)', 'Bệnh truyền nhiễm do vi rút lây qua đường hô hấp', 'Từ không triệu chứng đến nguy kịch; nặng ở người cao tuổi, có bệnh nền, chưa tiêm vắc xin', 'Cách ly, theo dõi SpO2 và nhịp thở; điều trị triệu chứng; thuốc kháng vi rút cho nhóm nguy cơ theo chỉ định; nhập viện khi có dấu hiệu nặng.', 'Khó thở, thở nhanh > 20 lần/phút, SpO2 < 96%, đau tức ngực, lơ mơ, tím tái.', 'Bệnh do vi rút SARS-CoV-2 lây qua giọt bắn và khí dung. Biểu hiện sốt, ho, đau họng, mệt mỏi, mất khứu giác/vị giác; có thể viêm phổi, suy hô hấp (ARDS).', 'Quyết định 250/QĐ-BYT ngày 28/01/2022 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị COVID-19');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D008', 'Bệnh tay chân miệng', 'Hand, foot and mouth disease (Enterovirus)', 'Bệnh truyền nhiễm do vi rút đường ruột', 'Đa số nhẹ; EV71 có thể gây biến chứng thần kinh, tim mạch, hô hấp nguy hiểm ở trẻ < 5 tuổi', 'Độ 1 điều trị ngoại trú: hạ sốt, dinh dưỡng, vệ sinh răng miệng, tái khám mỗi ngày; nhập viện ngay khi có giật mình hoặc dấu hiệu từ độ 2a trở lên.', 'Giật mình chới với, sốt cao ≥ 39°C khó hạ, nôn nhiều, run chi, đi loạng choạng, thở nhanh, mạch nhanh, li bì.', 'Bệnh do vi rút đường ruột (Coxsackievirus A16, Enterovirus 71) lây qua đường tiêu hóa và tiếp xúc, đặc trưng bởi sốt, loét miệng và phỏng nước ở lòng bàn tay, bàn chân, gối, mông.', 'Quyết định 292/QĐ-BYT ngày 06/02/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh tay chân miệng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D009', 'Thủy đậu', 'Varicella (Chickenpox)', 'Bệnh truyền nhiễm do vi rút lây qua đường hô hấp và tiếp xúc', 'Thường lành tính ở trẻ; nặng ở người lớn, phụ nữ có thai, trẻ sơ sinh, người suy giảm miễn dịch', 'Cách ly đến khi các nốt đóng vảy; giữ vệ sinh da, không làm vỡ nốt phỏng; hạ sốt bằng Paracetamol; Acyclovir cho người lớn, nhóm nguy cơ theo chỉ định.', 'Sốt cao kéo dài, ho khó thở (viêm phổi), co giật, lơ mơ, nốt phỏng hóa mủ lan rộng.', 'Bệnh do vi rút Varicella-zoster, biểu hiện sốt nhẹ và phát ban phỏng nước nhiều lứa tuổi khác nhau trên da và niêm mạc, ngứa.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D010', 'Quai bị', 'Mumps', 'Bệnh truyền nhiễm do vi rút lây qua đường hô hấp', 'Thường nhẹ; biến chứng viêm tinh hoàn, viêm tụy, viêm màng não', 'Nghỉ ngơi, cách ly 9 ngày từ khi sưng tuyến; hạ sốt, giảm đau, ăn lỏng; theo dõi biến chứng.', 'Sưng đau tinh hoàn, đau bụng thượng vị dữ dội, đau đầu, nôn, cứng gáy.', 'Bệnh do vi rút quai bị (Paramyxovirus), đặc trưng bởi sốt và sưng đau tuyến mang tai một hoặc hai bên.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D011', 'Thương hàn', 'Typhoid fever (Salmonella Typhi)', 'Bệnh truyền nhiễm qua đường tiêu hóa', 'Nặng nếu biến chứng xuất huyết tiêu hóa, thủng ruột', 'Kháng sinh theo kháng sinh đồ (fluoroquinolon, cephalosporin thế hệ 3, azithromycin) theo chỉ định; bù nước, dinh dưỡng mềm; theo dõi biến chứng.', 'Đau bụng dữ dội, đi ngoài phân đen hoặc máu, bụng cứng (thủng ruột), li bì, mê sảng.', 'Bệnh nhiễm khuẩn toàn thân do Salmonella Typhi/Paratyphi, sốt tăng dần kéo dài, mạch nhiệt phân ly, lưỡi bẩn, bụng chướng, gan lách to, đào ban.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D012', 'Bệnh tả', 'Cholera (Vibrio cholerae)', 'Bệnh truyền nhiễm cấp tính qua đường tiêu hóa', 'Rất nguy hiểm: mất nước nặng, trụy mạch, tử vong nhanh nếu không bù dịch kịp', 'Bù nước và điện giải khẩn cấp (Oresol; Ringer lactat đường tĩnh mạch khi mất nước nặng); kháng sinh (doxycyclin/azithromycin) theo chỉ định; cách ly, báo dịch.', 'Mắt trũng, khát dữ dội hoặc không uống được, mạch nhanh nhỏ, tiểu ít, chuột rút, li bì.', 'Bệnh do Vibrio cholerae, tiêu chảy cấp ồ ạt phân toàn nước như nước vo gạo, không đau bụng, không sốt, kèm nôn, dẫn đến mất nước và điện giải nhanh.', 'Quyết định 4178/QĐ-BYT ngày 31/10/2007 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh tả');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D013', 'Lỵ trực khuẩn', 'Shigellosis', 'Bệnh truyền nhiễm qua đường tiêu hóa', 'Trung bình; nặng ở trẻ nhỏ, người già (mất nước, nhiễm độc)', 'Bù nước - điện giải; kháng sinh (ciprofloxacin, azithromycin, ceftriaxon) theo chỉ định; không dùng thuốc cầm tiêu chảy.', 'Sốt cao, li bì, co giật ở trẻ, mất nước, đi ngoài trên 10 lần/ngày.', 'Bệnh nhiễm khuẩn đại tràng do Shigella: sốt, hội chứng lỵ (đau quặn, mót rặn, phân nhầy máu nhiều lần).', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D014', 'Lỵ amip', 'Amoebic dysentery (Entamoeba histolytica)', 'Bệnh ký sinh trùng đường ruột', 'Trung bình; có thể áp xe gan amip', 'Metronidazol theo chỉ định, sau đó thuốc diệt kén; vệ sinh ăn uống.', 'Đau hạ sườn phải, sốt, gan to đau (áp xe gan amip).', 'Bệnh do Entamoeba histolytica: hội chứng lỵ thường không sốt hoặc sốt nhẹ, phân nhầy máu như máu cá, diễn tiến bán cấp, dễ tái phát.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D015', 'Bạch hầu', 'Diphtheria (Corynebacterium diphtheriae)', 'Bệnh truyền nhiễm cấp tính do vi khuẩn lây qua đường hô hấp', 'Rất nguy hiểm: tắc nghẽn đường thở, viêm cơ tim, viêm dây thần kinh', 'Cách ly; huyết thanh kháng độc tố bạch hầu (SAD) sớm; kháng sinh (Penicillin/Erythromycin); theo dõi tim mạch; điều trị dự phòng người tiếp xúc.', 'Khó thở thanh quản, cổ bạnh, mạch nhanh, loạn nhịp, tụt huyết áp.', 'Bệnh do độc tố vi khuẩn bạch hầu, tạo giả mạc trắng ngà/xám dai dính ở họng, amidan, thanh quản; có thể gây cổ bạnh.', 'Quyết định 2957/QĐ-BYT ngày 10/07/2020 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh bạch hầu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D016', 'Ho gà', 'Pertussis (Bordetella pertussis)', 'Bệnh truyền nhiễm do vi khuẩn lây qua đường hô hấp', 'Nguy hiểm ở trẻ < 6 tháng (ngừng thở, viêm phổi)', 'Kháng sinh nhóm macrolid (azithromycin, erythromycin) theo chỉ định; nhập viện với trẻ < 6 tháng; tiêm vắc xin phòng bệnh.', 'Trẻ nhỏ có cơn ngừng thở, tím tái, co giật, bỏ bú.', 'Bệnh do Bordetella pertussis: ho kéo dài ≥ 2 tuần, ho cơn kịch phát, tiếng rít khi hít vào, nôn sau ho.', 'CDC/CSTE - Pertussis (Whooping Cough) Case Definition 2020');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D017', 'Đậu mùa khỉ (Mpox)', 'Mpox (Monkeypox virus)', 'Bệnh truyền nhiễm do vi rút lây qua tiếp xúc gần', 'Phần lớn tự khỏi sau 2-4 tuần; nặng ở trẻ em, phụ nữ có thai, người suy giảm miễn dịch', 'Cách ly đến khi các tổn thương lành; điều trị triệu chứng, chăm sóc da, giảm đau; theo dõi biến chứng.', 'Tổn thương lan rộng, tổn thương mắt, khó nuốt, đau trực tràng nặng, nhiễm trùng thứ phát.', 'Bệnh do vi rút mpox lây qua tiếp xúc da kề da, quan hệ tình dục, dịch tiết. Biểu hiện sốt, nổi hạch, phát ban tiến triển dát → sẩn → mụn nước → mụn mủ → đóng vảy.', 'Quyết định 465/QĐ-BYT ngày 29/02/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh mpox ở người');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D018', 'Lao phổi', 'Pulmonary tuberculosis', 'Bệnh truyền nhiễm mạn tính lây qua đường hô hấp', 'Nguy hiểm, lây nhiễm cộng đồng; có thể kháng thuốc', 'Điều trị phác đồ chống lao chuẩn (giai đoạn tấn công và duy trì) theo Chương trình Chống lao Quốc gia; điều trị có kiểm soát trực tiếp (DOT).', 'Ho ra máu nhiều, khó thở, tràn khí màng phổi.', 'Bệnh do Mycobacterium tuberculosis: ho kéo dài trên 2 tuần, sốt nhẹ về chiều, ra mồ hôi đêm, sụt cân, có thể ho ra máu.', 'Quyết định 162/QĐ-BYT ngày 19/01/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D019', 'Viêm phổi mắc phải cộng đồng (người lớn)', 'Community-acquired pneumonia', 'Nhiễm khuẩn đường hô hấp dưới', 'Trung bình đến nặng (suy hô hấp, nhiễm khuẩn huyết); đánh giá theo CURB-65', 'Kháng sinh kinh nghiệm theo mức độ nặng (CURB-65) và căn nguyên; hạ sốt, bù dịch, thở oxy khi SpO2 < 92%.', 'Lú lẫn, thở > 30 lần/phút, huyết áp < 90/60 mmHg, tuổi ≥ 65 (CURB-65 ≥ 2 cần nhập viện).', 'Tình trạng nhiễm khuẩn nhu mô phổi xảy ra ngoài bệnh viện: sốt, ho khạc đờm, đau ngực, khó thở, ran nổ, X-quang có đám mờ mới.', 'Quyết định 4815/QĐ-BYT ngày 20/11/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D020', 'Sốt mò', 'Scrub typhus (Orientia tsutsugamushi)', 'Bệnh truyền nhiễm do ấu trùng mò truyền', 'Có thể nặng: viêm phổi, viêm cơ tim, viêm não - màng não, suy đa tạng', 'Doxycyclin (hoặc azithromycin, chloramphenicol) theo chỉ định; điều trị biến chứng.', 'Khó thở, vàng da, rối loạn ý thức, tiểu ít, huyết áp tụt.', 'Bệnh do Orientia tsutsugamushi truyền qua ấu trùng mò đốt; sốt cao, vết loét đặc hiệu (vết loét đóng vảy đen) ở vùng da ẩm kín, hạch gần vết loét.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D021', 'Bệnh do Leptospira', 'Leptospirosis', 'Bệnh truyền nhiễm từ động vật (chuột, gia súc) qua nước', 'Thể nặng (Weil) gây vàng da, suy thận, xuất huyết phổi', 'Kháng sinh (Penicillin, Doxycyclin, Ceftriaxon) theo chỉ định; điều trị suy thận, hỗ trợ hô hấp.', 'Vàng da, tiểu ít, ho ra máu, khó thở, xuất huyết.', 'Bệnh do xoắn khuẩn Leptospira lây qua da/niêm mạc tiếp xúc nước, bùn nhiễm nước tiểu chuột, gia súc: sốt cao, đau cơ dữ dội (bắp chân), xung huyết kết mạc.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D022', 'Uốn ván', 'Tetanus (Clostridium tetani)', 'Bệnh nhiễm trùng - nhiễm độc do vi khuẩn', 'Rất nguy hiểm (co thắt thanh quản, suy hô hấp, rối loạn thần kinh thực vật)', 'Nhập viện chuyên khoa; huyết thanh kháng độc tố uốn ván, xử lý vết thương, kháng sinh (metronidazol), an thần, giãn cơ, hỗ trợ hô hấp.', 'Cơn co giật toàn thân, co thắt thanh quản, khó thở, sốt cao, rối loạn nhịp tim, huyết áp.', 'Bệnh do độc tố uốn ván từ vết thương nhiễm bẩn: cứng hàm, co cứng cơ toàn thân, cơn co giật khi kích thích, ý thức tỉnh.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D023', 'Viêm màng não nhiễm khuẩn', 'Bacterial meningitis', 'Bệnh nhiễm trùng hệ thần kinh trung ương', 'Cấp cứu nội khoa, tử vong và di chứng cao nếu chậm điều trị', 'Cấp cứu: chọc dịch não tủy, cấy máu, kháng sinh tĩnh mạch sớm (ceftriaxon...), dexamethason theo chỉ định, hồi sức.', 'Rối loạn ý thức, co giật, ban xuất huyết hoại tử (não mô cầu), sốc.', 'Viêm màng não do vi khuẩn (phế cầu, não mô cầu, Hib, liên cầu lợn): sốt cao, hội chứng màng não, có thể rối loạn ý thức; dịch não tủy đục, tăng bạch cầu đa nhân.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D024', 'Viêm não Nhật Bản', 'Japanese encephalitis', 'Bệnh truyền nhiễm do vi rút lây qua muỗi Culex', 'Rất nguy hiểm, tỷ lệ tử vong và di chứng thần kinh cao', 'Điều trị hồi sức, chống phù não, chống co giật, hạ sốt; không có thuốc đặc hiệu; tiêm vắc xin phòng bệnh.', 'Hôn mê, co giật liên tục, suy hô hấp.', 'Bệnh do vi rút viêm não Nhật Bản truyền qua muỗi Culex, thường ở trẻ em mùa hè: sốt cao, đau đầu, nôn, rối loạn ý thức, co giật, dấu hiệu thần kinh khu trú.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D025', 'Viêm não do vi rút Herpes simplex', 'Herpes simplex encephalitis', 'Bệnh nhiễm vi rút hệ thần kinh trung ương', 'Rất nguy hiểm, tử vong và di chứng cao nếu không điều trị sớm', 'Acyclovir tĩnh mạch sớm theo chỉ định; chống co giật, chống phù não, hồi sức.', 'Hôn mê, co giật kéo dài, phù não.', 'Viêm não do HSV-1 ở thùy thái dương: sốt, đau đầu, rối loạn hành vi, rối loạn ý thức, co giật cục bộ.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D026', 'Nhiễm khuẩn huyết', 'Sepsis', 'Bệnh nhiễm trùng toàn thân', 'Rất nguy hiểm (sốc nhiễm khuẩn, suy đa tạng)', 'Cấp cứu: cấy máu, kháng sinh tĩnh mạch trong giờ đầu, bù dịch, vận mạch khi sốc, kiểm soát ổ nhiễm khuẩn.', 'Tụt huyết áp, lú lẫn, thở nhanh, tiểu ít, da nổi vân tím, lactat tăng.', 'Rối loạn chức năng cơ quan đe dọa tính mạng do đáp ứng không kiểm soát của cơ thể với nhiễm khuẩn; sàng lọc bằng qSOFA, xác định bằng cấy máu.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D027', 'Bệnh do liên cầu lợn (Streptococcus suis)', 'Streptococcus suis infection', 'Bệnh truyền nhiễm từ động vật (lợn)', 'Rất nguy hiểm: viêm màng não, nhiễm khuẩn huyết, sốc nhiễm độc; di chứng điếc', 'Kháng sinh tĩnh mạch (ceftriaxon/penicillin) theo chỉ định; hồi sức chống sốc; không ăn tiết canh, thịt lợn ốm chết.', 'Ban xuất huyết hoại tử, sốc, rối loạn ý thức, suy đa tạng.', 'Bệnh do Streptococcus suis lây từ lợn bệnh/chết hoặc ăn tiết canh, thịt lợn chưa nấu chín: sốt cao, viêm màng não hoặc nhiễm khuẩn huyết với ban xuất huyết.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D028', 'Viêm gan vi rút B', 'Hepatitis B', 'Bệnh truyền nhiễm lây qua đường máu, tình dục, mẹ - con', 'Cấp: thường tự khỏi; mạn: nguy cơ xơ gan, ung thư gan', 'Viêm gan cấp điều trị hỗ trợ; viêm gan mạn đánh giá chỉ định thuốc kháng vi rút (Tenofovir, Entecavir) theo hướng dẫn; theo dõi định kỳ AFP, siêu âm gan.', 'Vàng da tăng nhanh, rối loạn ý thức, xuất huyết, cổ trướng (suy gan).', 'Bệnh do vi rút viêm gan B; viêm gan cấp có mệt mỏi, chán ăn, vàng da, nước tiểu sẫm; viêm gan mạn khi HBsAg dương tính trên 6 tháng.', 'Quyết định 3310/QĐ-BYT ngày 29/07/2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh viêm gan vi rút B');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D029', 'Viêm gan vi rút C', 'Hepatitis C', 'Bệnh truyền nhiễm lây qua đường máu', 'Thường diễn tiến mạn tính thầm lặng; nguy cơ xơ gan, ung thư gan', 'Điều trị thuốc kháng vi rút trực tiếp (DAA) theo hướng dẫn; đánh giá xơ hóa gan; tránh rượu bia.', 'Dấu hiệu xơ gan mất bù: vàng da, cổ trướng, xuất huyết tiêu hóa.', 'Bệnh do vi rút viêm gan C lây qua đường máu (tiêm chích, truyền máu, thủ thuật không vô khuẩn); đa số không triệu chứng; chẩn đoán bằng anti-HCV và HCV RNA.', 'Quyết định 2855/QĐ-BYT ngày 25/09/2024 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh viêm gan vi rút C');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D030', 'Viêm gan vi rút A', 'Hepatitis A', 'Bệnh truyền nhiễm qua đường tiêu hóa', 'Thường nhẹ, tự khỏi; hiếm khi suy gan cấp', 'Điều trị hỗ trợ, nghỉ ngơi, dinh dưỡng; tránh thuốc độc gan; vệ sinh ăn uống, tiêm vắc xin.', 'Vàng da tăng nhanh, lú lẫn, xuất huyết.', 'Bệnh do vi rút viêm gan A lây qua đường phân - miệng: sốt nhẹ, mệt mỏi, chán ăn, buồn nôn, sau đó vàng da, nước tiểu sẫm màu.', 'WHO - Hepatitis A Fact sheet & CDC Viral Hepatitis A Case Definition (2019)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D031', 'Nhiễm HIV/AIDS', 'HIV infection / AIDS', 'Bệnh truyền nhiễm lây qua đường máu, tình dục, mẹ - con', 'Nặng nếu không điều trị (nhiễm trùng cơ hội)', 'Điều trị thuốc kháng vi rút (ARV) sớm ngay sau chẩn đoán; dự phòng và điều trị nhiễm trùng cơ hội.', 'Sốt kéo dài, khó thở, đau đầu dữ dội, sụt cân nhanh.', 'Nhiễm vi rút gây suy giảm miễn dịch ở người; giai đoạn muộn (AIDS) xuất hiện nhiễm trùng cơ hội: nấm miệng, lao, sụt cân, tiêu chảy kéo dài. Chẩn đoán bằng xét nghiệm khẳng định HIV.', 'Quyết định 5968/QĐ-BYT ngày 31/12/2021 của Bộ Y tế - Hướng dẫn điều trị và chăm sóc HIV/AIDS');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D032', 'Sốt rét', 'Malaria (Plasmodium)', 'Bệnh ký sinh trùng lây qua muỗi Anopheles', 'Sốt rét do P. falciparum có thể ác tính (thể não, suy thận, thiếu máu nặng)', 'Thuốc sốt rét theo loài ký sinh trùng (phối hợp có Artemisinin, Primaquin...) theo hướng dẫn quốc gia; sốt rét ác tính điều trị Artesunat tiêm tại tuyến có hồi sức.', 'Rối loạn ý thức, co giật, vàng da, tiểu ít, tiểu ra huyết sắc tố, thiếu máu nặng (sốt rét ác tính).', 'Bệnh do ký sinh trùng Plasmodium truyền qua muỗi Anopheles: cơn sốt điển hình rét run - sốt nóng - vã mồ hôi, ở người sống/đến vùng sốt rét lưu hành.', 'Quyết định 3377/QĐ-BYT ngày 30/08/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh sốt rét');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D033', 'Bệnh dại', 'Rabies', 'Bệnh truyền nhiễm từ động vật (chó, mèo) qua vết cắn', 'Gần như 100% tử vong khi đã lên cơn; phòng được bằng tiêm vắc xin sau phơi nhiễm', 'Dự phòng sau phơi nhiễm: rửa vết thương bằng xà phòng 15 phút, tiêm vắc xin dại ± huyết thanh kháng dại; khi đã lên cơn chỉ chăm sóc giảm nhẹ.', 'Mọi trường hợp bị chó, mèo cắn cần rửa vết thương ngay và đến cơ sở y tế tiêm phòng dại.', 'Bệnh do vi rút dại lây qua vết cắn, cào, liếm của động vật mắc dại: sợ nước, sợ gió, sợ ánh sáng, kích động, co thắt hầu họng, tăng tiết nước bọt.', 'WHO Expert Consultation on Rabies - Third report, Technical Report Series 1012 (2018)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D034', 'Zona (Herpes zoster)', 'Herpes zoster (Shingles)', 'Bệnh da do vi rút', 'Nhẹ đến trung bình; nặng ở người già, suy giảm miễn dịch, zona mắt; đau sau zona', 'Thuốc kháng vi rút (Acyclovir, Valacyclovir) trong 72 giờ đầu theo chỉ định; giảm đau; chăm sóc tổn thương da.', 'Zona vùng mắt, zona lan tỏa, người suy giảm miễn dịch.', 'Bệnh do vi rút Varicella-zoster tái hoạt động: đau rát, sau đó mọc mụn nước thành chùm trên nền da đỏ, phân bố theo một khoanh da một bên cơ thể.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D035', 'Hen phế quản', 'Asthma', 'Bệnh hô hấp mạn tính', 'Mạn tính; cơn hen nặng có thể đe dọa tính mạng', 'Điều trị kiểm soát theo bậc (corticoid dạng hít ± cường beta2 tác dụng kéo dài); cắt cơn bằng thuốc giãn phế quản; tránh yếu tố kích phát; có kế hoạch hành động hen.', 'Nói từng từ, ngồi cúi người ra trước, vã mồ hôi, tím tái, SpO2 < 90%, phổi im lặng, lơ mơ.', 'Bệnh viêm mạn tính đường thở với các đợt khò khè, khó thở, nặng ngực, ho tái diễn, thay đổi theo thời gian, thường về đêm/sáng sớm hoặc khi gặp yếu tố kích phát; tắc nghẽn hồi phục với thuốc giãn phế quản.', 'Quyết định 1851/QĐ-BYT ngày 24/04/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị hen phế quản người lớn và trẻ em ≥ 12 tuổi');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D036', 'Bệnh phổi tắc nghẽn mạn tính (COPD)', 'Chronic obstructive pulmonary disease', 'Bệnh hô hấp mạn tính', 'Mạn tính, tiến triển; đợt cấp có thể suy hô hấp', 'Ngừng hút thuốc; thuốc giãn phế quản tác dụng kéo dài (LAMA/LABA); phục hồi chức năng hô hấp; tiêm vắc xin cúm, phế cầu.', 'Khó thở tăng nhiều, đờm mủ, tím tái, lơ mơ, phù chân (đợt cấp nặng, tâm phế mạn).', 'Bệnh hô hấp mạn tính có tắc nghẽn luồng khí không hồi phục hoàn toàn, liên quan phơi nhiễm khói thuốc, khói bụi; ho khạc đờm kéo dài, khó thở tăng dần khi gắng sức.', 'Quyết định 2767/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh phổi tắc nghẽn mạn tính');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D037', 'Giãn phế quản', 'Bronchiectasis', 'Bệnh hô hấp mạn tính', 'Trung bình; ho ra máu nặng có thể nguy hiểm', 'Dẫn lưu đờm tư thế, vật lý trị liệu hô hấp; kháng sinh khi đợt cấp; xử trí ho ra máu; phẫu thuật trong trường hợp khu trú.', 'Ho ra máu lượng nhiều, khó thở, sốt cao.', 'Giãn không hồi phục các phế quản: ho khạc đờm mủ nhiều kéo dài, nhất là buổi sáng, ho ra máu tái diễn, ran ẩm ran nổ cố định.', 'Quyết định 4235/QĐ-BYT ngày 31/10/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về hô hấp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D038', 'Tràn dịch màng phổi', 'Pleural effusion', 'Bệnh màng phổi', 'Trung bình đến nặng tùy nguyên nhân và lượng dịch', 'Chọc hút/dẫn lưu dịch màng phổi khi có chỉ định; xét nghiệm dịch tìm nguyên nhân; điều trị bệnh căn nguyên.', 'Khó thở tăng nhanh, tím tái, sốt cao (mủ màng phổi).', 'Tích tụ dịch bất thường trong khoang màng phổi: đau ngực kiểu màng phổi, khó thở, khám có hội chứng ba giảm; xác định bằng X-quang, siêu âm.', 'Quyết định 4235/QĐ-BYT ngày 31/10/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về hô hấp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D039', 'Tràn khí màng phổi', 'Pneumothorax', 'Bệnh màng phổi', 'Có thể cấp cứu (tràn khí áp lực)', 'Thở oxy; chọc hút khí hoặc dẫn lưu màng phổi; giải áp cấp cứu khi tràn khí áp lực.', 'Khó thở dữ dội, tím tái, tụt huyết áp, tĩnh mạch cổ nổi (tràn khí áp lực).', 'Có khí trong khoang màng phổi: đau ngực đột ngột như dao đâm một bên, khó thở, khám có tam chứng Galliard (gõ vang, rung thanh mất, rì rào phế nang mất).', 'Quyết định 4235/QĐ-BYT ngày 31/10/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về hô hấp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D040', 'Thuyên tắc phổi', 'Pulmonary embolism', 'Bệnh tim mạch - hô hấp cấp cứu', 'Cấp cứu, có thể tử vong đột ngột', 'Cấp cứu: thở oxy, thuốc chống đông; tiêu sợi huyết khi nguy cơ cao; chụp CT động mạch phổi xác định.', 'Tụt huyết áp, ngất, tím tái, SpO2 giảm nặng.', 'Tắc động mạch phổi do huyết khối (thường từ tĩnh mạch sâu chi dưới): khó thở đột ngột, đau ngực, nhịp tim nhanh, có thể ho ra máu, ngất; có yếu tố nguy cơ (bất động, phẫu thuật, ung thư).', 'ESC 2019 Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D041', 'Viêm phế quản cấp', 'Acute bronchitis', 'Nhiễm khuẩn đường hô hấp dưới', 'Nhẹ, thường tự khỏi trong 1-3 tuần', 'Điều trị triệu chứng: nghỉ ngơi, uống đủ nước, hạ sốt, giảm ho; kháng sinh chỉ khi có bằng chứng bội nhiễm vi khuẩn.', 'Sốt cao kéo dài, khó thở, đau ngực (nghi viêm phổi).', 'Viêm cấp niêm mạc phế quản, thường do vi rút: ho (khan rồi có đờm), có thể sốt nhẹ, rát sau xương ức, nghe phổi có ran rít, ran ngáy; X-quang bình thường.', 'Quyết định 4235/QĐ-BYT ngày 31/10/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về hô hấp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D042', 'Viêm tiểu phế quản cấp (trẻ em)', 'Acute bronchiolitis', 'Bệnh hô hấp trẻ em', 'Trung bình; nặng ở trẻ < 3 tháng, sinh non, có bệnh tim phổi', 'Thông thoáng mũi, đảm bảo bú/ăn, thở oxy khi SpO2 < 92%; không dùng kháng sinh thường quy.', 'Bỏ bú, tím tái, cơn ngừng thở, SpO2 < 92%, rút lõm lồng ngực nặng.', 'Viêm cấp các tiểu phế quản do vi rút (thường RSV) ở trẻ < 2 tuổi: khởi đầu chảy mũi, ho, sau đó khò khè, thở nhanh, rút lõm lồng ngực.', 'Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D043', 'Viêm phổi trẻ em', 'Childhood pneumonia', 'Bệnh hô hấp trẻ em', 'Trung bình đến nặng; nguyên nhân tử vong hàng đầu ở trẻ < 5 tuổi', 'Kháng sinh (Amoxicillin) theo chỉ định; viêm phổi nặng nhập viện, thở oxy, kháng sinh tiêm.', 'Không uống được, co giật, li bì, tím tái, rút lõm lồng ngực, thở rít.', 'Viêm nhu mô phổi ở trẻ em; theo IMCI: ho hoặc khó thở kèm thở nhanh theo tuổi (≥ 50 lần/phút ở trẻ 2-12 tháng, ≥ 40 lần/phút ở trẻ 1-5 tuổi); rút lõm lồng ngực là viêm phổi nặng.', 'WHO - Integrated Management of Childhood Illness (IMCI) Chart Booklet (2014)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D044', 'Viêm họng - viêm amidan cấp', 'Acute pharyngitis / tonsillitis', 'Bệnh tai mũi họng', 'Nhẹ đến trung bình; viêm họng liên cầu có thể biến chứng thấp tim, viêm cầu thận', 'Súc họng nước muối, giảm đau hạ sốt; kháng sinh (Penicillin/Amoxicillin) khi nghi liên cầu khuẩn theo chỉ định.', 'Khó nuốt, khó há miệng, sưng một bên họng (áp xe quanh amidan), khó thở.', 'Viêm cấp niêm mạc họng/amidan do vi rút hoặc vi khuẩn (liên cầu nhóm A): đau rát họng, nuốt đau, sốt, amidan sưng đỏ có thể có mủ, hạch góc hàm.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D045', 'Viêm mũi xoang cấp', 'Acute rhinosinusitis', 'Bệnh tai mũi họng', 'Nhẹ đến trung bình', 'Rửa mũi nước muối, corticoid xịt mũi, giảm đau; kháng sinh khi nghi viêm xoang vi khuẩn theo chỉ định.', 'Sưng nề quanh mắt, nhìn đôi, đau đầu dữ dội, cứng gáy (biến chứng mắt, nội sọ).', 'Viêm niêm mạc mũi xoang < 12 tuần: nghẹt mũi, chảy mũi (trước/sau), đau tức vùng mặt, giảm ngửi; nghi vi khuẩn khi kéo dài > 10 ngày hoặc nặng lên sau khi đã đỡ.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D046', 'Viêm mũi dị ứng', 'Allergic rhinitis', 'Bệnh tai mũi họng', 'Nhẹ, mạn tính, ảnh hưởng chất lượng cuộc sống', 'Tránh dị nguyên; kháng histamin H1, corticoid xịt mũi; rửa mũi; miễn dịch liệu pháp khi có chỉ định.', 'Kèm khò khè, khó thở (hen phế quản phối hợp).', 'Viêm niêm mạc mũi qua trung gian IgE khi tiếp xúc dị nguyên (bụi nhà, phấn hoa, lông thú): hắt hơi thành tràng, chảy mũi trong, ngứa mũi, nghẹt mũi.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D047', 'Viêm tai giữa cấp', 'Acute otitis media', 'Bệnh tai mũi họng', 'Nhẹ đến trung bình; biến chứng viêm xương chũm', 'Giảm đau hạ sốt; kháng sinh (Amoxicillin) theo chỉ định; theo dõi biến chứng.', 'Sưng đau sau tai, liệt mặt, đau đầu, cứng gáy.', 'Viêm cấp tai giữa, thường ở trẻ em sau viêm mũi họng: đau tai, sốt, quấy khóc, màng nhĩ đỏ phồng hoặc chảy mủ tai.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D048', 'Viêm tai ngoài', 'Otitis externa', 'Bệnh tai mũi họng', 'Nhẹ', 'Vệ sinh ống tai, thuốc nhỏ tai kháng sinh ± corticoid theo chỉ định; giữ tai khô.', 'Người đái tháo đường có đau tai dữ dội, sốt (viêm tai ngoài ác tính).', 'Viêm da ống tai ngoài do vi khuẩn/nấm, hay gặp sau bơi lội, ngoáy tai: đau tai tăng khi kéo vành tai hoặc ấn bình tai, ống tai sưng nề, ngứa.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D049', 'Viêm thanh quản cấp', 'Acute laryngitis', 'Bệnh tai mũi họng', 'Nhẹ ở người lớn; trẻ nhỏ có thể khó thở thanh quản', 'Nghỉ giọng, uống ấm, xông hơi; trẻ có thở rít cần đến cơ sở y tế (corticoid theo chỉ định).', 'Thở rít khi nằm yên, rút lõm lồng ngực, tím tái (trẻ em).', 'Viêm cấp niêm mạc thanh quản do vi rút, dùng giọng quá mức: khàn tiếng, ho khan, rát họng; ở trẻ nhỏ có thể ho ông ổng, thở rít (croup).', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D050', 'Tăng huyết áp', 'Hypertension', 'Bệnh tim mạch mạn tính', 'Mạn tính; biến chứng đột quỵ, nhồi máu cơ tim, suy tim, suy thận', 'Thay đổi lối sống (giảm muối, giảm cân, tập luyện, bỏ thuốc lá, hạn chế rượu); thuốc hạ áp theo hướng dẫn; theo dõi huyết áp tại nhà.', 'Huyết áp ≥ 180/120 mmHg kèm đau đầu dữ dội, đau ngực, khó thở, yếu liệt, nhìn mờ (tăng huyết áp cấp cứu).', 'Huyết áp tâm thu ≥ 140 mmHg và/hoặc tâm trương ≥ 90 mmHg qua nhiều lần đo đúng quy trình; thường không triệu chứng, có thể đau đầu, chóng mặt.', 'Quyết định 3192/QĐ-BYT ngày 31/08/2010 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị tăng huyết áp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D051', 'Hội chứng mạch vành cấp (nhồi máu cơ tim)', 'Acute coronary syndrome', 'Bệnh tim mạch cấp cứu', 'Cấp cứu, tử vong cao nếu chậm tái thông mạch vành', 'Gọi cấp cứu 115; Aspirin nhai theo chỉ định; vận chuyển tới cơ sở có can thiệp mạch vành; tái thông mạch vành sớm.', 'Đau ngực kéo dài không đỡ khi nghỉ, khó thở, ngất, tụt huyết áp, loạn nhịp.', 'Thiếu máu cơ tim cấp do tắc nghẽn động mạch vành: đau thắt ngực kiểu mạch vành (đè ép sau xương ức, lan tay trái, hàm) > 20 phút, vã mồ hôi; biến đổi điện tim, tăng troponin.', 'Quyết định 2187/QĐ-BYT ngày 03/06/2019 của Bộ Y tế - Hướng dẫn chẩn đoán và xử trí hội chứng mạch vành cấp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D052', 'Suy tim mạn', 'Chronic heart failure', 'Bệnh tim mạch mạn tính', 'Mạn tính, tiến triển; đợt mất bù có thể đe dọa tính mạng', 'Hạn chế muối, nước; thuốc nền tảng (ức chế men chuyển/ARNI, chẹn beta, kháng aldosteron, ức chế SGLT2) và lợi tiểu theo chỉ định; theo dõi cân nặng hằng ngày.', 'Khó thở khi nghỉ, khó thở kịch phát về đêm, ho bọt hồng, tăng cân nhanh > 2 kg/3 ngày.', 'Hội chứng lâm sàng do bất thường cấu trúc/chức năng tim: khó thở khi gắng sức, khó thở khi nằm, phù chân, mệt mỏi; kèm tăng NT-proBNP và bất thường siêu âm tim.', 'Quyết định 1762/QĐ-BYT ngày 17/04/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị suy tim mạn tính');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D053', 'Rung nhĩ', 'Atrial fibrillation', 'Rối loạn nhịp tim', 'Trung bình; nguy cơ đột quỵ do huyết khối', 'Đánh giá nguy cơ đột quỵ (CHA2DS2-VA) để dùng thuốc chống đông; kiểm soát tần số hoặc nhịp tim theo chỉ định.', 'Yếu liệt, nói khó (đột quỵ), đau ngực, khó thở, ngất.', 'Rối loạn nhịp nhanh trên thất phổ biến nhất: hồi hộp, đánh trống ngực, mạch không đều hoàn toàn; điện tim mất sóng P, khoảng RR không đều.', 'ESC 2024 Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D054', 'Đột quỵ não', 'Stroke', 'Bệnh lý mạch máu não cấp tính', 'Cấp cứu, tử vong và tàn phế cao; ''thời gian là não''', 'Cấp cứu: chuyển tới trung tâm đột quỵ; tiêu sợi huyết (trong 4,5 giờ) hoặc lấy huyết khối theo chỉ định với nhồi máu não; kiểm soát huyết áp, đường huyết.', 'Mọi dấu hiệu FAST cần gọi cấp cứu 115 ngay, ghi nhận thời điểm khởi phát.', 'Thiếu hụt thần kinh khu trú xảy ra đột ngột do nhồi máu não hoặc xuất huyết não: méo miệng, yếu liệt nửa người, nói khó (FAST); xác định bằng CT/MRI sọ não.', 'Quyết định 5331/QĐ-BYT ngày 23/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và xử trí đột quỵ não');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D055', 'Cơn thiếu máu não thoáng qua (TIA)', 'Transient ischemic attack', 'Bệnh lý mạch máu não', 'Cảnh báo nguy cơ đột quỵ cao trong 48 giờ - 7 ngày', 'Đánh giá khẩn (thang điểm ABCD2), chụp hình ảnh mạch máu, thuốc chống kết tập tiểu cầu, kiểm soát yếu tố nguy cơ.', 'Triệu chứng tái diễn nhiều lần hoặc kéo dài - cần xử trí như đột quỵ.', 'Đợt rối loạn chức năng thần kinh khu trú do thiếu máu não, hồi phục hoàn toàn (thường < 1 giờ), không có nhồi máu trên hình ảnh học.', 'Quyết định 5331/QĐ-BYT ngày 23/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và xử trí đột quỵ não');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D056', 'Huyết khối tĩnh mạch sâu chi dưới', 'Deep vein thrombosis', 'Bệnh mạch máu', 'Trung bình; nguy cơ thuyên tắc phổi', 'Thuốc chống đông theo chỉ định; vận động sớm; tất áp lực.', 'Khó thở đột ngột, đau ngực, ho ra máu (thuyên tắc phổi).', 'Cục máu đông trong tĩnh mạch sâu chi dưới: sưng, đau, nóng, đỏ một bên chân, có yếu tố nguy cơ (bất động, phẫu thuật, ung thư, thai kỳ); đánh giá bằng thang điểm Wells, siêu âm Doppler.', 'NICE Guideline NG158 (2020) - Venous thromboembolic diseases: diagnosis, management and thrombophilia testing (thang điểm Wells)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D057', 'Bệnh động mạch chi dưới', 'Peripheral artery disease', 'Bệnh mạch máu', 'Mạn tính; thiếu máu chi trầm trọng có nguy cơ cắt cụt', 'Bỏ thuốc lá, tập đi bộ; thuốc chống kết tập tiểu cầu, statin; can thiệp tái thông mạch khi có chỉ định.', 'Đau khi nghỉ, loét hoặc hoại tử ngón chân, chân lạnh tím đột ngột (tắc mạch cấp).', 'Hẹp tắc động mạch chi dưới do xơ vữa: đau cách hồi (đau bắp chân khi đi, đỡ khi nghỉ), mạch chi yếu/mất, chỉ số ABI ≤ 0,9.', 'Quyết định 2475/QĐ-BYT ngày 09/09/2022 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh động mạch chi dưới');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D058', 'Viêm màng ngoài tim cấp', 'Acute pericarditis', 'Bệnh tim mạch', 'Thường lành tính; nguy cơ ép tim', 'Thuốc chống viêm không steroid (NSAID) + Colchicin theo chỉ định; hạn chế vận động; điều trị nguyên nhân.', 'Khó thở, tụt huyết áp, tĩnh mạch cổ nổi, mạch nghịch (ép tim).', 'Viêm màng ngoài tim: đau ngực kiểu màng ngoài tim (đau nhói, tăng khi hít sâu/nằm ngửa, giảm khi ngồi cúi ra trước), tiếng cọ màng ngoài tim, ST chênh lên lan tỏa, tràn dịch màng ngoài tim (cần ≥ 2/4 tiêu chuẩn).', 'ESC 2015 Guidelines for the diagnosis and management of pericardial diseases (Eur Heart J 2015;36:2921-2964)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D059', 'Phản vệ / Sốc phản vệ', 'Anaphylaxis', 'Cấp cứu dị ứng', 'Cấp cứu, có thể tử vong trong vài phút', 'Ngừng ngay tiếp xúc dị nguyên; tiêm bắp Adrenalin theo phác đồ; đặt nằm, thở oxy, truyền dịch; theo dõi tối thiểu 24 giờ.', 'Khó thở, thở rít, tụt huyết áp, mất ý thức.', 'Phản ứng dị ứng toàn thân cấp tính sau tiếp xúc dị nguyên (thuốc, thức ăn, côn trùng đốt): mày đay, phù mạch, khó thở, khò khè, tụt huyết áp, đau bụng, nôn.', 'Thông tư 51/2017/TT-BYT ngày 29/12/2017 của Bộ Y tế - Hướng dẫn phòng, chẩn đoán và xử trí phản vệ');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D060', 'Viêm ruột thừa cấp', 'Acute appendicitis', 'Cấp cứu ngoại khoa tiêu hóa', 'Cấp cứu ngoại khoa; nguy cơ vỡ, viêm phúc mạc', 'Nhịn ăn, đến cơ sở ngoại khoa ngay; phẫu thuật cắt ruột thừa; không tự dùng thuốc giảm đau che lấp triệu chứng.', 'Đau lan khắp bụng, bụng cứng, sốt cao (viêm phúc mạc).', 'Viêm cấp ruột thừa: đau bụng quanh rốn rồi khu trú hố chậu phải, chán ăn, buồn nôn, sốt nhẹ, ấn đau điểm McBurney, phản ứng thành bụng; bạch cầu tăng (thang điểm Alvarado).', 'WSES Jerusalem Guidelines 2020 - Diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27), thang điểm Alvarado');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D061', 'Loét dạ dày - tá tràng', 'Peptic ulcer disease', 'Bệnh tiêu hóa', 'Trung bình; biến chứng xuất huyết, thủng, hẹp môn vị', 'Thuốc ức chế bơm proton; tiệt trừ H. pylori theo phác đồ; ngừng NSAID; nội soi khi có dấu hiệu báo động.', 'Nôn ra máu, đi ngoài phân đen, đau bụng dữ dội đột ngột, bụng cứng như gỗ (thủng).', 'Tổn thương loét niêm mạc dạ dày/tá tràng liên quan H. pylori, NSAID: đau thượng vị có chu kỳ, liên quan bữa ăn (đau khi đói ở loét tá tràng), ợ hơi, ợ chua.', 'ACG Clinical Guideline: Treatment of Helicobacter pylori Infection (2017) & ACG/CAG Dyspepsia Guideline (2017)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D062', 'Bệnh trào ngược dạ dày - thực quản', 'Gastroesophageal reflux disease', 'Bệnh tiêu hóa', 'Nhẹ đến trung bình; biến chứng viêm thực quản, Barrett', 'Thay đổi lối sống (giảm cân, không ăn sát giờ ngủ, nâng đầu giường); thuốc ức chế bơm proton theo chỉ định.', 'Nuốt khó, nuốt đau, sụt cân, nôn ra máu, thiếu máu (cần nội soi).', 'Trào ngược dịch dạ dày lên thực quản gây triệu chứng: nóng rát sau xương ức, ợ chua, trớ, tăng khi nằm hoặc sau ăn no; có thể ho mạn, khàn tiếng.', 'ACG Clinical Guideline for the Diagnosis and Management of Gastroesophageal Reflux Disease (Am J Gastroenterol 2022)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D063', 'Xuất huyết tiêu hóa trên', 'Upper gastrointestinal bleeding', 'Cấp cứu tiêu hóa', 'Cấp cứu; đánh giá nguy cơ bằng thang điểm Glasgow-Blatchford', 'Cấp cứu: nhịn ăn, bù dịch/truyền máu, thuốc ức chế bơm proton tĩnh mạch, nội soi cầm máu trong 24 giờ.', 'Choáng váng, ngất, da xanh, mạch nhanh, tụt huyết áp.', 'Chảy máu từ thực quản, dạ dày, tá tràng: nôn ra máu, đi ngoài phân đen như bã cà phê; nguyên nhân thường gặp: loét dạ dày tá tràng, giãn vỡ tĩnh mạch thực quản.', 'ACG Clinical Guideline: Upper Gastrointestinal and Ulcer Bleeding (Am J Gastroenterol 2021), thang điểm Glasgow-Blatchford');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D064', 'Viêm tụy cấp', 'Acute pancreatitis', 'Cấp cứu tiêu hóa', 'Nhẹ đến rất nặng (hoại tử tụy, suy đa tạng)', 'Nhập viện: nhịn ăn ban đầu, bù dịch tích cực, giảm đau; điều trị nguyên nhân; theo dõi suy tạng.', 'Tụt huyết áp, khó thở, tiểu ít, bụng chướng căng, sốt cao.', 'Chẩn đoán khi có ≥ 2/3 tiêu chuẩn Atlanta: đau bụng thượng vị cấp lan ra sau lưng; amylase/lipase máu ≥ 3 lần giới hạn trên; hình ảnh viêm tụy trên CT/siêu âm. Nguyên nhân hay gặp: rượu, sỏi mật, tăng triglycerid.', 'Phân loại Atlanta sửa đổi 2012 - Classification of acute pancreatitis (Gut 2013;62:102-111)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D065', 'Viêm túi mật cấp', 'Acute cholecystitis', 'Bệnh gan mật', 'Trung bình đến nặng (hoại tử, thủng túi mật)', 'Nhập viện: nhịn ăn, bù dịch, kháng sinh, giảm đau; cắt túi mật nội soi sớm theo chỉ định.', 'Sốt cao rét run, vàng da, lú lẫn, tụt huyết áp.', 'Viêm cấp túi mật, thường do sỏi: đau hạ sườn phải, dấu hiệu Murphy dương tính, sốt, bạch cầu tăng; siêu âm thấy túi mật to, thành dày, có sỏi (Tokyo 2018).', 'Tokyo Guidelines 2018 (TG18) - Diagnostic criteria and severity grading of acute cholecystitis and acute cholangitis (J Hepatobiliary Pancreat Sci 2018)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D066', 'Viêm đường mật cấp', 'Acute cholangitis', 'Bệnh gan mật', 'Nặng; có thể sốc nhiễm khuẩn đường mật', 'Kháng sinh tĩnh mạch, bù dịch; dẫn lưu/giải áp đường mật (ERCP) khẩn cấp theo mức độ.', 'Lú lẫn, tụt huyết áp (ngũ chứng Reynolds).', 'Nhiễm khuẩn đường mật do tắc nghẽn (sỏi, giun, u): tam chứng Charcot gồm đau hạ sườn phải, sốt rét run, vàng da; siêu âm thấy giãn đường mật.', 'Tokyo Guidelines 2018 (TG18) - Diagnostic criteria and severity grading of acute cholecystitis and acute cholangitis (J Hepatobiliary Pancreat Sci 2018)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D067', 'Xơ gan', 'Liver cirrhosis', 'Bệnh gan mạn tính', 'Mạn tính; mất bù gây cổ trướng, xuất huyết tiêu hóa, hôn mê gan', 'Điều trị nguyên nhân (cai rượu, thuốc kháng vi rút); ăn nhạt khi cổ trướng, lợi tiểu theo chỉ định; dự phòng xuất huyết do giãn tĩnh mạch thực quản.', 'Nôn ra máu, đi ngoài phân đen, lú lẫn, sốt kèm đau bụng (viêm phúc mạc tự phát).', 'Giai đoạn cuối của bệnh gan mạn (rượu, viêm gan B, C, gan nhiễm mỡ): hội chứng suy tế bào gan (vàng da, sao mạch, bàn tay son) và tăng áp lực tĩnh mạch cửa (cổ trướng, lách to, tuần hoàn bàng hệ).', 'EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis (J Hepatol 2018;69:406-460)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D068', 'Hội chứng ruột kích thích', 'Irritable bowel syndrome', 'Rối loạn tiêu hóa chức năng', 'Lành tính, mạn tính, ảnh hưởng chất lượng cuộc sống', 'Chế độ ăn (giảm FODMAP), quản lý stress; thuốc chống co thắt, điều chỉnh táo bón/tiêu chảy theo triệu chứng.', 'Sụt cân, đi ngoài ra máu, thiếu máu, khởi phát sau 50 tuổi, tiền sử gia đình ung thư đại tràng (cần nội soi).', 'Theo Rome IV: đau bụng tái diễn trung bình ≥ 1 ngày/tuần trong 3 tháng gần đây, liên quan ≥ 2: đi đại tiện, thay đổi số lần đi, thay đổi hình dạng phân; không có dấu hiệu báo động.', 'Tiêu chuẩn Rome IV - Functional Gastrointestinal Disorders (Gastroenterology 2016;150:1393-1407)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D069', 'Tiêu chảy cấp ở trẻ em', 'Acute diarrhea in children', 'Bệnh tiêu hóa trẻ em', 'Nhẹ đến nặng tùy mức độ mất nước', 'Bù nước bằng Oresol (giảm áp lực thẩm thấu), bổ sung kẽm, tiếp tục cho ăn/bú; truyền dịch khi mất nước nặng.', 'Li bì, mắt trũng, không uống được, véo da mất rất chậm, đi ngoài phân máu.', 'Đi ngoài phân lỏng ≥ 3 lần/ngày, kéo dài < 14 ngày; nguyên nhân thường do Rotavirus, vi khuẩn; đánh giá mức độ mất nước theo IMCI.', 'Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D070', 'Đái tháo đường típ 2', 'Type 2 diabetes mellitus', 'Bệnh nội tiết - chuyển hóa mạn tính', 'Mạn tính; biến chứng tim mạch, thận, mắt, thần kinh, bàn chân', 'Thay đổi lối sống (dinh dưỡng, vận động, giảm cân); Metformin và các thuốc hạ đường huyết khác theo hướng dẫn; kiểm soát huyết áp, lipid máu; khám biến chứng định kỳ.', 'Khát nhiều, tiểu nhiều, lơ mơ, thở nhanh sâu, hơi thở mùi trái cây (tăng áp lực thẩm thấu, nhiễm toan ceton); vết loét bàn chân lâu lành.', 'Rối loạn chuyển hóa do kháng insulin và suy giảm tiết insulin. Chẩn đoán khi: glucose huyết tương lúc đói ≥ 7,0 mmol/L, hoặc glucose 2 giờ sau nghiệm pháp dung nạp ≥ 11,1 mmol/L, hoặc HbA1c ≥ 6,5%, hoặc glucose bất kỳ ≥ 11,1 mmol/L kèm triệu chứng tăng đường huyết.', 'Quyết định 5481/QĐ-BYT ngày 30/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D071', 'Nhiễm toan ceton do đái tháo đường', 'Diabetic ketoacidosis', 'Cấp cứu nội tiết', 'Cấp cứu, có thể tử vong', 'Cấp cứu: bù dịch, insulin truyền tĩnh mạch, bù kali, tìm và điều trị yếu tố khởi phát (nhiễm trùng, bỏ insulin).', 'Lơ mơ, hôn mê, tụt huyết áp, mất nước nặng.', 'Biến chứng cấp do thiếu insulin: đường huyết > 13,9 mmol/L, ceton máu/niệu dương tính, toan chuyển hóa (pH < 7,3 hoặc HCO3- < 18 mmol/L); biểu hiện khát, tiểu nhiều, nôn, đau bụng, thở nhanh sâu (Kussmaul), hơi thở mùi ceton.', 'American Diabetes Association - Standards of Care in Diabetes 2024 (Diabetes Care 2024;47 Suppl 1)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D072', 'Hạ đường huyết', 'Hypoglycemia', 'Cấp cứu nội tiết', 'Cấp cứu; hạ đường huyết nặng gây co giật, hôn mê', 'Tỉnh: uống 15-20 g đường nhanh, kiểm tra lại sau 15 phút; hôn mê: tiêm glucose ưu trương tĩnh mạch hoặc glucagon; điều chỉnh thuốc.', 'Lú lẫn, co giật, hôn mê.', 'Glucose máu < 3,9 mmol/L (70 mg/dL) kèm triệu chứng (tam chứng Whipple): run tay, vã mồ hôi, hồi hộp, đói cồn cào, lú lẫn; triệu chứng hết khi bù glucose. Hay gặp ở người dùng insulin, sulfonylurea.', 'American Diabetes Association - Standards of Care in Diabetes 2024 (Diabetes Care 2024;47 Suppl 1)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D073', 'Bệnh Basedow (cường giáp)', 'Graves'' disease', 'Bệnh nội tiết', 'Trung bình; cơn bão giáp nguy hiểm', 'Thuốc kháng giáp tổng hợp, chẹn beta theo chỉ định; iod phóng xạ hoặc phẫu thuật khi có chỉ định.', 'Sốt cao, nhịp tim rất nhanh, kích động, nôn, tiêu chảy (cơn bão giáp).', 'Bệnh tự miễn gây cường chức năng tuyến giáp: hội chứng nhiễm độc giáp (hồi hộp, run tay, sụt cân, sợ nóng, ra mồ hôi), bướu giáp lan tỏa, lồi mắt; TSH giảm, FT4 tăng, TRAb dương tính.', 'Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh nội tiết - chuyển hóa');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D074', 'Suy giáp', 'Hypothyroidism', 'Bệnh nội tiết', 'Nhẹ đến trung bình; hôn mê do suy giáp rất nặng', 'Levothyroxin liều tăng dần theo chỉ định; theo dõi TSH định kỳ.', 'Hạ thân nhiệt, lơ mơ, nhịp chậm (hôn mê phù niêm).', 'Giảm hormon tuyến giáp: mệt mỏi, sợ lạnh, tăng cân, táo bón, da khô, phù niêm, nói chậm; TSH tăng, FT4 giảm (suy giáp nguyên phát).', 'Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh nội tiết - chuyển hóa');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D075', 'Hội chứng Cushing', 'Cushing''s syndrome', 'Bệnh nội tiết', 'Trung bình đến nặng (tăng huyết áp, đái tháo đường, loãng xương, nhiễm trùng)', 'Giảm liều corticoid từ từ theo chỉ định nếu do thuốc; điều trị nguyên nhân (phẫu thuật u tuyến yên/thượng thận).', 'Không tự ngừng corticoid đột ngột (nguy cơ suy thượng thận cấp).', 'Cường cortisol kéo dài (thường do dùng corticoid kéo dài): mặt tròn đỏ, béo trung tâm, gù trâu, rạn da đỏ tím, yếu cơ gốc chi; xác định bằng cortisol nước bọt nửa đêm, cortisol niệu 24 giờ hoặc test ức chế dexamethason.', 'Endocrine Society Clinical Practice Guideline - The Diagnosis of Cushing''s Syndrome (JCEM 2008;93:1526-1540)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D076', 'Suy thượng thận', 'Adrenal insufficiency', 'Bệnh nội tiết', 'Trung bình; cơn suy thượng thận cấp là cấp cứu', 'Bù hydrocortison theo chỉ định; tăng liều khi ốm, phẫu thuật; mang thẻ cảnh báo.', 'Tụt huyết áp, nôn, đau bụng, lú lẫn (cơn suy thượng thận cấp).', 'Thiếu hụt cortisol: mệt mỏi, chán ăn, sụt cân, sạm da niêm mạc (nguyên phát), huyết áp thấp, hạ natri; hay gặp sau ngừng corticoid đột ngột; cortisol máu 8 giờ sáng thấp.', 'Endocrine Society Clinical Practice Guideline - Diagnosis and Treatment of Primary Adrenal Insufficiency (JCEM 2016;101:364-389)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D077', 'Bệnh gút (Gout)', 'Gout', 'Bệnh khớp do rối loạn chuyển hóa', 'Nhẹ đến trung bình; gút mạn gây hạt tophi, biến dạng khớp, sỏi thận', 'Cơn cấp: Colchicin, NSAID hoặc corticoid theo chỉ định; hạ acid uric lâu dài (Allopurinol); hạn chế rượu bia, thịt đỏ, nội tạng.', 'Sốt cao, khớp sưng đỏ kèm rét run (cần loại trừ viêm khớp nhiễm khuẩn).', 'Viêm khớp do lắng đọng tinh thể urat: cơn viêm khớp cấp sưng nóng đỏ đau dữ dội, khởi phát đột ngột về đêm, thường ở khớp bàn ngón chân cái; acid uric máu tăng; hạt tophi ở gút mạn.', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D078', 'Viêm khớp dạng thấp', 'Rheumatoid arthritis', 'Bệnh khớp tự miễn mạn tính', 'Mạn tính; dính, biến dạng khớp nếu không điều trị sớm', 'Thuốc chống thấp khớp làm thay đổi bệnh (Methotrexat) sớm theo chỉ định; NSAID, corticoid ngắn hạn; vật lý trị liệu.', 'Biến dạng khớp, khó thở (tổn thương phổi), sốt.', 'Bệnh tự miễn gây viêm màng hoạt dịch: viêm nhiều khớp nhỏ nhỡ (cổ tay, bàn ngón, ngón gần) đối xứng, cứng khớp buổi sáng > 1 giờ, kéo dài > 6 tuần; RF/anti-CCP dương tính (tiêu chuẩn ACR/EULAR 2010).', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D079', 'Thoái hóa khớp gối', 'Knee osteoarthritis', 'Bệnh khớp thoái hóa', 'Mạn tính; ảnh hưởng vận động', 'Giảm cân, tập luyện cơ tứ đầu đùi, vật lý trị liệu; giảm đau Paracetamol, NSAID tại chỗ/toàn thân theo chỉ định; tiêm nội khớp, thay khớp khi nặng.', 'Sưng nóng đỏ khớp, sốt (cần loại trừ viêm khớp nhiễm khuẩn, gút).', 'Tổn thương sụn khớp và xương dưới sụn: đau khớp gối kiểu cơ học (tăng khi vận động, giảm khi nghỉ), tiếng lục khục, cứng khớp buổi sáng < 30 phút, tuổi > 50; X-quang có gai xương (tiêu chuẩn ACR).', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D080', 'Loãng xương', 'Osteoporosis', 'Bệnh xương chuyển hóa', 'Mạn tính, thầm lặng; gãy xương gây tàn phế', 'Bổ sung canxi, vitamin D; vận động, phòng ngã; thuốc chống hủy xương (Bisphosphonat) theo chỉ định.', 'Đau lưng cấp sau chấn thương nhẹ (xẹp đốt sống), gãy cổ xương đùi.', 'Giảm khối lượng và chất lượng xương làm tăng nguy cơ gãy xương; chẩn đoán khi T-score ≤ -2,5 (DXA) hoặc có gãy xương do chấn thương nhẹ (gãy cổ xương đùi, đốt sống).', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D081', 'Viêm cột sống dính khớp', 'Ankylosing spondylitis', 'Bệnh khớp viêm mạn tính', 'Mạn tính; dính cột sống, hạn chế vận động', 'NSAID, tập luyện vận động cột sống; thuốc sinh học khi có chỉ định.', 'Mắt đỏ đau (viêm màng bồ đào), hạn chế giãn nở lồng ngực.', 'Bệnh viêm mạn tính khớp cùng chậu và cột sống, hay gặp ở nam trẻ: đau thắt lưng kiểu viêm > 3 tháng (đau đêm, cứng buổi sáng, đỡ khi vận động), viêm khớp cùng chậu trên X-quang/MRI, HLA-B27 dương tính (tiêu chuẩn ASAS).', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D082', 'Lupus ban đỏ hệ thống', 'Systemic lupus erythematosus', 'Bệnh tự miễn hệ thống', 'Trung bình đến nặng (tổn thương thận, thần kinh, huyết học)', 'Hydroxychloroquin, corticoid, thuốc ức chế miễn dịch theo mức độ tổn thương; tránh nắng.', 'Phù, tiểu bọt (viêm thận lupus), co giật, sốt cao, xuất huyết.', 'Bệnh tự miễn đa cơ quan, hay gặp ở nữ trẻ: ban cánh bướm, nhạy cảm ánh sáng, loét miệng, viêm khớp, tổn thương thận, huyết học; ANA dương tính, anti-dsDNA đặc hiệu.', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D083', 'Đau thắt lưng do thoát vị đĩa đệm', 'Lumbar disc herniation', 'Bệnh cột sống', 'Nhẹ đến trung bình; nặng khi có hội chứng đuôi ngựa', 'Nghỉ ngơi tương đối, giảm đau, giãn cơ, vật lý trị liệu; phẫu thuật khi có chỉ định.', 'Bí tiểu, rối loạn đại tiện, tê vùng tầng sinh môn, yếu chân tiến triển (hội chứng đuôi ngựa - cấp cứu).', 'Nhân nhầy đĩa đệm thoát ra chèn ép rễ thần kinh: đau thắt lưng lan xuống mông, chân theo rễ L5/S1, tăng khi ho, rặn; dấu hiệu Lasègue dương tính, tê bì; MRI xác định.', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D084', 'Viêm quanh khớp vai', 'Periarthritis of the shoulder', 'Bệnh phần mềm quanh khớp', 'Nhẹ đến trung bình', 'Giảm đau, NSAID, vật lý trị liệu và tập vận động khớp vai; tiêm corticoid tại chỗ theo chỉ định.', 'Đau vai trái kèm đau ngực, khó thở (cần loại trừ bệnh tim).', 'Tổn thương phần mềm quanh khớp vai (gân, bao hoạt dịch, bao khớp): đau vai, tăng khi vận động, hạn chế dạng và xoay khớp vai; thể đông cứng hạn chế cả chủ động và thụ động.', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về cơ xương khớp');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D085', 'Bệnh ghẻ', 'Scabies', 'Bệnh da do ký sinh trùng', 'Nhẹ; dễ bội nhiễm, lây trong gia đình, tập thể', 'Thuốc bôi diệt ghẻ (Permethrin 5%, DEP) toàn thân theo hướng dẫn; điều trị cả người sống cùng; giặt luộc quần áo, chăn màn.', 'Mụn mủ lan rộng, sốt (bội nhiễm); ghẻ vảy ở người suy giảm miễn dịch.', 'Bệnh do cái ghẻ Sarcoptes scabiei: ngứa dữ dội về đêm, mụn nước, rãnh ghẻ ở kẽ ngón tay, cổ tay, nếp gấp, thắt lưng, sinh dục; nhiều người cùng sống bị ngứa.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D086', 'Chốc', 'Impetigo', 'Bệnh da nhiễm khuẩn', 'Nhẹ; có thể biến chứng viêm cầu thận cấp', 'Vệ sinh, làm sạch vảy; kháng sinh bôi (Mupirocin, Acid fusidic); kháng sinh uống khi lan rộng theo chỉ định.', 'Phù, tiểu ít, nước tiểu đỏ sau 1-3 tuần (viêm cầu thận cấp); sốt, lan rộng.', 'Nhiễm khuẩn nông ở da do tụ cầu, liên cầu, hay gặp ở trẻ em: bọng nước nông dễ vỡ để lại vảy tiết màu vàng mật ong, quanh mũi, miệng, chi.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D087', 'Mày đay', 'Urticaria', 'Bệnh da dị ứng', 'Thường nhẹ; nguy hiểm khi kèm phản vệ hoặc phù thanh quản', 'Tránh yếu tố khởi phát; kháng histamin H1 thế hệ 2; xử trí phản vệ khi có dấu hiệu toàn thân.', 'Khó thở, khàn tiếng, phù môi lưỡi, choáng váng, tụt huyết áp (phản vệ).', 'Sẩn phù màu hồng hoặc đỏ, ngứa nhiều, xuất hiện và mất đi nhanh (mỗi sẩn tồn tại < 24 giờ), có thể kèm phù mạch; mày đay mạn khi kéo dài > 6 tuần.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D088', 'Viêm da cơ địa', 'Atopic dermatitis', 'Bệnh da mạn tính', 'Nhẹ đến trung bình, mạn tính, tái phát', 'Dưỡng ẩm hằng ngày, tránh yếu tố kích thích; corticoid bôi, thuốc ức chế calcineurin bôi; kháng histamin giảm ngứa.', 'Tổn thương rỉ dịch, mụn mủ, sốt (bội nhiễm); mụn nước lan nhanh (eczema herpeticum).', 'Bệnh viêm da mạn tính tái phát, liên quan cơ địa dị ứng: ngứa, da khô, tổn thương chàm ở má (trẻ nhũ nhi), nếp gấp khuỷu, khoeo (trẻ lớn, người lớn); tiền sử bản thân/gia đình hen, viêm mũi dị ứng (tiêu chuẩn Hanifin - Rajka).', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D089', 'Vảy nến', 'Psoriasis', 'Bệnh da mạn tính', 'Mạn tính, tái phát; thể đỏ da toàn thân, mủ, khớp nặng', 'Thuốc bôi (corticoid, calcipotriol), quang trị liệu; thuốc toàn thân/sinh học khi nặng theo chỉ định.', 'Đỏ da toàn thân, mụn mủ lan tỏa, sốt; đau sưng nhiều khớp.', 'Bệnh da viêm mạn tính: mảng đỏ ranh giới rõ, phủ vảy trắng dày dễ bong, ở vùng tì đè (khuỷu, gối, da đầu, thắt lưng); cạo vảy có dấu hiệu Auspitz (giọt sương máu); có thể tổn thương móng, khớp.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D090', 'Nấm da (hắc lào)', 'Tinea corporis', 'Bệnh da do nấm', 'Nhẹ', 'Thuốc kháng nấm bôi (nhóm azol, terbinafin) 2-4 tuần; thuốc uống khi lan rộng theo chỉ định; giữ da khô thoáng.', 'Lan rộng, nhiễm khuẩn thứ phát ở người suy giảm miễn dịch, đái tháo đường.', 'Nhiễm nấm sợi ngoài da: dát đỏ hình tròn/đa cung, bờ rõ có mụn nước nhỏ và vảy, lan ra ngoài, lành ở giữa, ngứa nhiều; soi tươi có sợi nấm.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D091', 'Lang ben', 'Pityriasis versicolor', 'Bệnh da do nấm', 'Nhẹ, hay tái phát', 'Thuốc kháng nấm bôi/gội (ketoconazol, selenium sulfid); giữ da khô.', 'Không có dấu hiệu nguy hiểm; cần phân biệt bạch biến.', 'Nhiễm nấm Malassezia: dát giảm hoặc tăng sắc tố, vảy mịn như phấn, ở ngực, lưng, cổ, hay gặp ở người ra nhiều mồ hôi, khí hậu nóng ẩm.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D092', 'Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc', 'Stevens-Johnson syndrome / Toxic epidermal necrolysis', 'Cấp cứu da liễu - dị ứng thuốc', 'Rất nặng, tỷ lệ tử vong cao', 'Ngừng ngay thuốc nghi ngờ; nhập viện chuyên khoa/hồi sức; chăm sóc da như bỏng, bù dịch, chăm sóc mắt.', 'Diện tích trợt da tăng nhanh, sốt cao, khó thở, tổn thương mắt.', 'Phản ứng da niêm mạc nặng, thường do thuốc (Allopurinol, Carbamazepin, kháng sinh nhóm sulfa, NSAID...) 1-3 tuần sau dùng: sốt, ban đỏ, bọng nước, trợt da, tổn thương ≥ 2 niêm mạc (mắt, miệng, sinh dục).', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D093', 'Viêm thận bể thận cấp', 'Acute pyelonephritis', 'Nhiễm khuẩn đường tiết niệu trên', 'Trung bình đến nặng (nhiễm khuẩn huyết, áp xe thận)', 'Kháng sinh theo kinh nghiệm rồi theo kháng sinh đồ; nhập viện khi nặng, có thai, tắc nghẽn; uống đủ nước.', 'Tụt huyết áp, lú lẫn, tiểu ít (nhiễm khuẩn huyết, tắc nghẽn).', 'Nhiễm khuẩn cấp nhu mô và đài bể thận: sốt cao rét run, đau hông lưng, rung thận dương tính, kèm hoặc không hội chứng bàng quang; bạch cầu niệu, cấy nước tiểu dương tính.', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D094', 'Viêm bàng quang cấp', 'Acute cystitis', 'Nhiễm khuẩn đường tiết niệu dưới', 'Nhẹ', 'Kháng sinh ngắn ngày (Fosfomycin, Nitrofurantoin...) theo chỉ định; uống nhiều nước, không nhịn tiểu.', 'Sốt, đau hông lưng (viêm thận bể thận), có thai, nam giới.', 'Nhiễm khuẩn bàng quang, hay gặp ở nữ: tiểu buốt, tiểu rắt, tiểu gấp, đau hạ vị, nước tiểu đục hoặc có máu, thường không sốt.', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D095', 'Hội chứng thận hư', 'Nephrotic syndrome', 'Bệnh cầu thận', 'Trung bình đến nặng (tắc mạch, nhiễm khuẩn, suy thận)', 'Corticoid/ức chế miễn dịch theo chỉ định; ăn nhạt, lợi tiểu, ức chế men chuyển; điều trị biến chứng.', 'Tiểu ít, khó thở (tràn dịch), đau bụng sốt (viêm phúc mạc), sưng đau chân (huyết khối).', 'Phù toàn thân (mặt, chân, có thể tràn dịch đa màng), protein niệu ≥ 3,5 g/24 giờ (người lớn), albumin máu < 30 g/L, thường kèm tăng lipid máu, nước tiểu nhiều bọt.', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D096', 'Viêm cầu thận cấp sau nhiễm liên cầu', 'Post-streptococcal glomerulonephritis', 'Bệnh cầu thận', 'Trung bình; đa số hồi phục ở trẻ em', 'Nghỉ ngơi, ăn nhạt, hạn chế nước; lợi tiểu, hạ áp; kháng sinh diệt liên cầu theo chỉ định.', 'Khó thở, đau đầu dữ dội, co giật (tăng huyết áp, phù phổi), vô niệu.', 'Viêm cầu thận xảy ra 1-3 tuần sau viêm họng hoặc nhiễm khuẩn da do liên cầu: phù, tiểu máu (nước tiểu màu nước rửa thịt), tăng huyết áp, tiểu ít.', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D097', 'Sỏi tiết niệu (cơn đau quặn thận)', 'Urolithiasis / Renal colic', 'Bệnh thận - tiết niệu', 'Trung bình; nặng khi tắc nghẽn kèm nhiễm khuẩn', 'Giảm đau (NSAID), uống nhiều nước; thuốc hỗ trợ tống sỏi; tán sỏi/can thiệp theo kích thước và vị trí.', 'Sốt rét run kèm đau hông lưng (viêm thận bể thận tắc nghẽn), vô niệu.', 'Sỏi ở thận, niệu quản, bàng quang: cơn đau quặn thận dữ dội vùng hông lưng lan xuống bẹn, bộ phận sinh dục, kèm buồn nôn, tiểu máu; siêu âm/CT xác định sỏi.', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D098', 'Tổn thương thận cấp', 'Acute kidney injury', 'Bệnh thận', 'Nặng; có thể cần lọc máu', 'Tìm và điều trị nguyên nhân (mất nước, thuốc độc thận, tắc nghẽn); cân bằng dịch, điện giải; lọc máu khi có chỉ định.', 'Vô niệu, khó thở (quá tải dịch), rối loạn nhịp (tăng kali), lơ mơ.', 'Theo KDIGO: creatinin máu tăng ≥ 26,5 µmol/L (0,3 mg/dL) trong 48 giờ, hoặc tăng ≥ 1,5 lần so với nền trong 7 ngày, hoặc nước tiểu < 0,5 ml/kg/giờ trong 6 giờ.', 'KDIGO Clinical Practice Guideline for Acute Kidney Injury (Kidney Int Suppl 2012;2:1-138)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D099', 'Bệnh thận mạn', 'Chronic kidney disease', 'Bệnh thận mạn tính', 'Mạn tính, tiến triển; giai đoạn cuối cần lọc máu/ghép thận', 'Kiểm soát huyết áp, đường huyết; ức chế men chuyển/ARB, ức chế SGLT2 theo chỉ định; điều chỉnh liều thuốc theo eGFR; chuẩn bị điều trị thay thế thận.', 'Phù, khó thở, buồn nôn, ngứa, tiểu ít, tăng kali máu (giai đoạn cuối).', 'Bất thường cấu trúc hoặc chức năng thận kéo dài > 3 tháng: eGFR < 60 ml/phút/1,73 m² hoặc albumin niệu ACR ≥ 30 mg/g; nguyên nhân hay gặp: đái tháo đường, tăng huyết áp, viêm cầu thận.', 'KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease (Kidney Int 2024;105:S117-S314)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D100', 'Viêm kết mạc cấp', 'Acute conjunctivitis', 'Bệnh mắt', 'Nhẹ; cần phân biệt với bệnh mắt nặng', 'Vệ sinh mắt, nhỏ nước muối sinh lý; kháng sinh nhỏ mắt khi nghi vi khuẩn theo chỉ định; không dùng chung khăn; không tự nhỏ thuốc có corticoid.', 'Giảm thị lực, đau nhức mắt nhiều, sợ ánh sáng (viêm giác mạc, glôcôm, viêm màng bồ đào).', 'Viêm cấp kết mạc do vi rút (Adenovirus), vi khuẩn hoặc dị ứng: mắt đỏ, cộm như có cát, chảy nước mắt, nhiều tiết tố (ghèn), thị lực bình thường; lây qua tiếp xúc.', 'Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về mắt');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D101', 'Glôcôm góc đóng cơn cấp', 'Acute angle-closure glaucoma', 'Bệnh mắt cấp cứu', 'Cấp cứu nhãn khoa, nguy cơ mù vĩnh viễn', 'Cấp cứu hạ nhãn áp (thuốc nhỏ, uống, truyền) và laser mống mắt/phẫu thuật tại chuyên khoa mắt.', 'Mọi trường hợp đau nhức mắt dữ dội kèm nhìn mờ cần khám chuyên khoa mắt cấp cứu.', 'Nhãn áp tăng đột ngột do góc tiền phòng bị đóng: đau nhức mắt dữ dội lan lên nửa đầu, nhìn mờ, nhìn đèn thấy quầng xanh đỏ, buồn nôn, mắt đỏ, đồng tử giãn, nhãn cầu cứng.', 'Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về mắt');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D102', 'Viêm loét giác mạc', 'Infectious keratitis / Corneal ulcer', 'Bệnh mắt cấp cứu', 'Nặng; nguy cơ thủng giác mạc, mù', 'Khám chuyên khoa mắt ngay; lấy bệnh phẩm soi cấy; thuốc nhỏ kháng sinh/kháng nấm theo chỉ định; tuyệt đối không tự nhỏ corticoid.', 'Đau tăng, mủ tiền phòng, giảm thị lực nhanh.', 'Nhiễm trùng giác mạc (vi khuẩn, nấm, amip) thường sau chấn thương, đeo kính áp tròng: mắt đỏ, đau nhức, chói, chảy nước mắt, nhìn mờ, có ổ loét trắng đục trên giác mạc.', 'Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về mắt');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D103', 'Viêm màng bồ đào trước', 'Anterior uveitis', 'Bệnh mắt', 'Trung bình đến nặng; biến chứng dính mống mắt, glôcôm, đục thể thủy tinh', 'Khám chuyên khoa mắt: corticoid nhỏ mắt, thuốc giãn đồng tử theo chỉ định; điều trị bệnh toàn thân liên quan.', 'Giảm thị lực tiến triển, nhãn áp tăng.', 'Viêm mống mắt - thể mi: mắt đỏ cương tụ rìa giác mạc, đau nhức, sợ ánh sáng, nhìn mờ, đồng tử co nhỏ, méo; liên quan bệnh tự miễn (viêm cột sống dính khớp, HLA-B27).', 'Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về mắt');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D104', 'Động kinh', 'Epilepsy', 'Bệnh thần kinh', 'Mạn tính; trạng thái động kinh là cấp cứu', 'Thuốc chống động kinh lâu dài theo chỉ định; tuân thủ điều trị; tránh yếu tố khởi phát (thiếu ngủ, rượu); sơ cứu an toàn khi lên cơn.', 'Cơn co giật kéo dài > 5 phút hoặc các cơn liên tiếp không tỉnh giữa cơn (trạng thái động kinh).', 'Theo ILAE 2014: ≥ 2 cơn co giật không có yếu tố khởi phát cách nhau > 24 giờ; hoặc 1 cơn kèm nguy cơ tái phát cao (điện não đồ bất thường, tổn thương não); hoặc hội chứng động kinh.', 'ILAE Official Report: A practical clinical definition of epilepsy (Epilepsia 2014;55:475-482)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D105', 'Đau nửa đầu (Migraine)', 'Migraine', 'Bệnh thần kinh', 'Nhẹ đến trung bình, tái diễn; ảnh hưởng sinh hoạt', 'Cắt cơn: Paracetamol, NSAID, triptan theo chỉ định; dự phòng khi cơn thường xuyên; tránh yếu tố khởi phát.', 'Đau đầu dữ dội đột ngột ''chưa từng có'', kèm sốt, cứng gáy, yếu liệt, sau chấn thương (cần loại trừ nguyên nhân thứ phát).', 'Theo ICHD-3: cơn đau đầu kéo dài 4-72 giờ, có ≥ 2 đặc điểm (một bên, theo nhịp mạch, mức độ vừa - nặng, tăng khi vận động) và ≥ 1 triệu chứng kèm (buồn nôn/nôn, sợ ánh sáng và tiếng động); có thể có tiền triệu thị giác.', 'International Classification of Headache Disorders, 3rd edition - ICHD-3 (Cephalalgia 2018;38:1-211)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D106', 'Đau đầu căng thẳng', 'Tension-type headache', 'Bệnh thần kinh', 'Nhẹ', 'Thư giãn, ngủ đủ, điều chỉnh tư thế; giảm đau thông thường; tránh lạm dụng thuốc giảm đau.', 'Đau đầu thay đổi tính chất, kèm dấu hiệu thần kinh, sốt.', 'Theo ICHD-3: đau đầu hai bên, cảm giác đè ép/thắt chặt như đội mũ chật, mức độ nhẹ - vừa, không tăng khi vận động, không buồn nôn; liên quan căng thẳng, thiếu ngủ.', 'International Classification of Headache Disorders, 3rd edition - ICHD-3 (Cephalalgia 2018;38:1-211)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D107', 'Bệnh Parkinson', 'Parkinson''s disease', 'Bệnh thần kinh thoái hóa', 'Mạn tính, tiến triển', 'Levodopa và các thuốc dopaminergic theo chỉ định; vật lý trị liệu, phòng ngã.', 'Ngã nhiều, nuốt sặc, ảo giác.', 'Theo tiêu chuẩn MDS 2015: hội chứng Parkinson gồm chậm vận động kèm run khi nghỉ và/hoặc cứng đờ; khởi phát một bên, đáp ứng tốt với Levodopa; thường ở người > 60 tuổi.', 'MDS Clinical Diagnostic Criteria for Parkinson''s Disease (Mov Disord 2015;30:1591-1601)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D108', 'Liệt dây thần kinh VII ngoại biên (liệt Bell)', 'Bell''s palsy', 'Bệnh thần kinh', 'Nhẹ đến trung bình; đa số hồi phục', 'Corticoid sớm trong 72 giờ theo chỉ định; bảo vệ mắt (nhỏ nước mắt nhân tạo, băng mắt khi ngủ); tập vận động cơ mặt.', 'Kèm yếu tay chân, nói khó, đau đầu dữ dội (cần loại trừ đột quỵ); mụn nước ở tai (zona tai).', 'Liệt mặt ngoại biên một bên khởi phát đột ngột trong < 72 giờ: không nhắm kín mắt (dấu Charles Bell), mất nếp nhăn trán, méo miệng sang bên lành, không có dấu hiệu thần kinh khác.', 'AAO-HNS Clinical Practice Guideline: Bell''s Palsy (Otolaryngol Head Neck Surg 2013;149:S1-S27)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D109', 'Co giật do sốt ở trẻ em', 'Febrile seizure', 'Bệnh thần kinh trẻ em', 'Thường lành tính; cần loại trừ viêm màng não', 'Đặt trẻ nằm nghiêng an toàn, không nhét vật vào miệng; hạ sốt; đưa đến cơ sở y tế; cắt cơn bằng Diazepam khi cơn kéo dài theo chỉ định.', 'Co giật > 15 phút, co giật cục bộ, tái phát trong 24 giờ, li bì sau cơn, cứng gáy, thóp phồng.', 'Co giật xảy ra khi sốt ở trẻ 6 tháng - 5 tuổi, không có nhiễm trùng thần kinh trung ương hay rối loạn chuyển hóa; thể đơn giản: co giật toàn thân < 15 phút, không tái phát trong 24 giờ.', 'Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D110', 'Chóng mặt tư thế kịch phát lành tính', 'Benign paroxysmal positional vertigo', 'Bệnh tiền đình', 'Lành tính', 'Nghiệm pháp tái định vị sỏi tai (Epley) tại cơ sở chuyên khoa; tập phục hồi tiền đình.', 'Chóng mặt kèm nói khó, nhìn đôi, yếu liệt, đi loạng choạng không đứng được (cần loại trừ đột quỵ tuần hoàn sau).', 'Rối loạn tiền đình ngoại biên do sỏi tai: cơn chóng mặt quay ngắn (< 1 phút) khởi phát khi thay đổi tư thế đầu (nằm xuống, trở mình, ngẩng đầu); nghiệm pháp Dix-Hallpike dương tính.', 'AAO-HNS Clinical Practice Guideline: Benign Paroxysmal Positional Vertigo (Update) (Otolaryngol Head Neck Surg 2017;156:S1-S47)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D111', 'Thiếu máu thiếu sắt', 'Iron deficiency anemia', 'Bệnh huyết học', 'Nhẹ đến trung bình; cần tìm nguyên nhân mất máu', 'Bổ sung sắt đường uống theo chỉ định; điều trị nguyên nhân (giun móc, rong kinh, loét dạ dày); chế độ ăn giàu sắt.', 'Đi ngoài phân đen, rong kinh nhiều, sụt cân (cần tìm nguồn mất máu); khó thở, đau ngực.', 'Thiếu máu nhược sắc hồng cầu nhỏ do thiếu sắt: da xanh, niêm mạc nhợt, mệt mỏi, chóng mặt; Hb dưới ngưỡng theo tuổi/giới (WHO), MCV giảm, ferritin thấp.', 'WHO - Guideline on haemoglobin cutoffs to define anaemia in individuals and populations (2024)');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D112', 'Tiền sản giật', 'Pre-eclampsia', 'Bệnh lý sản khoa', 'Nặng; nguy cơ sản giật, HELLP, tử vong mẹ và thai', 'Nhập viện sản khoa; hạ áp, Magnesi sulfat dự phòng co giật theo chỉ định; chấm dứt thai kỳ khi có chỉ định.', 'Đau đầu dữ dội, nhìn mờ, đau thượng vị/hạ sườn phải, co giật, khó thở, tiểu ít.', 'Tăng huyết áp (≥ 140/90 mmHg) xuất hiện sau tuần 20 của thai kỳ kèm protein niệu hoặc tổn thương cơ quan đích; dấu hiệu nặng: đau đầu, nhìn mờ, đau thượng vị, huyết áp ≥ 160/110 mmHg.', 'Quyết định 315/QĐ-BYT năm 2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh sản phụ khoa');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D113', 'Thai ngoài tử cung', 'Ectopic pregnancy', 'Cấp cứu sản phụ khoa', 'Cấp cứu; vỡ khối thai gây chảy máu ổ bụng, sốc', 'Khám sản phụ khoa cấp cứu; điều trị nội khoa (Methotrexat) hoặc phẫu thuật nội soi theo chỉ định.', 'Đau bụng dữ dội, choáng, ngất, da xanh, mạch nhanh (vỡ khối thai).', 'Thai làm tổ ngoài buồng tử cung (thường ở vòi tử cung): chậm kinh, ra huyết âm đạo bất thường, đau bụng hạ vị; hCG dương tính nhưng siêu âm không thấy túi thai trong buồng tử cung.', 'Quyết định 315/QĐ-BYT năm 2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh sản phụ khoa');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D114', 'Viêm âm hộ - âm đạo do nấm Candida', 'Vulvovaginal candidiasis', 'Bệnh phụ khoa', 'Nhẹ, hay tái phát', 'Thuốc kháng nấm đặt âm đạo hoặc uống theo chỉ định; vệ sinh đúng cách.', 'Sốt, đau bụng dưới (viêm vùng chậu).', 'Nhiễm nấm Candida: ngứa rát âm hộ, khí hư trắng đặc như bột hoặc váng sữa, không hôi, âm hộ âm đạo đỏ; hay gặp khi có thai, đái tháo đường, dùng kháng sinh.', 'Quyết định 315/QĐ-BYT năm 2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh sản phụ khoa');
+INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, mo_ta, nguon_tham_khao) VALUES ('D115', 'Viêm âm đạo do trùng roi Trichomonas', 'Trichomoniasis', 'Bệnh phụ khoa - lây truyền qua đường tình dục', 'Nhẹ; cần điều trị cả bạn tình', 'Metronidazol theo chỉ định, điều trị cả bạn tình; kiêng quan hệ trong thời gian điều trị.', 'Sốt, đau bụng dưới.', 'Nhiễm Trichomonas vaginalis lây qua đường tình dục: khí hư nhiều, vàng xanh, có bọt, mùi hôi, ngứa, tiểu buốt; cổ tử cung có thể có hình ảnh ''trái dâu tây''.', 'Quyết định 315/QĐ-BYT năm 2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh sản phụ khoa');
 
--- Nạp 16 luật sinh
-INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES
-('R01', 'Luật nhận diện Sốt xuất huyết thể cơ bản', 'D01', 0.85, 'Sốt cao đột ngột + Đau đầu trán + Đau hốc mắt + Đau mỏi cơ bắp'),
-('R02', 'Luật xác nhận Sốt xuất huyết có dấu hiệu xuất huyết', 'D01', 0.90, 'Sốt cao đột ngột + Xuất huyết dưới da + Buồn nôn'),
-('R03', 'Luật Sốt xuất huyết có cảnh báo biến chứng', 'D01', 0.95, 'Sốt cao + Chảy máu chân răng/mũi + Đau bụng tức hạ sườn'),
-('R04', 'Luật nhận diện Cúm mùa thể điển hình', 'D02', 0.85, 'Sốt cao đột ngột + Ho khan + Đau rát họng + Nghẹt mũi'),
-('R05', 'Luật Cúm mùa kèm biểu hiện đau nhức toàn thân', 'D02', 0.80, 'Sốt vừa/cao + Đau mỏi cơ bắp + Ớn lạnh rét run + Mệt mỏi suy kiệt'),
-('R06', 'Luật nhận diện COVID-19 có mất khứu giác', 'D03', 0.90, 'Sốt + Ho khan + Mất khứu giác/vị giác + Đau rát họng'),
-('R07', 'Luật cảnh báo COVID-19 thể nặng có suy hô hấp', 'D03', 0.95, 'Sốt + Khó thở thở nhanh + Ho khan + Mệt mỏi suy kiệt'),
-('R08', 'Luật nhận diện Bệnh Sởi giai đoạn khởi phát & toàn phát', 'D04', 0.90, 'Sốt cao + Phát ban sởi + Mắt đỏ viêm kết mạc + Ho khan'),
-('R09', 'Luật Bệnh Sởi kèm hội chứng hô hấp', 'D04', 0.85, 'Sốt cao + Phát ban đỏ + Nghẹt mũi + Đau rát họng'),
-('R10', 'Luật nhận diện Tay Chân Miệng điển hình', 'D05', 0.95, 'Sốt nhẹ/vừa + Ban bọng nước tay chân miệng + Buồn nôn/biếng ăn'),
-('R11', 'Luật Tay Chân Miệng thể nhẹ mới khởi phát', 'D05', 0.80, 'Sốt nhẹ + Ban bọng nước tay chân miệng'),
-('R12', 'Luật nhận diện Sốt rét thể kinh điển theo cơn', 'D06', 0.90, 'Sốt cao đột ngột + Ớn lạnh rét run từng cơn + Đau đầu + Mệt mỏi suy kiệt'),
-('R13', 'Luật Sốt rét có kèm rối loạn tiêu hóa', 'D06', 0.80, 'Ớn lạnh rét run + Đau đầu trán + Buồn nôn + Tiêu chảy'),
-('R14', 'Luật nhận diện Viêm họng - Amidan cấp', 'D07', 0.85, 'Sốt nhẹ/vừa + Đau rát họng khi nuốt + Ho khan + Nghẹt mũi'),
-('R15', 'Luật Viêm họng Amidan xuất tiết đờm đặc', 'D07', 0.80, 'Sốt vừa + Đau rát họng + Ho có đờm đặc quánh'),
-('R16', 'Luật củng cố Viêm đường hô hấp trên thông thường', 'D07', 0.75, 'Đau rát họng + Nghẹt mũi chảy nước mũi + Mệt mỏi');
+-- Dữ liệu bảng tap_luat
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R056', 'Sốt xuất huyết Dengue: Ca nghi ngờ: vùng dịch + sốt cao đột ngột + đau hốc mắt, đau cơ', 'D001', 0.7, 'IF Sống/đến vùng có sốt xuất huyết lưu hành hoặc đang có dịch (S288) AND Sốt cao đột ngột (39 - 40°C) (S002) AND Đau nhức hai hốc mắt (S157) AND Đau mỏi cơ toàn thân (S015) THEN Sốt xuất huyết Dengue (D001) [CF = 0.70] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R057', 'Sốt xuất huyết Dengue: Sốt cao + xuất huyết dưới da + tiểu cầu giảm', 'D001', 0.85, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Chấm/nốt xuất huyết dưới da, chảy máu cam, chảy máu chân răng (S117) AND Tiểu cầu giảm (≤ 100.000/mm³) (S333) THEN Sốt xuất huyết Dengue (D001) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R058', 'Sốt xuất huyết Dengue: Ca xác định: sốt + NS1 Dengue dương tính', 'D001', 0.95, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND NS1 kháng nguyên Dengue dương tính (S332) THEN Sốt xuất huyết Dengue (D001) [CF = 0.95] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R059', 'Sốt xuất huyết Dengue: Hội chứng sốt vi rút + xuất huyết dưới da', 'D001', 0.85, 'IF Hội chứng sốt cấp nhiễm vi rút (HC01) AND Chấm/nốt xuất huyết dưới da, chảy máu cam, chảy máu chân răng (S117) THEN Sốt xuất huyết Dengue (D001) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R060', 'Sốt xuất huyết Dengue: Ca nghi ngờ Dengue + bạch cầu giảm', 'D001', 0.8, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Bạch cầu giảm (S334) THEN Sốt xuất huyết Dengue (D001) [CF = 0.80] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R061', 'Sốt xuất huyết Dengue có dấu hiệu cảnh báo: Ca nghi Dengue + đau bụng/ấn đau vùng gan', 'D002', 0.85, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Đau bụng vùng gan / ấn đau vùng gan (S089) THEN Sốt xuất huyết Dengue có dấu hiệu cảnh báo (D002) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R062', 'Sốt xuất huyết Dengue có dấu hiệu cảnh báo: Ca nghi Dengue + nôn nhiều', 'D002', 0.8, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Nôn nhiều lần (S079) THEN Sốt xuất huyết Dengue có dấu hiệu cảnh báo (D002) [CF = 0.80] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R063', 'Sốt xuất huyết Dengue có dấu hiệu cảnh báo: Ca nghi Dengue + xuất huyết niêm mạc', 'D002', 0.85, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Xuất huyết niêm mạc (lợi, mũi, kinh nguyệt kéo dài) (S118) THEN Sốt xuất huyết Dengue có dấu hiệu cảnh báo (D002) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R064', 'Sốt xuất huyết Dengue có dấu hiệu cảnh báo: Ca nghi Dengue + vật vã, li bì', 'D002', 0.85, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Vật vã, li bì (S018) THEN Sốt xuất huyết Dengue có dấu hiệu cảnh báo (D002) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R065', 'Sốt xuất huyết Dengue có dấu hiệu cảnh báo: Ca nghi Dengue + Hct tăng kèm tiểu cầu giảm nhanh', 'D002', 0.9, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Hct tăng kèm tiểu cầu giảm nhanh (S336) THEN Sốt xuất huyết Dengue có dấu hiệu cảnh báo (D002) [CF = 0.90] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R066', 'Sốt xuất huyết Dengue nặng: Ca nghi Dengue + hội chứng sốc', 'D003', 0.92, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Hội chứng sốc (HC03) THEN Sốt xuất huyết Dengue nặng (D003) [CF = 0.92] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R067', 'Sốt xuất huyết Dengue nặng: Ca nghi Dengue + xuất huyết tiêu hóa', 'D003', 0.88, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Nôn ra máu hoặc đi ngoài phân đen/máu (S102) THEN Sốt xuất huyết Dengue nặng (D003) [CF = 0.88] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R068', 'Sốt xuất huyết Dengue nặng: Ca nghi Dengue + AST/ALT ≥ 1000 U/L', 'D003', 0.85, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND AST hoặc ALT ≥ 1000 U/L (S338) THEN Sốt xuất huyết Dengue nặng (D003) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R069', 'Sốt xuất huyết Dengue nặng: Ca nghi Dengue + rối loạn ý thức', 'D003', 0.85, 'IF Ca nghi ngờ sốt xuất huyết Dengue (HC02) AND Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) THEN Sốt xuất huyết Dengue nặng (D003) [CF = 0.85] | Căn cứ: QĐ 2760/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R070', 'Cúm mùa: Hội chứng giống cúm + đau cơ + đau đầu', 'D004', 0.75, 'IF Hội chứng giống cúm (ILI) (HC04) AND Đau mỏi cơ toàn thân (S015) AND Đau đầu (S156) THEN Cúm mùa (D004) [CF = 0.75] | Căn cứ: QĐ 1840/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R071', 'Cúm mùa: Sốt cao đột ngột, ớn lạnh, đau cơ, ho khan', 'D004', 0.72, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Ớn lạnh, rét run (S008) AND Đau mỏi cơ toàn thân (S015) AND Ho (ho khan) (S024) THEN Cúm mùa (D004) [CF = 0.72] | Căn cứ: QĐ 1840/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R072', 'Cúm mùa: Hội chứng giống cúm + tiếp xúc người mắc cúm', 'D004', 0.78, 'IF Hội chứng giống cúm (ILI) (HC04) AND Tiếp xúc người mắc cúm (S291) THEN Cúm mùa (D004) [CF = 0.78] | Căn cứ: QĐ 1840/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R073', 'Cúm mùa: Ca xác định: test nhanh/RT-PCR cúm dương tính', 'D004', 0.95, 'IF Hội chứng giống cúm (ILI) (HC04) AND Test nhanh/RT-PCR cúm dương tính (S339) THEN Cúm mùa (D004) [CF = 0.95] | Căn cứ: QĐ 1840/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R074', 'Cúm mùa: Hội tụ: hội chứng sốt vi rút + viêm hô hấp trên', 'D004', 0.7, 'IF Hội chứng sốt cấp nhiễm vi rút (HC01) AND Hội chứng viêm đường hô hấp trên (HC05) THEN Cúm mùa (D004) [CF = 0.70] | Căn cứ: QĐ 1840/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R075', 'Bệnh sởi: Sốt + viêm long + ban dát sẩn mọc từ mặt', 'D005', 0.92, 'IF Sốt (≥ 38°C) (S001) AND Hội chứng viêm long (ho, chảy mũi, mắt đỏ) (HC06) AND Ban dát sẩn đỏ mọc từ sau tai, mặt lan xuống thân, chi (S120) THEN Bệnh sởi (D005) [CF = 0.92] | Căn cứ: QĐ 1019/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R076', 'Bệnh sởi: Sốt + hạt Koplik ở niêm mạc má', 'D005', 0.9, 'IF Sốt (≥ 38°C) (S001) AND Hạt Koplik (chấm trắng nhỏ ở niêm mạc má) (S121) THEN Bệnh sởi (D005) [CF = 0.90] | Căn cứ: QĐ 1019/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R077', 'Bệnh sởi: Viêm long + sốt ở người chưa tiêm vắc xin sởi', 'D005', 0.7, 'IF Hội chứng viêm long (ho, chảy mũi, mắt đỏ) (HC06) AND Sốt (≥ 38°C) (S001) AND Chưa tiêm đủ vắc xin sởi (S306) THEN Bệnh sởi (D005) [CF = 0.70] | Căn cứ: QĐ 1019/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R078', 'Bệnh sởi: Ca xác định: IgM sởi dương tính', 'D005', 0.97, 'IF Sốt (≥ 38°C) (S001) AND Ban dát sẩn đỏ mọc từ sau tai, mặt lan xuống thân, chi (S120) AND IgM sởi dương tính (S341) THEN Bệnh sởi (D005) [CF = 0.97] | Căn cứ: QĐ 1019/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R079', 'Bệnh sởi: Hội chứng sốt vi rút + ban dát sẩn từ mặt', 'D005', 0.75, 'IF Hội chứng sốt cấp nhiễm vi rút (HC01) AND Ban dát sẩn đỏ mọc từ sau tai, mặt lan xuống thân, chi (S120) THEN Bệnh sởi (D005) [CF = 0.75] | Căn cứ: QĐ 1019/QĐ-BYT (2025)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R080', 'Bệnh Rubella: Sốt nhẹ + ban dát sẩn nhỏ + hạch sau tai, chẩm', 'D006', 0.8, 'IF Sốt nhẹ (37,5 - 38°C) (S003) AND Ban dát sẩn nhỏ, lan nhanh trong 24 giờ (S122) AND Hạch sau tai, vùng chẩm sưng đau (S014) THEN Bệnh Rubella (D006) [CF = 0.80] | Căn cứ: WHO VPD Surveillance Standards (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R081', 'Bệnh Rubella: Ban + hạch sau tai + đau khớp', 'D006', 0.72, 'IF Ban dát sẩn nhỏ, lan nhanh trong 24 giờ (S122) AND Hạch sau tai, vùng chẩm sưng đau (S014) AND Đau khớp (S232) THEN Bệnh Rubella (D006) [CF = 0.72] | Căn cứ: WHO VPD Surveillance Standards (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R082', 'Bệnh Rubella: Ca xác định: IgM Rubella dương tính', 'D006', 0.95, 'IF Sốt nhẹ (37,5 - 38°C) (S003) AND Ban dát sẩn nhỏ, lan nhanh trong 24 giờ (S122) AND IgM Rubella dương tính (S342) THEN Bệnh Rubella (D006) [CF = 0.95] | Căn cứ: WHO VPD Surveillance Standards (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R083', 'COVID-19: Ho + đau họng + mất khứu giác/vị giác', 'D007', 0.85, 'IF Ho (ho khan) (S024) AND Đau rát họng (S053) AND Mất hoặc giảm khứu giác, vị giác (S065) THEN COVID-19 (D007) [CF = 0.85] | Căn cứ: QĐ 250/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R084', 'COVID-19: Hội chứng giống cúm + mất khứu giác', 'D007', 0.85, 'IF Hội chứng giống cúm (ILI) (HC04) AND Mất hoặc giảm khứu giác, vị giác (S065) THEN COVID-19 (D007) [CF = 0.85] | Căn cứ: QĐ 250/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R085', 'COVID-19: Ca xác định: xét nghiệm SARS-CoV-2 dương tính', 'D007', 0.97, 'IF Sốt (≥ 38°C) (S001) AND Ho (ho khan) (S024) AND Xét nghiệm SARS-CoV-2 dương tính (S340) THEN COVID-19 (D007) [CF = 0.97] | Căn cứ: QĐ 250/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R086', 'COVID-19: Sốt + ho + tiếp xúc ca bệnh COVID-19', 'D007', 0.7, 'IF Sốt (≥ 38°C) (S001) AND Ho (ho khan) (S024) AND Tiếp xúc ca bệnh COVID-19 (S292) THEN COVID-19 (D007) [CF = 0.70] | Căn cứ: QĐ 250/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R087', 'COVID-19: Hội chứng giống cúm + khó thở + SpO2 giảm', 'D007', 0.7, 'IF Hội chứng giống cúm (ILI) (HC04) AND Khó thở (S035) AND SpO2 < 96% (S364) THEN COVID-19 (D007) [CF = 0.70] | Căn cứ: QĐ 250/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R088', 'Bệnh tay chân miệng: Loét miệng + phỏng nước lòng bàn tay, bàn chân', 'D008', 0.88, 'IF Loét miệng, nhiệt miệng (S115) AND Phỏng nước ở lòng bàn tay, bàn chân, gối, mông (S123) THEN Bệnh tay chân miệng (D008) [CF = 0.88] | Căn cứ: QĐ 292/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R089', 'Bệnh tay chân miệng: Sốt + hội chứng phỏng nước tay chân miệng', 'D008', 0.9, 'IF Sốt (≥ 38°C) (S001) AND Hội chứng phỏng nước tay - chân - miệng (HC07) THEN Bệnh tay chân miệng (D008) [CF = 0.90] | Căn cứ: QĐ 292/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R090', 'Bệnh tay chân miệng: Tay chân miệng có giật mình (độ 2a trở lên)', 'D008', 0.92, 'IF Hội chứng phỏng nước tay - chân - miệng (HC07) AND Giật mình chới với khi ngủ (S176) THEN Bệnh tay chân miệng (D008) [CF = 0.92] | Căn cứ: QĐ 292/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R091', 'Bệnh tay chân miệng: Trẻ < 5 tuổi sốt + loét miệng', 'D008', 0.55, 'IF Sốt (≥ 38°C) (S001) AND Loét miệng, nhiệt miệng (S115) AND Trẻ dưới 5 tuổi (S444) THEN Bệnh tay chân miệng (D008) [CF = 0.55] | Căn cứ: QĐ 292/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R092', 'Thủy đậu: Sốt nhẹ + phỏng nước nhiều lứa tuổi + ngứa', 'D009', 0.88, 'IF Sốt nhẹ (37,5 - 38°C) (S003) AND Phỏng nước nhiều lứa tuổi (mới, cũ, đóng vảy) rải rác toàn thân (S124) AND Ngứa da (S129) THEN Thủy đậu (D009) [CF = 0.88] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R093', 'Thủy đậu: Phỏng nước nhiều lứa tuổi ở da và niêm mạc', 'D009', 0.8, 'IF Phỏng nước nhiều lứa tuổi (mới, cũ, đóng vảy) rải rác toàn thân (S124) AND Phỏng nước ở niêm mạc miệng, sinh dục (S125) THEN Thủy đậu (D009) [CF = 0.80] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R094', 'Thủy đậu: Phỏng nước + tiếp xúc người mắc thủy đậu/zona', 'D009', 0.85, 'IF Phỏng nước nhiều lứa tuổi (mới, cũ, đóng vảy) rải rác toàn thân (S124) AND Tiếp xúc người mắc thủy đậu hoặc zona (S296) THEN Thủy đậu (D009) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R095', 'Quai bị: Sốt + sưng đau tuyến mang tai', 'D010', 0.88, 'IF Sốt (≥ 38°C) (S001) AND Sưng đau tuyến mang tai (góc hàm, trước tai) (S076) THEN Quai bị (D010) [CF = 0.88] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R096', 'Quai bị: Sưng tuyến mang tai + viêm tinh hoàn', 'D010', 0.85, 'IF Sưng đau tuyến mang tai (góc hàm, trước tai) (S076) AND Sưng đau tinh hoàn (S452) THEN Quai bị (D010) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R097', 'Quai bị: Sưng tuyến mang tai + tiếp xúc người mắc quai bị', 'D010', 0.85, 'IF Sưng đau tuyến mang tai (góc hàm, trước tai) (S076) AND Tiếp xúc người mắc quai bị (S295) THEN Quai bị (D010) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R098', 'Thương hàn: Sốt tăng dần + nhiễm trùng nhiễm độc + mạch nhiệt phân ly', 'D011', 0.82, 'IF Sốt kéo dài, tăng dần theo kiểu bậc thang (S005) AND Hội chứng nhiễm trùng nhiễm độc (HC08) AND Mạch nhiệt phân ly (sốt cao nhưng mạch chậm) (S017) THEN Thương hàn (D011) [CF = 0.82] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R099', 'Thương hàn: Sốt kéo dài + gan lách to + đào ban', 'D011', 0.8, 'IF Sốt kéo dài, tăng dần theo kiểu bậc thang (S005) AND Gan to, lách to (S104) AND Đào ban (dát hồng nhỏ ở bụng, ngực) (S154) THEN Thương hàn (D011) [CF = 0.80] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R100', 'Thương hàn: Ca xác định: cấy máu/phân Salmonella Typhi', 'D011', 0.97, 'IF Sốt kéo dài, tăng dần theo kiểu bậc thang (S005) AND Cấy máu/phân có Salmonella Typhi (S348) THEN Thương hàn (D011) [CF = 0.97] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R101', 'Thương hàn: Sốt kéo dài + rối loạn tiêu hóa + ăn uống mất vệ sinh', 'D011', 0.6, 'IF Sốt kéo dài, tăng dần theo kiểu bậc thang (S005) AND Táo bón hoặc tiêu chảy (xen kẽ) (S085) AND Ăn uống thực phẩm, nước không bảo đảm vệ sinh (S303) THEN Thương hàn (D011) [CF = 0.60] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R102', 'Bệnh tả: Tiêu chảy phân nước vo gạo + nôn + mất nước', 'D012', 0.88, 'IF Tiêu chảy ồ ạt, phân toàn nước như nước vo gạo (S081) AND Nôn (S078) AND Hội chứng mất nước (HC09) THEN Bệnh tả (D012) [CF = 0.88] | Căn cứ: QĐ 4178/QĐ-BYT (2007)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R103', 'Bệnh tả: Tiêu chảy nước vo gạo + yếu tố dịch tễ tả', 'D012', 0.85, 'IF Tiêu chảy ồ ạt, phân toàn nước như nước vo gạo (S081) AND Ở/đến vùng có dịch tả, ăn hải sản sống (S290) THEN Bệnh tả (D012) [CF = 0.85] | Căn cứ: QĐ 4178/QĐ-BYT (2007)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R104', 'Bệnh tả: Ca xác định: cấy phân Vibrio cholerae', 'D012', 0.98, 'IF Tiêu chảy ồ ạt, phân toàn nước như nước vo gạo (S081) AND Cấy phân có Vibrio cholerae (S349) THEN Bệnh tả (D012) [CF = 0.98] | Căn cứ: QĐ 4178/QĐ-BYT (2007)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R105', 'Lỵ trực khuẩn: Sốt + hội chứng lỵ', 'D013', 0.82, 'IF Sốt (≥ 38°C) (S001) AND Hội chứng lỵ (HC10) THEN Lỵ trực khuẩn (D013) [CF = 0.82] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R106', 'Lỵ trực khuẩn: Hội chứng lỵ + đi ngoài nhiều lần, ít phân', 'D013', 0.72, 'IF Hội chứng lỵ (HC10) AND Đi ngoài nhiều lần, mỗi lần ít phân (S084) THEN Lỵ trực khuẩn (D013) [CF = 0.72] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R107', 'Lỵ trực khuẩn: Ca xác định: cấy phân Shigella', 'D013', 0.97, 'IF Hội chứng lỵ (HC10) AND Cấy phân có Shigella (S350) THEN Lỵ trực khuẩn (D013) [CF = 0.97] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R108', 'Lỵ amip: Hội chứng lỵ không sốt hoặc sốt nhẹ', 'D014', 0.72, 'IF Hội chứng lỵ (HC10) AND Không sốt hoặc chỉ sốt nhẹ (S009) THEN Lỵ amip (D014) [CF = 0.72] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R109', 'Lỵ amip: Ca xác định: soi phân thấy amip ăn hồng cầu', 'D014', 0.95, 'IF Hội chứng lỵ (HC10) AND Soi phân có amip ăn hồng cầu (S351) THEN Lỵ amip (D014) [CF = 0.95] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R110', 'Bạch hầu: Đau họng + giả mạc trắng xám dính ở họng + sốt nhẹ', 'D015', 0.88, 'IF Đau rát họng (S053) AND Giả mạc trắng ngà/xám, dai, dính ở họng, amidan (S057) AND Sốt nhẹ (37,5 - 38°C) (S003) THEN Bạch hầu (D015) [CF = 0.88] | Căn cứ: QĐ 2957/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R111', 'Bạch hầu: Giả mạc họng + cổ bạnh', 'D015', 0.92, 'IF Giả mạc trắng ngà/xám, dai, dính ở họng, amidan (S057) AND Cổ sưng to (cổ bạnh) (S058) THEN Bạch hầu (D015) [CF = 0.92] | Căn cứ: QĐ 2957/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R112', 'Bạch hầu: Giả mạc họng ở người chưa tiêm đủ vắc xin bạch hầu', 'D015', 0.85, 'IF Giả mạc trắng ngà/xám, dai, dính ở họng, amidan (S057) AND Chưa tiêm đủ vắc xin bạch hầu (S307) THEN Bạch hầu (D015) [CF = 0.85] | Căn cứ: QĐ 2957/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R113', 'Bạch hầu: Ca xác định: nuôi cấy/PCR vi khuẩn bạch hầu', 'D015', 0.98, 'IF Giả mạc trắng ngà/xám, dai, dính ở họng, amidan (S057) AND Nuôi cấy/PCR vi khuẩn bạch hầu dương tính (S352) THEN Bạch hầu (D015) [CF = 0.98] | Căn cứ: QĐ 2957/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R114', 'Ho gà: Ho ≥ 2 tuần + ho cơn kịch phát + tiếng rít hít vào', 'D016', 0.88, 'IF Ho kéo dài trên 2 tuần (S026) AND Ho thành cơn kịch phát, liên tiếp (S029) AND Tiếng rít khi hít vào sau cơn ho (S030) THEN Ho gà (D016) [CF = 0.88] | Căn cứ: CDC/CSTE Pertussis 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R115', 'Ho gà: Ho ≥ 2 tuần + nôn sau ho', 'D016', 0.72, 'IF Ho kéo dài trên 2 tuần (S026) AND Nôn sau cơn ho (S031) THEN Ho gà (D016) [CF = 0.72] | Căn cứ: CDC/CSTE Pertussis 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R116', 'Ho gà: Ho cơn + cơn ngừng thở ở trẻ nhỏ', 'D016', 0.85, 'IF Ho thành cơn kịch phát, liên tiếp (S029) AND Cơn ngừng thở, tím tái ở trẻ nhỏ (S043) THEN Ho gà (D016) [CF = 0.85] | Căn cứ: CDC/CSTE Pertussis 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R117', 'Ho gà: Ca xác định: PCR Bordetella pertussis dương tính', 'D016', 0.97, 'IF Ho thành cơn kịch phát, liên tiếp (S029) AND PCR Bordetella pertussis dương tính (S346) THEN Ho gà (D016) [CF = 0.97] | Căn cứ: CDC/CSTE Pertussis 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R118', 'Đậu mùa khỉ (Mpox): Ban mụn nước/mủ + sưng hạch + tiếp xúc ca mpox', 'D017', 0.85, 'IF Ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy (S126) AND Sưng nổi hạch (S013) AND Tiếp xúc gần với người nghi mắc mpox trong 21 ngày (S293) THEN Đậu mùa khỉ (Mpox) (D017) [CF = 0.85] | Căn cứ: QĐ 465/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R119', 'Đậu mùa khỉ (Mpox): Sốt + ban mụn nước/mủ + sưng hạch', 'D017', 0.68, 'IF Sốt (≥ 38°C) (S001) AND Ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy (S126) AND Sưng nổi hạch (S013) THEN Đậu mùa khỉ (Mpox) (D017) [CF = 0.68] | Căn cứ: QĐ 465/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R120', 'Đậu mùa khỉ (Mpox): Ca xác định: PCR mpox dương tính', 'D017', 0.98, 'IF Ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy (S126) AND PCR mpox dương tính (S345) THEN Đậu mùa khỉ (Mpox) (D017) [CF = 0.98] | Căn cứ: QĐ 465/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R121', 'Lao phổi: Ho > 2 tuần + sốt chiều + mồ hôi đêm + sụt cân', 'D018', 0.82, 'IF Ho kéo dài trên 2 tuần (S026) AND Sốt nhẹ về chiều (S004) AND Ra mồ hôi về đêm (S012) AND Sụt cân không rõ nguyên nhân (S011) THEN Lao phổi (D018) [CF = 0.82] | Căn cứ: QĐ 162/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R122', 'Lao phổi: Ho > 2 tuần + ho ra máu', 'D018', 0.72, 'IF Ho kéo dài trên 2 tuần (S026) AND Ho ra máu (S032) THEN Lao phổi (D018) [CF = 0.72] | Căn cứ: QĐ 162/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R123', 'Lao phổi: Ca xác định: AFB/Xpert MTB đờm dương tính', 'D018', 0.97, 'IF Ho kéo dài trên 2 tuần (S026) AND AFB/Xpert MTB trong đờm dương tính (S355) THEN Lao phổi (D018) [CF = 0.97] | Căn cứ: QĐ 162/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R124', 'Lao phổi: Ho kéo dài + tiếp xúc nguồn lao + X-quang tổn thương đỉnh phổi', 'D018', 0.85, 'IF Ho kéo dài trên 2 tuần (S026) AND Tiếp xúc gần với người mắc lao (S294) AND X-quang tổn thương thâm nhiễm/hang ở đỉnh phổi (S356) THEN Lao phổi (D018) [CF = 0.85] | Căn cứ: QĐ 162/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R125', 'Viêm phổi mắc phải cộng đồng (người lớn): Hội chứng viêm phổi + X-quang có đám mờ mới', 'D019', 0.92, 'IF Hội chứng viêm phổi lâm sàng (HC11) AND X-quang có đám mờ mới ở phổi (S357) THEN Viêm phổi mắc phải cộng đồng (người lớn) (D019) [CF = 0.92] | Căn cứ: QĐ 4815/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R126', 'Viêm phổi mắc phải cộng đồng (người lớn): Sốt + ho đờm + đau ngực + ran nổ', 'D019', 0.82, 'IF Sốt (≥ 38°C) (S001) AND Ho khạc đờm (S025) AND Đau ngực tăng khi hít sâu, khi ho (S047) AND Nghe phổi có ran nổ (S045) THEN Viêm phổi mắc phải cộng đồng (người lớn) (D019) [CF = 0.82] | Căn cứ: QĐ 4815/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R127', 'Viêm phổi mắc phải cộng đồng (người lớn): Hội chứng viêm phổi + bạch cầu tăng', 'D019', 0.8, 'IF Hội chứng viêm phổi lâm sàng (HC11) AND Bạch cầu máu tăng (S335) THEN Viêm phổi mắc phải cộng đồng (người lớn) (D019) [CF = 0.80] | Căn cứ: QĐ 4815/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R128', 'Sốt mò: Sốt + vết loét đóng vảy đen đặc hiệu', 'D020', 0.92, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Vết loét đóng vảy đen ở vùng da ẩm kín (nách, bẹn) (S153) THEN Sốt mò (D020) [CF = 0.92] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R129', 'Sốt mò: Sốt + vết loét + sưng hạch gần vết loét', 'D020', 0.9, 'IF Sốt (≥ 38°C) (S001) AND Vết loét đóng vảy đen ở vùng da ẩm kín (nách, bẹn) (S153) AND Sưng nổi hạch (S013) THEN Sốt mò (D020) [CF = 0.90] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R130', 'Sốt mò: Sốt + đi rừng, nương rẫy + sưng hạch', 'D020', 0.6, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Đi rừng, làm nương rẫy, nằm ngồi bãi cỏ (S301) AND Sưng nổi hạch (S013) THEN Sốt mò (D020) [CF = 0.60] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R131', 'Bệnh do Leptospira: Sốt + đau cơ bắp chân + xung huyết kết mạc', 'D021', 0.8, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Đau cơ bắp chân dữ dội (S016) AND Xung huyết kết mạc (không có tiết tố) (S277) THEN Bệnh do Leptospira (D021) [CF = 0.80] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R132', 'Bệnh do Leptospira: Sốt + đau bắp chân + tiếp xúc nước lũ, bùn', 'D021', 0.78, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Đau cơ bắp chân dữ dội (S016) AND Lội nước lũ, bùn, làm ruộng, tiếp xúc chuột (S298) THEN Bệnh do Leptospira (D021) [CF = 0.78] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R133', 'Bệnh do Leptospira: Vàng da + sốt + tiểu ít (thể Weil)', 'D021', 0.7, 'IF Hội chứng vàng da (HC12) AND Sốt cao đột ngột (39 - 40°C) (S002) AND Tiểu ít (S259) THEN Bệnh do Leptospira (D021) [CF = 0.70] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R134', 'Uốn ván: Cứng hàm + co cứng cơ + có vết thương bẩn', 'D022', 0.92, 'IF Cứng hàm, khó há miệng (S180) AND Co cứng cơ toàn thân (S181) AND Có vết thương bẩn, vết đâm gần đây (S305) THEN Uốn ván (D022) [CF = 0.92] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R135', 'Uốn ván: Cứng hàm + cơn giật khi kích thích', 'D022', 0.88, 'IF Cứng hàm, khó há miệng (S180) AND Cơn co giật khi bị kích thích (ánh sáng, tiếng động) (S182) THEN Uốn ván (D022) [CF = 0.88] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R136', 'Uốn ván: Cứng hàm + vết thương bẩn gần đây', 'D022', 0.75, 'IF Cứng hàm, khó há miệng (S180) AND Có vết thương bẩn, vết đâm gần đây (S305) THEN Uốn ván (D022) [CF = 0.75] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R137', 'Viêm màng não nhiễm khuẩn: Sốt cao + hội chứng màng não', 'D023', 0.85, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Hội chứng màng não (HC13) THEN Viêm màng não nhiễm khuẩn (D023) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R138', 'Viêm màng não nhiễm khuẩn: Hội chứng màng não + dịch não tủy đục, tăng bạch cầu đa nhân', 'D023', 0.95, 'IF Hội chứng màng não (HC13) AND Dịch não tủy đục, tăng bạch cầu đa nhân (S375) THEN Viêm màng não nhiễm khuẩn (D023) [CF = 0.95] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R139', 'Viêm màng não nhiễm khuẩn: Sốt + hội chứng màng não + ban xuất huyết hoại tử', 'D023', 0.92, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Hội chứng màng não (HC13) AND Ban xuất huyết hoại tử lan nhanh (S119) THEN Viêm màng não nhiễm khuẩn (D023) [CF = 0.92] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R140', 'Viêm não Nhật Bản: Sốt cao + rối loạn ý thức + co giật', 'D024', 0.75, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) AND Co giật (S172) THEN Viêm não Nhật Bản (D024) [CF = 0.75] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R141', 'Viêm não Nhật Bản: Sốt + rối loạn ý thức ở trẻ em mùa hè', 'D024', 0.72, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) AND Trẻ em, mắc bệnh vào mùa hè (S331) THEN Viêm não Nhật Bản (D024) [CF = 0.72] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R142', 'Viêm não Nhật Bản: Ca xác định: IgM viêm não Nhật Bản dịch não tủy dương tính', 'D024', 0.97, 'IF Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) AND IgM viêm não Nhật Bản dịch não tủy dương tính (S343) THEN Viêm não Nhật Bản (D024) [CF = 0.97] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R143', 'Viêm não do vi rút Herpes simplex: Sốt + rối loạn hành vi + co giật', 'D025', 0.72, 'IF Sốt (≥ 38°C) (S001) AND Rối loạn hành vi, tâm thần (S171) AND Co giật (S172) THEN Viêm não do vi rút Herpes simplex (D025) [CF = 0.72] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R144', 'Viêm não do vi rút Herpes simplex: Ca xác định: PCR HSV dịch não tủy dương tính', 'D025', 0.97, 'IF Sốt (≥ 38°C) (S001) AND Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) AND PCR HSV dịch não tủy dương tính (S347) THEN Viêm não do vi rút Herpes simplex (D025) [CF = 0.97] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R145', 'Nhiễm khuẩn huyết: Sốt rét run + qSOFA ≥ 2', 'D026', 0.82, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Ớn lạnh, rét run (S008) AND Sàng lọc nhiễm khuẩn huyết: qSOFA ≥ 2 (HC14) THEN Nhiễm khuẩn huyết (D026) [CF = 0.82] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R146', 'Nhiễm khuẩn huyết: qSOFA ≥ 2 + có ổ nhiễm khuẩn', 'D026', 0.85, 'IF Sàng lọc nhiễm khuẩn huyết: qSOFA ≥ 2 (HC14) AND Có ổ nhiễm khuẩn rõ (phổi, tiết niệu, da, ổ bụng) (S442) THEN Nhiễm khuẩn huyết (D026) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R147', 'Nhiễm khuẩn huyết: Sốt + cấy máu dương tính', 'D026', 0.95, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Cấy máu dương tính (S353) THEN Nhiễm khuẩn huyết (D026) [CF = 0.95] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R148', 'Nhiễm khuẩn huyết: Sốc + ổ nhiễm khuẩn (sốc nhiễm khuẩn)', 'D026', 0.88, 'IF Hội chứng sốc (HC03) AND Có ổ nhiễm khuẩn rõ (phổi, tiết niệu, da, ổ bụng) (S442) THEN Nhiễm khuẩn huyết (D026) [CF = 0.88] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R149', 'Bệnh do liên cầu lợn (Streptococcus suis): Sốt + hội chứng màng não + ăn tiết canh/tiếp xúc lợn', 'D027', 0.85, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Hội chứng màng não (HC13) AND Ăn tiết canh, thịt lợn chưa chín hoặc giết mổ lợn ốm (S302) THEN Bệnh do liên cầu lợn (Streptococcus suis) (D027) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R150', 'Bệnh do liên cầu lợn (Streptococcus suis): Sốt + ban xuất huyết hoại tử + ăn tiết canh/tiếp xúc lợn', 'D027', 0.85, 'IF Sốt cao đột ngột (39 - 40°C) (S002) AND Ban xuất huyết hoại tử lan nhanh (S119) AND Ăn tiết canh, thịt lợn chưa chín hoặc giết mổ lợn ốm (S302) THEN Bệnh do liên cầu lợn (Streptococcus suis) (D027) [CF = 0.85] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R151', 'Bệnh do liên cầu lợn (Streptococcus suis): Sốc + ăn tiết canh/tiếp xúc lợn ốm', 'D027', 0.75, 'IF Hội chứng sốc (HC03) AND Ăn tiết canh, thịt lợn chưa chín hoặc giết mổ lợn ốm (S302) THEN Bệnh do liên cầu lợn (Streptococcus suis) (D027) [CF = 0.75] | Căn cứ: QĐ 5642/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R152', 'Viêm gan vi rút B: Vàng da + mệt, chán ăn + HBsAg dương tính', 'D028', 0.92, 'IF Hội chứng vàng da (HC12) AND Mệt mỏi, chán ăn (S010) AND HBsAg dương tính (S369) THEN Viêm gan vi rút B (D028) [CF = 0.92] | Căn cứ: QĐ 3310/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R153', 'Viêm gan vi rút B: HBsAg dương tính kéo dài > 6 tháng (viêm gan B mạn)', 'D028', 0.95, 'IF HBsAg dương tính kéo dài trên 6 tháng (S370) THEN Viêm gan vi rút B (D028) [CF = 0.95] | Căn cứ: QĐ 3310/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R154', 'Viêm gan vi rút B: Mệt mỏi + men gan tăng + HBsAg dương tính', 'D028', 0.88, 'IF Mệt mỏi, chán ăn (S010) AND Men gan (AST/ALT) tăng (S337) AND HBsAg dương tính (S369) THEN Viêm gan vi rút B (D028) [CF = 0.88] | Căn cứ: QĐ 3310/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R155', 'Viêm gan vi rút C: Anti-HCV + HCV RNA dương tính', 'D029', 0.98, 'IF Anti-HCV dương tính (S371) AND HCV RNA dương tính (S372) THEN Viêm gan vi rút C (D029) [CF = 0.98] | Căn cứ: QĐ 2855/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R156', 'Viêm gan vi rút C: Anti-HCV dương tính + yếu tố nguy cơ lây qua đường máu', 'D029', 0.75, 'IF Anti-HCV dương tính (S371) AND Yếu tố nguy cơ lây qua đường máu (tiêm chích, truyền máu, xăm) (S310) THEN Viêm gan vi rút C (D029) [CF = 0.75] | Căn cứ: QĐ 2855/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R157', 'Viêm gan vi rút C: Mệt mỏi + men gan tăng + nguy cơ lây qua máu', 'D029', 0.55, 'IF Mệt mỏi, chán ăn (S010) AND Men gan (AST/ALT) tăng (S337) AND Yếu tố nguy cơ lây qua đường máu (tiêm chích, truyền máu, xăm) (S310) THEN Viêm gan vi rút C (D029) [CF = 0.55] | Căn cứ: QĐ 2855/QĐ-BYT (2024)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R158', 'Viêm gan vi rút A: Vàng da + sốt nhẹ + chán ăn + ăn uống mất vệ sinh', 'D030', 0.7, 'IF Hội chứng vàng da (HC12) AND Sốt nhẹ (37,5 - 38°C) (S003) AND Mệt mỏi, chán ăn (S010) AND Ăn uống thực phẩm, nước không bảo đảm vệ sinh (S303) THEN Viêm gan vi rút A (D030) [CF = 0.70] | Căn cứ: WHO/CDC Hepatitis A');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R159', 'Viêm gan vi rút A: Ca xác định: IgM anti-HAV dương tính', 'D030', 0.97, 'IF Hội chứng vàng da (HC12) AND IgM anti-HAV dương tính (S344) THEN Viêm gan vi rút A (D030) [CF = 0.97] | Căn cứ: WHO/CDC Hepatitis A');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R160', 'Nhiễm HIV/AIDS: Nấm miệng + sụt cân + hành vi nguy cơ', 'D031', 0.75, 'IF Nấm miệng (mảng trắng ở lưỡi, niêm mạc miệng) (S116) AND Sụt cân không rõ nguyên nhân (S011) AND Có hành vi nguy cơ (tiêm chích, quan hệ không an toàn) (S309) THEN Nhiễm HIV/AIDS (D031) [CF = 0.75] | Căn cứ: QĐ 5968/QĐ-BYT (2021)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R161', 'Nhiễm HIV/AIDS: Sốt > 1 tháng + tiêu chảy kéo dài + sụt cân', 'D031', 0.68, 'IF Sốt kéo dài trên 1 tháng (S006) AND Tiêu chảy kéo dài trên 1 tháng (S083) AND Sụt cân không rõ nguyên nhân (S011) THEN Nhiễm HIV/AIDS (D031) [CF = 0.68] | Căn cứ: QĐ 5968/QĐ-BYT (2021)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R162', 'Nhiễm HIV/AIDS: Xét nghiệm khẳng định HIV dương tính', 'D031', 0.99, 'IF Xét nghiệm khẳng định HIV dương tính (S373) THEN Nhiễm HIV/AIDS (D031) [CF = 0.99] | Căn cứ: QĐ 5968/QĐ-BYT (2021)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R163', 'Sốt rét: Cơn sốt rét điển hình + ở/đến vùng sốt rét', 'D032', 0.85, 'IF Cơn sốt điển hình: rét run - sốt nóng - vã mồ hôi (S007) AND Sống/đến vùng sốt rét lưu hành, ngủ rừng (S289) THEN Sốt rét (D032) [CF = 0.85] | Căn cứ: QĐ 3377/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R164', 'Sốt rét: Sốt + vùng sốt rét + lách to', 'D032', 0.72, 'IF Sốt (≥ 38°C) (S001) AND Sống/đến vùng sốt rét lưu hành, ngủ rừng (S289) AND Lách to (S105) THEN Sốt rét (D032) [CF = 0.72] | Căn cứ: QĐ 3377/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R165', 'Sốt rét: Ca xác định: lam máu/test nhanh có ký sinh trùng sốt rét', 'D032', 0.99, 'IF Sốt (≥ 38°C) (S001) AND Lam máu/test nhanh có ký sinh trùng sốt rét (S374) THEN Sốt rét (D032) [CF = 0.99] | Căn cứ: QĐ 3377/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R166', 'Sốt rét: Cơn sốt rét + rối loạn ý thức (nghi sốt rét ác tính)', 'D032', 0.85, 'IF Cơn sốt điển hình: rét run - sốt nóng - vã mồ hôi (S007) AND Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) AND Sống/đến vùng sốt rét lưu hành, ngủ rừng (S289) THEN Sốt rét (D032) [CF = 0.85] | Căn cứ: QĐ 3377/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R167', 'Bệnh dại: Sợ nước, sợ gió + tiền sử bị chó/mèo cắn', 'D033', 0.95, 'IF Sợ nước, sợ gió, sợ ánh sáng (S183) AND Bị chó, mèo hoặc động vật cắn, cào (S304) THEN Bệnh dại (D033) [CF = 0.95] | Căn cứ: WHO TRS 1012 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R168', 'Bệnh dại: Kích động, tăng tiết nước bọt + bị động vật cắn', 'D033', 0.85, 'IF Kích động, tăng tiết nước bọt (S184) AND Bị chó, mèo hoặc động vật cắn, cào (S304) THEN Bệnh dại (D033) [CF = 0.85] | Căn cứ: WHO TRS 1012 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R169', 'Bệnh dại: Sợ nước, sợ gió + kích động, tăng tiết nước bọt', 'D033', 0.82, 'IF Sợ nước, sợ gió, sợ ánh sáng (S183) AND Kích động, tăng tiết nước bọt (S184) THEN Bệnh dại (D033) [CF = 0.82] | Căn cứ: WHO TRS 1012 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R170', 'Zona (Herpes zoster): Mụn nước thành chùm theo khoanh + đau rát vùng da', 'D034', 0.92, 'IF Mụn nước thành chùm theo một khoanh da một bên cơ thể (S127) AND Đau rát, châm chích vùng da (S128) THEN Zona (Herpes zoster) (D034) [CF = 0.92] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R171', 'Zona (Herpes zoster): Mụn nước theo khoanh + từng mắc thủy đậu', 'D034', 0.82, 'IF Mụn nước thành chùm theo một khoanh da một bên cơ thể (S127) AND Đã từng mắc thủy đậu (S308) THEN Zona (Herpes zoster) (D034) [CF = 0.82] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R172', 'Hen phế quản: Khò khè + khó thở từng cơn + ho về đêm', 'D035', 0.78, 'IF Khò khè (S040) AND Khó thở từng cơn (S039) AND Ho về đêm hoặc sáng sớm (S033) THEN Hen phế quản (D035) [CF = 0.78] | Căn cứ: QĐ 1851/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R173', 'Hen phế quản: Khò khè, khó thở khi gặp yếu tố kích phát', 'D035', 0.8, 'IF Khò khè (S040) AND Khó thở từng cơn (S039) AND Triệu chứng xuất hiện khi gặp lạnh, khói, bụi, gắng sức (S052) THEN Hen phế quản (D035) [CF = 0.80] | Căn cứ: QĐ 1851/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R174', 'Hen phế quản: Khó thở + test hồi phục phế quản dương tính', 'D035', 0.92, 'IF Khó thở từng cơn (S039) AND Test hồi phục phế quản dương tính (S366) THEN Hen phế quản (D035) [CF = 0.92] | Căn cứ: QĐ 1851/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R175', 'Hen phế quản: Khò khè + tiền sử dị ứng + ho về đêm', 'D035', 0.72, 'IF Khò khè (S040) AND Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm) (S313) AND Ho về đêm hoặc sáng sớm (S033) THEN Hen phế quản (D035) [CF = 0.72] | Căn cứ: QĐ 1851/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R176', 'Bệnh phổi tắc nghẽn mạn tính (COPD): Ho khạc đờm mạn + khó thở gắng sức + hút thuốc lá', 'D036', 0.8, 'IF Ho khạc đờm mạn tính (nhiều tháng trong năm) (S027) AND Khó thở khi gắng sức (S037) AND Hút thuốc lá (≥ 10 bao-năm) (S311) THEN Bệnh phổi tắc nghẽn mạn tính (COPD) (D036) [CF = 0.80] | Căn cứ: QĐ 2767/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R177', 'Bệnh phổi tắc nghẽn mạn tính (COPD): Khó thở + FEV1/FVC sau giãn phế quản < 0,70', 'D036', 0.95, 'IF Khó thở khi gắng sức (S037) AND Hô hấp ký: FEV1/FVC sau giãn phế quản < 0,70 (S365) THEN Bệnh phổi tắc nghẽn mạn tính (COPD) (D036) [CF = 0.95] | Căn cứ: QĐ 2767/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R178', 'Bệnh phổi tắc nghẽn mạn tính (COPD): Ho khạc đờm mạn + phơi nhiễm khói bụi + tuổi > 40', 'D036', 0.68, 'IF Ho khạc đờm mạn tính (nhiều tháng trong năm) (S027) AND Phơi nhiễm khói bếp, bụi nghề nghiệp (S300) AND Tuổi trên 40 (S446) THEN Bệnh phổi tắc nghẽn mạn tính (COPD) (D036) [CF = 0.68] | Căn cứ: QĐ 2767/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R179', 'Bệnh phổi tắc nghẽn mạn tính (COPD): Đợt cấp: khó thở tăng + đờm mủ ở người hút thuốc', 'D036', 0.78, 'IF Ho khạc đờm mạn tính (nhiều tháng trong năm) (S027) AND Khó thở tăng hơn bình thường (S038) AND Đờm mủ (vàng, xanh) (S034) AND Hút thuốc lá (≥ 10 bao-năm) (S311) THEN Bệnh phổi tắc nghẽn mạn tính (COPD) (D036) [CF = 0.78] | Căn cứ: QĐ 2767/QĐ-BYT (2023)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R180', 'Giãn phế quản: Ho đờm mủ nhiều buổi sáng + ho ra máu tái diễn', 'D037', 0.78, 'IF Ho khạc đờm mủ nhiều, nhất là buổi sáng (S028) AND Ho ra máu (S032) THEN Giãn phế quản (D037) [CF = 0.78] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R181', 'Giãn phế quản: Ho đờm mủ + CT ngực thấy giãn phế quản', 'D037', 0.95, 'IF Ho khạc đờm mủ nhiều, nhất là buổi sáng (S028) AND Nghe phổi có ran nổ (S045) AND CT ngực thấy giãn phế quản (S361) THEN Giãn phế quản (D037) [CF = 0.95] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R182', 'Giãn phế quản: Ho đờm mủ kéo dài + ngón tay dùi trống', 'D037', 0.7, 'IF Ho khạc đờm mủ nhiều, nhất là buổi sáng (S028) AND Ngón tay dùi trống (S051) THEN Giãn phế quản (D037) [CF = 0.70] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R183', 'Tràn dịch màng phổi: Đau ngực kiểu màng phổi + hội chứng ba giảm', 'D038', 0.85, 'IF Đau ngực tăng khi hít sâu, khi ho (S047) AND Gõ đục, rung thanh giảm, rì rào phế nang giảm (hội chứng ba giảm) (S050) THEN Tràn dịch màng phổi (D038) [CF = 0.85] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R184', 'Tràn dịch màng phổi: Hội chứng ba giảm + siêu âm/X-quang có dịch màng phổi', 'D038', 0.95, 'IF Khó thở (S035) AND Gõ đục, rung thanh giảm, rì rào phế nang giảm (hội chứng ba giảm) (S050) AND Siêu âm/X-quang có dịch màng phổi (S360) THEN Tràn dịch màng phổi (D038) [CF = 0.95] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R185', 'Tràn khí màng phổi: Đau ngực đột ngột + khó thở + tam chứng Galliard', 'D039', 0.92, 'IF Đau ngực đột ngột một bên như dao đâm (S048) AND Khó thở xuất hiện đột ngột (S036) AND Gõ vang, rung thanh mất, rì rào phế nang mất (tam chứng Galliard) (S049) THEN Tràn khí màng phổi (D039) [CF = 0.92] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R186', 'Tràn khí màng phổi: Đau ngực đột ngột + khó thở ở nam trẻ, gầy cao', 'D039', 0.65, 'IF Đau ngực đột ngột một bên như dao đâm (S048) AND Khó thở xuất hiện đột ngột (S036) AND Nam giới trẻ, thể trạng gầy cao (S450) THEN Tràn khí màng phổi (D039) [CF = 0.65] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R187', 'Tràn khí màng phổi: X-quang có hình ảnh tràn khí màng phổi', 'D039', 0.97, 'IF Khó thở xuất hiện đột ngột (S036) AND X-quang có hình ảnh tràn khí màng phổi (S359) THEN Tràn khí màng phổi (D039) [CF = 0.97] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R188', 'Thuyên tắc phổi: Khó thở đột ngột + đau ngực + bất động/phẫu thuật gần đây', 'D040', 0.72, 'IF Khó thở xuất hiện đột ngột (S036) AND Đau ngực tăng khi hít sâu, khi ho (S047) AND Bất động lâu, phẫu thuật hoặc ung thư gần đây (S314) THEN Thuyên tắc phổi (D040) [CF = 0.72] | Căn cứ: ESC PE Guidelines 2019');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R189', 'Thuyên tắc phổi: Khó thở đột ngột + dấu hiệu huyết khối tĩnh mạch sâu', 'D040', 0.82, 'IF Khó thở xuất hiện đột ngột (S036) AND Hội chứng nghi huyết khối tĩnh mạch sâu (Wells) (HC15) THEN Thuyên tắc phổi (D040) [CF = 0.82] | Căn cứ: ESC PE Guidelines 2019');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R190', 'Thuyên tắc phổi: CT động mạch phổi thấy huyết khối', 'D040', 0.97, 'IF Khó thở xuất hiện đột ngột (S036) AND D-dimer tăng (S363) AND CT động mạch phổi thấy huyết khối (S362) THEN Thuyên tắc phổi (D040) [CF = 0.97] | Căn cứ: ESC PE Guidelines 2019');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R191', 'Thuyên tắc phổi: Khó thở + tim nhanh + ho ra máu + yếu tố nguy cơ', 'D040', 0.75, 'IF Khó thở xuất hiện đột ngột (S036) AND Nhịp tim nhanh (S202) AND Ho ra máu (S032) AND Bất động lâu, phẫu thuật hoặc ung thư gần đây (S314) THEN Thuyên tắc phổi (D040) [CF = 0.75] | Căn cứ: ESC PE Guidelines 2019');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R192', 'Viêm phế quản cấp: Ho đờm + sốt nhẹ + ran rít, ran ngáy', 'D041', 0.72, 'IF Ho khạc đờm (S025) AND Sốt nhẹ (37,5 - 38°C) (S003) AND Nghe phổi có ran rít, ran ngáy (S046) THEN Viêm phế quản cấp (D041) [CF = 0.72] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R193', 'Viêm phế quản cấp: Ho + ran rít ngáy + X-quang phổi bình thường', 'D041', 0.75, 'IF Ho (ho khan) (S024) AND Nghe phổi có ran rít, ran ngáy (S046) AND X-quang phổi bình thường (S358) THEN Viêm phế quản cấp (D041) [CF = 0.75] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R194', 'Viêm phế quản cấp: Sau viêm hô hấp trên + ho đờm + ran rít ngáy', 'D041', 0.7, 'IF Hội chứng viêm đường hô hấp trên (HC05) AND Ho khạc đờm (S025) AND Nghe phổi có ran rít, ran ngáy (S046) THEN Viêm phế quản cấp (D041) [CF = 0.70] | Căn cứ: QĐ 4235/QĐ-BYT (2012)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R195', 'Viêm tiểu phế quản cấp (trẻ em): Trẻ < 2 tuổi + khò khè + thở nhanh sau viêm hô hấp trên', 'D042', 0.85, 'IF Trẻ dưới 2 tuổi (S443) AND Khò khè (S040) AND Thở nhanh (theo tuổi; người lớn ≥ 22 lần/phút) (S041) AND Hội chứng viêm đường hô hấp trên (HC05) THEN Viêm tiểu phế quản cấp (trẻ em) (D042) [CF = 0.85] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R196', 'Viêm tiểu phế quản cấp (trẻ em): Trẻ < 2 tuổi + khò khè + rút lõm lồng ngực', 'D042', 0.8, 'IF Trẻ dưới 2 tuổi (S443) AND Khò khè (S040) AND Rút lõm lồng ngực (S042) THEN Viêm tiểu phế quản cấp (trẻ em) (D042) [CF = 0.80] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R197', 'Viêm tiểu phế quản cấp (trẻ em): Trẻ < 2 tuổi + khò khè + test RSV dương tính', 'D042', 0.92, 'IF Trẻ dưới 2 tuổi (S443) AND Khò khè (S040) AND Test RSV dương tính (S367) THEN Viêm tiểu phế quản cấp (trẻ em) (D042) [CF = 0.92] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R198', 'Viêm phổi trẻ em: Trẻ < 5 tuổi + ho + thở nhanh theo tuổi', 'D043', 0.8, 'IF Trẻ dưới 5 tuổi (S444) AND Ho (ho khan) (S024) AND Thở nhanh (theo tuổi; người lớn ≥ 22 lần/phút) (S041) THEN Viêm phổi trẻ em (D043) [CF = 0.80] | Căn cứ: WHO IMCI (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R199', 'Viêm phổi trẻ em: Trẻ < 5 tuổi + sốt + thở nhanh + rút lõm lồng ngực', 'D043', 0.88, 'IF Trẻ dưới 5 tuổi (S444) AND Sốt (≥ 38°C) (S001) AND Thở nhanh (theo tuổi; người lớn ≥ 22 lần/phút) (S041) AND Rút lõm lồng ngực (S042) THEN Viêm phổi trẻ em (D043) [CF = 0.88] | Căn cứ: WHO IMCI (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R200', 'Viêm phổi trẻ em: Trẻ < 5 tuổi + hội chứng viêm phổi', 'D043', 0.85, 'IF Trẻ dưới 5 tuổi (S444) AND Hội chứng viêm phổi lâm sàng (HC11) THEN Viêm phổi trẻ em (D043) [CF = 0.85] | Căn cứ: WHO IMCI (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R201', 'Viêm họng - viêm amidan cấp: Đau họng + amidan sưng có mủ + sốt + hạch góc hàm (nghi liên cầu)', 'D044', 0.85, 'IF Đau rát họng (S053) AND Amidan sưng đỏ, có mủ (S055) AND Sốt (≥ 38°C) (S001) AND Hạch góc hàm sưng đau (S056) THEN Viêm họng - viêm amidan cấp (D044) [CF = 0.85] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R202', 'Viêm họng - viêm amidan cấp: Đau họng + nuốt đau + sốt', 'D044', 0.68, 'IF Đau rát họng (S053) AND Nuốt đau (S054) AND Sốt (≥ 38°C) (S001) THEN Viêm họng - viêm amidan cấp (D044) [CF = 0.68] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R203', 'Viêm họng - viêm amidan cấp: Test nhanh liên cầu nhóm A dương tính', 'D044', 0.95, 'IF Đau rát họng (S053) AND Amidan sưng đỏ, có mủ (S055) AND Test nhanh liên cầu nhóm A dương tính (S368) THEN Viêm họng - viêm amidan cấp (D044) [CF = 0.95] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R204', 'Viêm mũi xoang cấp: Nghẹt mũi + chảy mũi mủ + đau tức vùng mặt', 'D045', 0.82, 'IF Nghẹt mũi (S059) AND Chảy mũi mủ (trước hoặc xuống họng) (S061) AND Đau tức vùng mặt (má, trán) (S066) THEN Viêm mũi xoang cấp (D045) [CF = 0.82] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R205', 'Viêm mũi xoang cấp: Nghẹt mũi + chảy mũi mủ + giảm ngửi', 'D045', 0.75, 'IF Nghẹt mũi (S059) AND Chảy mũi mủ (trước hoặc xuống họng) (S061) AND Giảm ngửi (S064) THEN Viêm mũi xoang cấp (D045) [CF = 0.75] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R206', 'Viêm mũi xoang cấp: Triệu chứng > 10 ngày (nghi viêm xoang vi khuẩn)', 'D045', 0.85, 'IF Chảy mũi mủ (trước hoặc xuống họng) (S061) AND Đau tức vùng mặt (má, trán) (S066) AND Triệu chứng mũi kéo dài trên 10 ngày hoặc nặng lên sau khi đã đỡ (S067) THEN Viêm mũi xoang cấp (D045) [CF = 0.85] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R207', 'Viêm mũi dị ứng: Hắt hơi thành tràng + chảy mũi trong + ngứa mũi', 'D046', 0.85, 'IF Hắt hơi thành tràng (S062) AND Chảy nước mũi trong (S060) AND Ngứa mũi (S063) THEN Viêm mũi dị ứng (D046) [CF = 0.85] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R208', 'Viêm mũi dị ứng: Hắt hơi, chảy mũi khi tiếp xúc dị nguyên', 'D046', 0.85, 'IF Hắt hơi thành tràng (S062) AND Chảy nước mũi trong (S060) AND Vừa tiếp xúc dị nguyên (thuốc, thức ăn, côn trùng đốt, phấn hoa) (S299) THEN Viêm mũi dị ứng (D046) [CF = 0.85] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R209', 'Viêm mũi dị ứng: Hắt hơi + nghẹt mũi + tiền sử dị ứng', 'D046', 0.72, 'IF Hắt hơi thành tràng (S062) AND Nghẹt mũi (S059) AND Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm) (S313) THEN Viêm mũi dị ứng (D046) [CF = 0.72] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R210', 'Viêm tai giữa cấp: Đau tai + sốt + màng nhĩ đỏ, phồng', 'D047', 0.88, 'IF Đau tai (S068) AND Sốt (≥ 38°C) (S001) AND Màng nhĩ đỏ, phồng (S070) THEN Viêm tai giữa cấp (D047) [CF = 0.88] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R211', 'Viêm tai giữa cấp: Chảy mủ tai + đau tai sau viêm hô hấp trên', 'D047', 0.82, 'IF Chảy mủ tai (S069) AND Đau tai (S068) AND Hội chứng viêm đường hô hấp trên (HC05) THEN Viêm tai giữa cấp (D047) [CF = 0.82] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R212', 'Viêm tai giữa cấp: Trẻ nhỏ đau tai + sốt sau viêm hô hấp trên', 'D047', 0.6, 'IF Đau tai (S068) AND Sốt (≥ 38°C) (S001) AND Trẻ dưới 5 tuổi (S444) AND Hội chứng viêm đường hô hấp trên (HC05) THEN Viêm tai giữa cấp (D047) [CF = 0.60] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R213', 'Viêm tai ngoài: Đau khi kéo vành tai + ống tai sưng nề', 'D048', 0.88, 'IF Đau tai tăng khi kéo vành tai, ấn bình tai (S071) AND Ống tai ngoài sưng nề (S072) THEN Viêm tai ngoài (D048) [CF = 0.88] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R214', 'Viêm tai ngoài: Đau, ngứa tai + bơi lội, ngoáy tai', 'D048', 0.78, 'IF Đau tai tăng khi kéo vành tai, ấn bình tai (S071) AND Ngứa tai (S073) AND Bơi lội, ngoáy tai gần đây (S328) THEN Viêm tai ngoài (D048) [CF = 0.78] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R215', 'Viêm thanh quản cấp: Khàn tiếng + ho khan + rát họng', 'D049', 0.78, 'IF Khàn tiếng (S074) AND Ho (ho khan) (S024) AND Đau rát họng (S053) THEN Viêm thanh quản cấp (D049) [CF = 0.78] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R216', 'Viêm thanh quản cấp: Khàn tiếng + ho ông ổng + thở rít (croup)', 'D049', 0.88, 'IF Khàn tiếng (S074) AND Ho ông ổng (S075) AND Thở rít (S044) THEN Viêm thanh quản cấp (D049) [CF = 0.88] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R217', 'Viêm thanh quản cấp: Khàn tiếng sau viêm hô hấp trên', 'D049', 0.7, 'IF Khàn tiếng (S074) AND Hội chứng viêm đường hô hấp trên (HC05) THEN Viêm thanh quản cấp (D049) [CF = 0.70] | Căn cứ: QĐ 5643/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R218', 'Tăng huyết áp: Huyết áp ≥ 140/90 mmHg qua nhiều lần đo', 'D050', 0.92, 'IF Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) THEN Tăng huyết áp (D050) [CF = 0.92] | Căn cứ: QĐ 3192/QĐ-BYT (2010)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R219', 'Tăng huyết áp: Huyết áp cao + đau đầu vùng chẩm + chóng mặt', 'D050', 0.9, 'IF Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) AND Đau đầu vùng chẩm (S158) AND Chóng mặt (S167) THEN Tăng huyết áp (D050) [CF = 0.90] | Căn cứ: QĐ 3192/QĐ-BYT (2010)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R220', 'Tăng huyết áp: Huyết áp đo tại nhà ≥ 135/85 mmHg', 'D050', 0.88, 'IF Huyết áp đo tại nhà ≥ 135/85 mmHg (S204) THEN Tăng huyết áp (D050) [CF = 0.88] | Căn cứ: QĐ 3192/QĐ-BYT (2010)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R221', 'Tăng huyết áp: Đau đầu chẩm + chóng mặt ở người > 40 tuổi, béo phì (gợi ý đo huyết áp)', 'D050', 0.45, 'IF Đau đầu vùng chẩm (S158) AND Chóng mặt (S167) AND Tuổi trên 40 (S446) AND Thừa cân, béo phì (S451) THEN Tăng huyết áp (D050) [CF = 0.45] | Căn cứ: QĐ 3192/QĐ-BYT (2010)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R222', 'Hội chứng mạch vành cấp (nhồi máu cơ tim): Đau thắt ngực điển hình > 20 phút + vã mồ hôi', 'D051', 0.82, 'IF Đau thắt ngực kiểu đè ép sau xương ức, lan tay trái/hàm, kéo dài > 20 phút (S198) AND Vã mồ hôi (S199) THEN Hội chứng mạch vành cấp (nhồi máu cơ tim) (D051) [CF = 0.82] | Căn cứ: QĐ 2187/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R223', 'Hội chứng mạch vành cấp (nhồi máu cơ tim): Đau ngực + ST chênh lên trên điện tim', 'D051', 0.95, 'IF Đau thắt ngực kiểu đè ép sau xương ức, lan tay trái/hàm, kéo dài > 20 phút (S198) AND Điện tim: ST chênh lên (S376) THEN Hội chứng mạch vành cấp (nhồi máu cơ tim) (D051) [CF = 0.95] | Căn cứ: QĐ 2187/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R224', 'Hội chứng mạch vành cấp (nhồi máu cơ tim): Đau ngực + troponin tăng', 'D051', 0.95, 'IF Đau thắt ngực kiểu đè ép sau xương ức, lan tay trái/hàm, kéo dài > 20 phút (S198) AND Troponin tim tăng (S377) THEN Hội chứng mạch vành cấp (nhồi máu cơ tim) (D051) [CF = 0.95] | Căn cứ: QĐ 2187/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R225', 'Hội chứng mạch vành cấp (nhồi máu cơ tim): Đau ngực điển hình + yếu tố nguy cơ tim mạch', 'D051', 0.75, 'IF Đau thắt ngực kiểu đè ép sau xương ức, lan tay trái/hàm, kéo dài > 20 phút (S198) AND Có yếu tố nguy cơ tim mạch (THA, ĐTĐ, rối loạn lipid, hút thuốc) (S315) THEN Hội chứng mạch vành cấp (nhồi máu cơ tim) (D051) [CF = 0.75] | Căn cứ: QĐ 2187/QĐ-BYT (2019)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R226', 'Suy tim mạn: Hội chứng suy tim + NT-proBNP tăng', 'D052', 0.92, 'IF Hội chứng suy tim lâm sàng (HC16) AND NT-proBNP tăng (S381) THEN Suy tim mạn (D052) [CF = 0.92] | Căn cứ: QĐ 1762/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R227', 'Suy tim mạn: Hội chứng suy tim + siêu âm phân suất tống máu giảm', 'D052', 0.95, 'IF Hội chứng suy tim lâm sàng (HC16) AND Siêu âm tim: phân suất tống máu giảm (S382) THEN Suy tim mạn (D052) [CF = 0.95] | Căn cứ: QĐ 1762/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R228', 'Suy tim mạn: Khó thở khi nằm + khó thở kịch phát đêm + phù chân', 'D052', 0.8, 'IF Khó thở khi nằm, phải kê cao gối (S210) AND Khó thở kịch phát về đêm (S211) AND Phù chân (S212) THEN Suy tim mạn (D052) [CF = 0.80] | Căn cứ: QĐ 1762/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R229', 'Suy tim mạn: Hội chứng suy tim + tiền sử bệnh tim, tăng huyết áp', 'D052', 0.78, 'IF Hội chứng suy tim lâm sàng (HC16) AND Tiền sử bệnh tim, tăng huyết áp, nhồi máu cơ tim (S316) THEN Suy tim mạn (D052) [CF = 0.78] | Căn cứ: QĐ 1762/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R230', 'Rung nhĩ: Hồi hộp + mạch không đều hoàn toàn', 'D053', 0.75, 'IF Hồi hộp, đánh trống ngực (S200) AND Mạch không đều (S201) THEN Rung nhĩ (D053) [CF = 0.75] | Căn cứ: ESC AF Guidelines 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R231', 'Rung nhĩ: Điện tim: mất sóng P, RR không đều', 'D053', 0.97, 'IF Mạch không đều (S201) AND Điện tim: mất sóng P, khoảng RR không đều (S378) THEN Rung nhĩ (D053) [CF = 0.97] | Căn cứ: ESC AF Guidelines 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R232', 'Rung nhĩ: Hồi hộp + mạch không đều ở người > 65 tuổi', 'D053', 0.8, 'IF Hồi hộp, đánh trống ngực (S200) AND Mạch không đều (S201) AND Tuổi trên 65 (S448) THEN Rung nhĩ (D053) [CF = 0.80] | Căn cứ: ESC AF Guidelines 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R233', 'Đột quỵ não: Hội chứng thần kinh khu trú khởi phát đột ngột', 'D054', 0.9, 'IF Hội chứng thần kinh khu trú (FAST) (HC17) AND Triệu chứng khởi phát đột ngột (S188) THEN Đột quỵ não (D054) [CF = 0.90] | Căn cứ: QĐ 5331/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R234', 'Đột quỵ não: Thiếu hụt thần kinh + CT/MRI có tổn thương mạch máu não', 'D054', 0.97, 'IF Hội chứng thần kinh khu trú (FAST) (HC17) AND CT/MRI sọ não có nhồi máu hoặc xuất huyết (S383) THEN Đột quỵ não (D054) [CF = 0.97] | Căn cứ: QĐ 5331/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R235', 'Đột quỵ não: Đau đầu dữ dội đột ngột + nôn + rối loạn ý thức (nghi xuất huyết não)', 'D054', 0.78, 'IF Đau đầu dữ dội đột ngột, chưa từng có (S159) AND Nôn vọt (S080) AND Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) THEN Đột quỵ não (D054) [CF = 0.78] | Căn cứ: QĐ 5331/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R236', 'Đột quỵ não: Thiếu hụt thần kinh khu trú ở người tăng huyết áp', 'D054', 0.85, 'IF Hội chứng thần kinh khu trú (FAST) (HC17) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) THEN Đột quỵ não (D054) [CF = 0.85] | Căn cứ: QĐ 5331/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R237', 'Cơn thiếu máu não thoáng qua (TIA): Thiếu hụt thần kinh khu trú hồi phục hoàn toàn < 24 giờ', 'D055', 0.88, 'IF Hội chứng thần kinh khu trú (FAST) (HC17) AND Triệu chứng hồi phục hoàn toàn trong 24 giờ (S189) THEN Cơn thiếu máu não thoáng qua (TIA) (D055) [CF = 0.88] | Căn cứ: QĐ 5331/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R238', 'Cơn thiếu máu não thoáng qua (TIA): Yếu nửa người thoáng qua, hồi phục hoàn toàn', 'D055', 0.85, 'IF Yếu, liệt nửa người (S185) AND Triệu chứng hồi phục hoàn toàn trong 24 giờ (S189) THEN Cơn thiếu máu não thoáng qua (TIA) (D055) [CF = 0.85] | Căn cứ: QĐ 5331/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R239', 'Huyết khối tĩnh mạch sâu chi dưới: Hội chứng huyết khối tĩnh mạch sâu', 'D056', 0.75, 'IF Hội chứng nghi huyết khối tĩnh mạch sâu (Wells) (HC15) THEN Huyết khối tĩnh mạch sâu chi dưới (D056) [CF = 0.75] | Căn cứ: NICE NG158 (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R240', 'Huyết khối tĩnh mạch sâu chi dưới: Siêu âm Doppler thấy huyết khối tĩnh mạch sâu', 'D056', 0.97, 'IF Hội chứng nghi huyết khối tĩnh mạch sâu (Wells) (HC15) AND Siêu âm Doppler có huyết khối tĩnh mạch sâu (S384) THEN Huyết khối tĩnh mạch sâu chi dưới (D056) [CF = 0.97] | Căn cứ: NICE NG158 (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R241', 'Huyết khối tĩnh mạch sâu chi dưới: Sưng đau một chân + D-dimer tăng + bất động/phẫu thuật', 'D056', 0.75, 'IF Sưng, đau, nóng một bên chân (S216) AND D-dimer tăng (S363) AND Bất động lâu, phẫu thuật hoặc ung thư gần đây (S314) THEN Huyết khối tĩnh mạch sâu chi dưới (D056) [CF = 0.75] | Căn cứ: NICE NG158 (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R242', 'Bệnh động mạch chi dưới: Đau cách hồi + mạch chi yếu/mất', 'D057', 0.85, 'IF Đau bắp chân khi đi, đỡ khi nghỉ (đau cách hồi) (S217) AND Mạch chi dưới yếu hoặc mất (S218) THEN Bệnh động mạch chi dưới (D057) [CF = 0.85] | Căn cứ: QĐ 2475/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R243', 'Bệnh động mạch chi dưới: Đau cách hồi + ABI ≤ 0,9', 'D057', 0.95, 'IF Đau bắp chân khi đi, đỡ khi nghỉ (đau cách hồi) (S217) AND Chỉ số ABI ≤ 0,9 (S385) THEN Bệnh động mạch chi dưới (D057) [CF = 0.95] | Căn cứ: QĐ 2475/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R244', 'Bệnh động mạch chi dưới: Đau cách hồi + hút thuốc + đái tháo đường', 'D057', 0.72, 'IF Đau bắp chân khi đi, đỡ khi nghỉ (đau cách hồi) (S217) AND Hút thuốc lá (≥ 10 bao-năm) (S311) AND Đang mắc đái tháo đường (S317) THEN Bệnh động mạch chi dưới (D057) [CF = 0.72] | Căn cứ: QĐ 2475/QĐ-BYT (2022)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R245', 'Viêm màng ngoài tim cấp: Đau ngực giảm khi ngồi cúi + tiếng cọ màng ngoài tim', 'D058', 0.88, 'IF Đau ngực nhói, tăng khi nằm ngửa, giảm khi ngồi cúi ra trước (S214) AND Tiếng cọ màng ngoài tim (S215) THEN Viêm màng ngoài tim cấp (D058) [CF = 0.88] | Căn cứ: ESC Pericardial 2015');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R246', 'Viêm màng ngoài tim cấp: Đau ngực kiểu màng ngoài tim + ST chênh lên lan tỏa', 'D058', 0.88, 'IF Đau ngực nhói, tăng khi nằm ngửa, giảm khi ngồi cúi ra trước (S214) AND Điện tim: ST chênh lên lan tỏa (S379) THEN Viêm màng ngoài tim cấp (D058) [CF = 0.88] | Căn cứ: ESC Pericardial 2015');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R247', 'Viêm màng ngoài tim cấp: Đau ngực kiểu màng ngoài tim + tràn dịch màng ngoài tim', 'D058', 0.88, 'IF Đau ngực nhói, tăng khi nằm ngửa, giảm khi ngồi cúi ra trước (S214) AND Siêu âm tràn dịch màng ngoài tim (S380) THEN Viêm màng ngoài tim cấp (D058) [CF = 0.88] | Căn cứ: ESC Pericardial 2015');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R248', 'Phản vệ / Sốc phản vệ: Hội chứng phản vệ', 'D059', 0.88, 'IF Hội chứng phản vệ (HC18) THEN Phản vệ / Sốc phản vệ (D059) [CF = 0.88] | Căn cứ: TT 51/2017/TT-BYT');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R249', 'Phản vệ / Sốc phản vệ: Phản vệ + tụt huyết áp (sốc phản vệ)', 'D059', 0.95, 'IF Hội chứng phản vệ (HC18) AND Tụt huyết áp (HA tâm thu < 90 mmHg) (S206) THEN Phản vệ / Sốc phản vệ (D059) [CF = 0.95] | Căn cứ: TT 51/2017/TT-BYT');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R250', 'Phản vệ / Sốc phản vệ: Phù mạch + khó thở sau tiếp xúc dị nguyên', 'D059', 0.85, 'IF Phù môi, mi mắt, lưỡi (phù mạch) (S137) AND Khó thở (S035) AND Vừa tiếp xúc dị nguyên (thuốc, thức ăn, côn trùng đốt, phấn hoa) (S299) THEN Phản vệ / Sốc phản vệ (D059) [CF = 0.85] | Căn cứ: TT 51/2017/TT-BYT');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R251', 'Viêm ruột thừa cấp: Đau hố chậu phải, khởi đầu quanh rốn + phản ứng hố chậu phải', 'D060', 0.88, 'IF Đau bụng hố chậu phải (S091) AND Đau khởi đầu quanh rốn rồi khu trú xuống hố chậu phải (S092) AND Phản ứng thành bụng hố chậu phải, ấn đau điểm McBurney (S093) THEN Viêm ruột thừa cấp (D060) [CF = 0.88] | Căn cứ: WSES Jerusalem 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R252', 'Viêm ruột thừa cấp: Đau hố chậu phải + sốt nhẹ + bạch cầu tăng + buồn nôn', 'D060', 0.8, 'IF Đau bụng hố chậu phải (S091) AND Sốt nhẹ (37,5 - 38°C) (S003) AND Bạch cầu máu tăng (S335) AND Buồn nôn (S077) THEN Viêm ruột thừa cấp (D060) [CF = 0.80] | Căn cứ: WSES Jerusalem 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R253', 'Viêm ruột thừa cấp: Siêu âm/CT thấy ruột thừa viêm', 'D060', 0.95, 'IF Đau bụng hố chậu phải (S091) AND Siêu âm/CT thấy ruột thừa viêm (S386) THEN Viêm ruột thừa cấp (D060) [CF = 0.95] | Căn cứ: WSES Jerusalem 2020');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R254', 'Loét dạ dày - tá tràng: Đau thượng vị có chu kỳ + ợ hơi, ợ chua', 'D061', 0.65, 'IF Đau thượng vị có chu kỳ, liên quan bữa ăn (S094) AND Ợ chua, ợ hơi (S099) THEN Loét dạ dày - tá tràng (D061) [CF = 0.65] | Căn cứ: ACG H. pylori/Dyspepsia 2017');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R255', 'Loét dạ dày - tá tràng: Đau thượng vị + dùng thuốc NSAID/Aspirin', 'D061', 0.72, 'IF Đau thượng vị có chu kỳ, liên quan bữa ăn (S094) AND Dùng thuốc chống viêm NSAID/Aspirin (S321) THEN Loét dạ dày - tá tràng (D061) [CF = 0.72] | Căn cứ: ACG H. pylori/Dyspepsia 2017');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R256', 'Loét dạ dày - tá tràng: Nội soi thấy ổ loét dạ dày/tá tràng', 'D061', 0.97, 'IF Đau thượng vị có chu kỳ, liên quan bữa ăn (S094) AND Nội soi có ổ loét dạ dày/tá tràng (S387) THEN Loét dạ dày - tá tràng (D061) [CF = 0.97] | Căn cứ: ACG H. pylori/Dyspepsia 2017');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R257', 'Loét dạ dày - tá tràng: Đau thượng vị + test H. pylori dương tính', 'D061', 0.8, 'IF Đau thượng vị có chu kỳ, liên quan bữa ăn (S094) AND Test H. pylori dương tính (S388) THEN Loét dạ dày - tá tràng (D061) [CF = 0.80] | Căn cứ: ACG H. pylori/Dyspepsia 2017');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R258', 'Bệnh trào ngược dạ dày - thực quản: Nóng rát sau xương ức + ợ chua', 'D062', 0.85, 'IF Nóng rát sau xương ức (S100) AND Ợ chua, ợ hơi (S099) THEN Bệnh trào ngược dạ dày - thực quản (D062) [CF = 0.85] | Căn cứ: ACG GERD 2022');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R259', 'Bệnh trào ngược dạ dày - thực quản: Nóng rát sau xương ức tăng khi nằm, sau ăn', 'D062', 0.8, 'IF Nóng rát sau xương ức (S100) AND Triệu chứng tăng khi nằm hoặc sau ăn no (S101) THEN Bệnh trào ngược dạ dày - thực quản (D062) [CF = 0.80] | Căn cứ: ACG GERD 2022');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R260', 'Bệnh trào ngược dạ dày - thực quản: Nội soi thấy viêm thực quản trào ngược', 'D062', 0.95, 'IF Ợ chua, ợ hơi (S099) AND Nội soi có viêm thực quản trào ngược (S389) THEN Bệnh trào ngược dạ dày - thực quản (D062) [CF = 0.95] | Căn cứ: ACG GERD 2022');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R261', 'Xuất huyết tiêu hóa trên: Hội chứng xuất huyết tiêu hóa trên', 'D063', 0.9, 'IF Hội chứng xuất huyết tiêu hóa trên (HC19) THEN Xuất huyết tiêu hóa trên (D063) [CF = 0.90] | Căn cứ: ACG UGIB 2021');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R262', 'Xuất huyết tiêu hóa trên: Xuất huyết tiêu hóa + tiền sử loét/dùng NSAID', 'D063', 0.92, 'IF Hội chứng xuất huyết tiêu hóa trên (HC19) AND Tiền sử loét dạ dày hoặc dùng NSAID (S322) THEN Xuất huyết tiêu hóa trên (D063) [CF = 0.92] | Căn cứ: ACG UGIB 2021');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R263', 'Xuất huyết tiêu hóa trên: Xuất huyết tiêu hóa trên có sốc mất máu', 'D063', 0.95, 'IF Hội chứng xuất huyết tiêu hóa trên (HC19) AND Hội chứng sốc (HC03) THEN Xuất huyết tiêu hóa trên (D063) [CF = 0.95] | Căn cứ: ACG UGIB 2021');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R264', 'Viêm tụy cấp: Đau thượng vị lan sau lưng + lipase/amylase ≥ 3 lần', 'D064', 0.95, 'IF Đau thượng vị dữ dội lan ra sau lưng (S095) AND Lipase/amylase máu tăng ≥ 3 lần giới hạn trên (S390) THEN Viêm tụy cấp (D064) [CF = 0.95] | Căn cứ: Atlanta sửa đổi 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R265', 'Viêm tụy cấp: Đau thượng vị lan sau lưng + CT/siêu âm có viêm tụy', 'D064', 0.95, 'IF Đau thượng vị dữ dội lan ra sau lưng (S095) AND CT/siêu âm có hình ảnh viêm tụy (S391) THEN Viêm tụy cấp (D064) [CF = 0.95] | Căn cứ: Atlanta sửa đổi 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R266', 'Viêm tụy cấp: Đau thượng vị lan sau lưng + nôn + uống nhiều rượu', 'D064', 0.72, 'IF Đau thượng vị dữ dội lan ra sau lưng (S095) AND Nôn (S078) AND Uống rượu bia nhiều (S312) THEN Viêm tụy cấp (D064) [CF = 0.72] | Căn cứ: Atlanta sửa đổi 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R267', 'Viêm tụy cấp: Lipase tăng + hình ảnh viêm tụy', 'D064', 0.95, 'IF Lipase/amylase máu tăng ≥ 3 lần giới hạn trên (S390) AND CT/siêu âm có hình ảnh viêm tụy (S391) THEN Viêm tụy cấp (D064) [CF = 0.95] | Căn cứ: Atlanta sửa đổi 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R268', 'Viêm túi mật cấp: Đau hạ sườn phải + Murphy (+) + sốt', 'D065', 0.82, 'IF Đau hạ sườn phải (S096) AND Dấu hiệu Murphy dương tính (S097) AND Sốt (≥ 38°C) (S001) THEN Viêm túi mật cấp (D065) [CF = 0.82] | Căn cứ: Tokyo Guidelines 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R269', 'Viêm túi mật cấp: Murphy (+) + siêu âm có dấu hiệu viêm túi mật', 'D065', 0.95, 'IF Đau hạ sườn phải (S096) AND Dấu hiệu Murphy dương tính (S097) AND Siêu âm: túi mật to, thành dày, dịch quanh túi mật (S392) THEN Viêm túi mật cấp (D065) [CF = 0.95] | Căn cứ: Tokyo Guidelines 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R270', 'Viêm túi mật cấp: Đau hạ sườn phải sau ăn nhiều mỡ + siêu âm có sỏi mật', 'D065', 0.72, 'IF Đau hạ sườn phải (S096) AND Đau xuất hiện sau bữa ăn nhiều mỡ (S098) AND Siêu âm có sỏi túi mật (S393) THEN Viêm túi mật cấp (D065) [CF = 0.72] | Căn cứ: Tokyo Guidelines 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R271', 'Viêm đường mật cấp: Tam chứng Charcot', 'D066', 0.88, 'IF Tam chứng Charcot (sốt, đau hạ sườn phải, vàng da) (HC20) THEN Viêm đường mật cấp (D066) [CF = 0.88] | Căn cứ: Tokyo Guidelines 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R272', 'Viêm đường mật cấp: Tam chứng Charcot + siêu âm giãn đường mật', 'D066', 0.95, 'IF Tam chứng Charcot (sốt, đau hạ sườn phải, vàng da) (HC20) AND Siêu âm có giãn đường mật (S394) THEN Viêm đường mật cấp (D066) [CF = 0.95] | Căn cứ: Tokyo Guidelines 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R273', 'Viêm đường mật cấp: Tam chứng Charcot + sốc (thể nặng)', 'D066', 0.9, 'IF Tam chứng Charcot (sốt, đau hạ sườn phải, vàng da) (HC20) AND Hội chứng sốc (HC03) THEN Viêm đường mật cấp (D066) [CF = 0.90] | Căn cứ: Tokyo Guidelines 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R274', 'Xơ gan: Cổ trướng + sao mạch + tuần hoàn bàng hệ', 'D067', 0.85, 'IF Cổ trướng (bụng báng) (S108) AND Sao mạch, bàn tay son (S109) AND Tuần hoàn bàng hệ ở bụng (S110) THEN Xơ gan (D067) [CF = 0.85] | Căn cứ: EASL Cirrhosis 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R275', 'Xơ gan: Cổ trướng + vàng da + nghiện rượu', 'D067', 0.8, 'IF Cổ trướng (bụng báng) (S108) AND Hội chứng vàng da (HC12) AND Uống rượu bia nhiều (S312) THEN Xơ gan (D067) [CF = 0.80] | Căn cứ: EASL Cirrhosis 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R276', 'Xơ gan: Cổ trướng + viêm gan B mạn', 'D067', 0.82, 'IF Cổ trướng (bụng báng) (S108) AND HBsAg dương tính kéo dài trên 6 tháng (S370) THEN Xơ gan (D067) [CF = 0.82] | Căn cứ: EASL Cirrhosis 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R277', 'Xơ gan: Siêu âm/FibroScan có hình ảnh xơ gan', 'D067', 0.92, 'IF Siêu âm/FibroScan có hình ảnh xơ gan (S395) THEN Xơ gan (D067) [CF = 0.92] | Căn cứ: EASL Cirrhosis 2018');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R278', 'Hội chứng ruột kích thích: Đau bụng tái diễn ≥ 3 tháng + thay đổi phân + liên quan đại tiện (Rome IV)', 'D068', 0.85, 'IF Đau bụng tái diễn ≥ 1 ngày/tuần trong 3 tháng (S088) AND Thay đổi số lần đi ngoài hoặc hình dạng phân (S086) AND Đau bụng liên quan đến đại tiện (S087) THEN Hội chứng ruột kích thích (D068) [CF = 0.85] | Căn cứ: Rome IV (2016)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R279', 'Hội chứng ruột kích thích: Đau bụng tái diễn + táo bón/tiêu chảy xen kẽ', 'D068', 0.65, 'IF Đau bụng tái diễn ≥ 1 ngày/tuần trong 3 tháng (S088) AND Táo bón hoặc tiêu chảy (xen kẽ) (S085) THEN Hội chứng ruột kích thích (D068) [CF = 0.65] | Căn cứ: Rome IV (2016)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R280', 'Tiêu chảy cấp ở trẻ em: Trẻ đi ngoài phân lỏng ≥ 3 lần/ngày', 'D069', 0.8, 'IF Trẻ dưới 5 tuổi (S444) AND Đi ngoài phân lỏng ≥ 3 lần/ngày (S082) THEN Tiêu chảy cấp ở trẻ em (D069) [CF = 0.80] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R281', 'Tiêu chảy cấp ở trẻ em: Tiêu chảy cấp có mất nước ở trẻ', 'D069', 0.9, 'IF Trẻ dưới 5 tuổi (S444) AND Đi ngoài phân lỏng ≥ 3 lần/ngày (S082) AND Hội chứng mất nước (HC09) THEN Tiêu chảy cấp ở trẻ em (D069) [CF = 0.90] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R282', 'Tiêu chảy cấp ở trẻ em: Trẻ tiêu chảy + nôn + sốt (gợi ý Rotavirus)', 'D069', 0.78, 'IF Trẻ dưới 5 tuổi (S444) AND Đi ngoài phân lỏng ≥ 3 lần/ngày (S082) AND Nôn (S078) AND Sốt (≥ 38°C) (S001) THEN Tiêu chảy cấp ở trẻ em (D069) [CF = 0.78] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R283', 'Đái tháo đường típ 2: Glucose huyết tương lúc đói ≥ 7,0 mmol/L', 'D070', 0.88, 'IF Glucose huyết tương lúc đói ≥ 7,0 mmol/L (S396) THEN Đái tháo đường típ 2 (D070) [CF = 0.88] | Căn cứ: QĐ 5481/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R284', 'Đái tháo đường típ 2: HbA1c ≥ 6,5%', 'D070', 0.9, 'IF HbA1c ≥ 6,5% (S397) THEN Đái tháo đường típ 2 (D070) [CF = 0.90] | Căn cứ: QĐ 5481/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R285', 'Đái tháo đường típ 2: Triệu chứng tăng đường huyết + glucose bất kỳ ≥ 11,1 mmol/L', 'D070', 0.95, 'IF Hội chứng tăng đường huyết (HC21) AND Glucose huyết tương bất kỳ ≥ 11,1 mmol/L (S398) THEN Đái tháo đường típ 2 (D070) [CF = 0.95] | Căn cứ: QĐ 5481/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R286', 'Đái tháo đường típ 2: Glucose 2 giờ sau nghiệm pháp dung nạp ≥ 11,1 mmol/L', 'D070', 0.9, 'IF Glucose 2 giờ sau nghiệm pháp dung nạp ≥ 11,1 mmol/L (S399) THEN Đái tháo đường típ 2 (D070) [CF = 0.90] | Căn cứ: QĐ 5481/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R287', 'Đái tháo đường típ 2: Triệu chứng tăng đường huyết ở người > 40 tuổi, béo phì', 'D070', 0.6, 'IF Hội chứng tăng đường huyết (HC21) AND Thừa cân, béo phì (S451) AND Tuổi trên 40 (S446) THEN Đái tháo đường típ 2 (D070) [CF = 0.60] | Căn cứ: QĐ 5481/QĐ-BYT (2020)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R288', 'Nhiễm toan ceton do đái tháo đường: Đường huyết > 13,9 + ceton (+) + toan chuyển hóa', 'D071', 0.97, 'IF Đường huyết > 13,9 mmol/L (S400) AND Ceton máu/niệu dương tính (S401) AND Toan chuyển hóa (pH < 7,3 hoặc HCO3- < 18 mmol/L) (S402) THEN Nhiễm toan ceton do đái tháo đường (D071) [CF = 0.97] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R289', 'Nhiễm toan ceton do đái tháo đường: Tăng đường huyết + thở Kussmaul + hơi thở mùi ceton', 'D071', 0.85, 'IF Hội chứng tăng đường huyết (HC21) AND Thở nhanh sâu (kiểu Kussmaul) (S221) AND Hơi thở có mùi trái cây (mùi ceton) (S222) THEN Nhiễm toan ceton do đái tháo đường (D071) [CF = 0.85] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R290', 'Nhiễm toan ceton do đái tháo đường: Tăng đường huyết + nôn, đau bụng + ceton (+)', 'D071', 0.85, 'IF Hội chứng tăng đường huyết (HC21) AND Nôn (S078) AND Đau bụng lan tỏa (S090) AND Ceton máu/niệu dương tính (S401) THEN Nhiễm toan ceton do đái tháo đường (D071) [CF = 0.85] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R291', 'Nhiễm toan ceton do đái tháo đường: Đái tháo đường bỏ insulin + triệu chứng tăng đường huyết', 'D071', 0.75, 'IF Đang mắc đái tháo đường (S317) AND Bỏ hoặc giảm liều insulin (S223) AND Hội chứng tăng đường huyết (HC21) THEN Nhiễm toan ceton do đái tháo đường (D071) [CF = 0.75] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R292', 'Hạ đường huyết: Glucose < 3,9 mmol/L + run, vã mồ hôi, đói', 'D072', 0.95, 'IF Glucose máu < 3,9 mmol/L (S403) AND Run tay, vã mồ hôi, đói cồn cào (S020) THEN Hạ đường huyết (D072) [CF = 0.95] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R293', 'Hạ đường huyết: Run, vã mồ hôi, đói ở người dùng insulin/sulfonylurea', 'D072', 0.78, 'IF Run tay, vã mồ hôi, đói cồn cào (S020) AND Đang dùng insulin hoặc sulfonylurea (S318) THEN Hạ đường huyết (D072) [CF = 0.78] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R294', 'Hạ đường huyết: Rối loạn ý thức + glucose thấp ở người dùng thuốc hạ đường huyết', 'D072', 0.95, 'IF Rối loạn ý thức (lơ mơ, lú lẫn, hôn mê) (S170) AND Đang dùng insulin hoặc sulfonylurea (S318) AND Glucose máu < 3,9 mmol/L (S403) THEN Hạ đường huyết (D072) [CF = 0.95] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R295', 'Hạ đường huyết: Triệu chứng hết khi ăn đường (tam chứng Whipple)', 'D072', 0.82, 'IF Run tay, vã mồ hôi, đói cồn cào (S020) AND Triệu chứng hết khi ăn/uống đường (S021) THEN Hạ đường huyết (D072) [CF = 0.82] | Căn cứ: ADA Standards of Care 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R296', 'Bệnh Basedow (cường giáp): Nhiễm độc giáp + bướu giáp lan tỏa + lồi mắt', 'D073', 0.92, 'IF Hội chứng nhiễm độc giáp (HC22) AND Bướu giáp lan tỏa (S226) AND Lồi mắt (S227) THEN Bệnh Basedow (cường giáp) (D073) [CF = 0.92] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R297', 'Bệnh Basedow (cường giáp): Nhiễm độc giáp + TSH giảm, FT4 tăng', 'D073', 0.92, 'IF Hội chứng nhiễm độc giáp (HC22) AND TSH giảm, FT4 tăng (S404) THEN Bệnh Basedow (cường giáp) (D073) [CF = 0.92] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R298', 'Bệnh Basedow (cường giáp): TSH giảm, FT4 tăng + TRAb dương tính', 'D073', 0.97, 'IF TSH giảm, FT4 tăng (S404) AND TRAb dương tính (S405) THEN Bệnh Basedow (cường giáp) (D073) [CF = 0.97] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R299', 'Bệnh Basedow (cường giáp): Nhiễm độc giáp + bướu giáp lan tỏa', 'D073', 0.82, 'IF Hội chứng nhiễm độc giáp (HC22) AND Bướu giáp lan tỏa (S226) THEN Bệnh Basedow (cường giáp) (D073) [CF = 0.82] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R300', 'Suy giáp: Hội chứng suy giáp + TSH tăng, FT4 giảm', 'D074', 0.95, 'IF Hội chứng suy giáp (HC23) AND TSH tăng, FT4 giảm (S406) THEN Suy giáp (D074) [CF = 0.95] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R301', 'Suy giáp: Hội chứng suy giáp + phù niêm', 'D074', 0.8, 'IF Hội chứng suy giáp (HC23) AND Phù niêm (da khô, dày, phù cứng không ấn lõm) (S230) THEN Suy giáp (D074) [CF = 0.80] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R302', 'Suy giáp: TSH tăng, FT4 giảm', 'D074', 0.88, 'IF TSH tăng, FT4 giảm (S406) THEN Suy giáp (D074) [CF = 0.88] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R303', 'Suy giáp: Suy giáp sau phẫu thuật/iod phóng xạ tuyến giáp', 'D074', 0.82, 'IF Hội chứng suy giáp (HC23) AND Tiền sử phẫu thuật hoặc điều trị iod phóng xạ tuyến giáp (S325) THEN Suy giáp (D074) [CF = 0.82] | Căn cứ: QĐ 3879/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R304', 'Hội chứng Cushing: Mặt tròn, béo trung tâm + rạn da đỏ tím', 'D075', 0.82, 'IF Mặt tròn đỏ, béo trung tâm, gù trâu (S023) AND Rạn da màu đỏ tím (S152) THEN Hội chứng Cushing (D075) [CF = 0.82] | Căn cứ: Endocrine Society 2008');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R305', 'Hội chứng Cushing: Mặt tròn, béo trung tâm + dùng corticoid kéo dài', 'D075', 0.88, 'IF Mặt tròn đỏ, béo trung tâm, gù trâu (S023) AND Dùng corticoid kéo dài (S319) THEN Hội chứng Cushing (D075) [CF = 0.88] | Căn cứ: Endocrine Society 2008');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R306', 'Hội chứng Cushing: Test ức chế dexamethason không ức chế cortisol', 'D075', 0.95, 'IF Mặt tròn đỏ, béo trung tâm, gù trâu (S023) AND Test ức chế dexamethason không ức chế được cortisol (S407) THEN Hội chứng Cushing (D075) [CF = 0.95] | Căn cứ: Endocrine Society 2008');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R307', 'Hội chứng Cushing: Rạn da đỏ tím + yếu cơ gốc chi + tăng huyết áp', 'D075', 0.72, 'IF Rạn da màu đỏ tím (S152) AND Yếu cơ gốc chi (S231) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) THEN Hội chứng Cushing (D075) [CF = 0.72] | Căn cứ: Endocrine Society 2008');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R308', 'Suy thượng thận: Mệt, chán ăn + sạm da + huyết áp thấp', 'D076', 0.82, 'IF Mệt mỏi, chán ăn (S010) AND Sạm da, sạm niêm mạc (S022) AND Huyết áp thấp (S205) THEN Suy thượng thận (D076) [CF = 0.82] | Căn cứ: Endocrine Society 2016');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R309', 'Suy thượng thận: Mệt + huyết áp thấp sau ngừng corticoid đột ngột', 'D076', 0.85, 'IF Mệt mỏi, chán ăn (S010) AND Ngừng corticoid đột ngột (S320) AND Huyết áp thấp (S205) THEN Suy thượng thận (D076) [CF = 0.85] | Căn cứ: Endocrine Society 2016');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R310', 'Suy thượng thận: Cortisol máu 8 giờ sáng thấp', 'D076', 0.95, 'IF Mệt mỏi, chán ăn (S010) AND Cortisol máu 8 giờ sáng thấp (S408) THEN Suy thượng thận (D076) [CF = 0.95] | Căn cứ: Endocrine Society 2016');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R311', 'Bệnh gút (Gout): Viêm khớp bàn ngón chân cái cấp về đêm + acid uric tăng', 'D077', 0.9, 'IF Sưng nóng đỏ đau dữ dội khớp bàn ngón chân cái (S234) AND Cơn đau khởi phát đột ngột về đêm (S235) AND Acid uric máu tăng (> 420 µmol/L) (S409) THEN Bệnh gút (Gout) (D077) [CF = 0.90] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R312', 'Bệnh gút (Gout): Hạt tophi + acid uric tăng', 'D077', 0.92, 'IF Hạt tophi quanh khớp, vành tai (S155) AND Acid uric máu tăng (> 420 µmol/L) (S409) THEN Bệnh gút (Gout) (D077) [CF = 0.92] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R313', 'Bệnh gút (Gout): Tìm thấy tinh thể urat trong dịch khớp', 'D077', 0.98, 'IF Khớp sưng nóng đỏ đau cấp tính (S233) AND Dịch khớp có tinh thể urat (S410) THEN Bệnh gút (Gout) (D077) [CF = 0.98] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R314', 'Bệnh gút (Gout): Viêm khớp ngón chân cái cấp sau uống rượu, ăn nhiều đạm', 'D077', 0.75, 'IF Sưng nóng đỏ đau dữ dội khớp bàn ngón chân cái (S234) AND Uống rượu bia nhiều (S312) THEN Bệnh gút (Gout) (D077) [CF = 0.75] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R315', 'Viêm khớp dạng thấp: Viêm nhiều khớp nhỏ đối xứng kéo dài > 6 tuần', 'D078', 0.82, 'IF Hội chứng viêm khớp (HC24) AND Viêm các khớp nhỏ bàn tay, cổ tay đối xứng hai bên (S237) AND Triệu chứng kéo dài trên 6 tuần (S240) THEN Viêm khớp dạng thấp (D078) [CF = 0.82] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R316', 'Viêm khớp dạng thấp: Viêm khớp nhỏ đối xứng + RF/anti-CCP dương tính', 'D078', 0.92, 'IF Viêm các khớp nhỏ bàn tay, cổ tay đối xứng hai bên (S237) AND RF hoặc anti-CCP dương tính (S411) THEN Viêm khớp dạng thấp (D078) [CF = 0.92] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R317', 'Viêm khớp dạng thấp: Viêm khớp + RF/anti-CCP (+) + CRP/VS tăng', 'D078', 0.9, 'IF Hội chứng viêm khớp (HC24) AND RF hoặc anti-CCP dương tính (S411) AND CRP hoặc tốc độ máu lắng tăng (S412) THEN Viêm khớp dạng thấp (D078) [CF = 0.90] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R318', 'Viêm khớp dạng thấp: Viêm khớp nhỏ đối xứng + cứng khớp buổi sáng > 1 giờ', 'D078', 0.78, 'IF Viêm các khớp nhỏ bàn tay, cổ tay đối xứng hai bên (S237) AND Cứng khớp buổi sáng kéo dài trên 1 giờ (S238) THEN Viêm khớp dạng thấp (D078) [CF = 0.78] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R319', 'Thoái hóa khớp gối: Đau gối kiểu cơ học + lục khục + tuổi > 50', 'D079', 0.82, 'IF Đau khớp gối tăng khi vận động, giảm khi nghỉ (S241) AND Tiếng lục khục khi cử động khớp (S242) AND Tuổi trên 50 (S447) THEN Thoái hóa khớp gối (D079) [CF = 0.82] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R320', 'Thoái hóa khớp gối: Đau gối + X-quang có gai xương', 'D079', 0.92, 'IF Đau khớp gối tăng khi vận động, giảm khi nghỉ (S241) AND X-quang khớp có gai xương (S413) THEN Thoái hóa khớp gối (D079) [CF = 0.92] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R321', 'Thoái hóa khớp gối: Đau gối + cứng khớp < 30 phút + tuổi > 50', 'D079', 0.8, 'IF Đau khớp gối tăng khi vận động, giảm khi nghỉ (S241) AND Cứng khớp buổi sáng dưới 30 phút (S239) AND Tuổi trên 50 (S447) THEN Thoái hóa khớp gối (D079) [CF = 0.80] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R322', 'Thoái hóa khớp gối: Đau gối kiểu cơ học ở người > 50 tuổi, béo phì', 'D079', 0.65, 'IF Đau khớp gối tăng khi vận động, giảm khi nghỉ (S241) AND Thừa cân, béo phì (S451) AND Tuổi trên 50 (S447) THEN Thoái hóa khớp gối (D079) [CF = 0.65] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R323', 'Loãng xương: Đo mật độ xương T-score ≤ -2,5', 'D080', 0.95, 'IF Đo mật độ xương T-score ≤ -2,5 (S414) THEN Loãng xương (D080) [CF = 0.95] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R324', 'Loãng xương: Gãy xương do chấn thương nhẹ', 'D080', 0.88, 'IF Gãy xương sau chấn thương nhẹ (S243) THEN Loãng xương (D080) [CF = 0.88] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R325', 'Loãng xương: Giảm chiều cao, gù lưng ở phụ nữ mãn kinh', 'D080', 0.65, 'IF Giảm chiều cao, gù lưng (S244) AND Phụ nữ đã mãn kinh (S287) THEN Loãng xương (D080) [CF = 0.65] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R326', 'Loãng xương: Giảm chiều cao, gù lưng + dùng corticoid kéo dài', 'D080', 0.68, 'IF Giảm chiều cao, gù lưng (S244) AND Dùng corticoid kéo dài (S319) THEN Loãng xương (D080) [CF = 0.68] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R327', 'Viêm cột sống dính khớp: Đau thắt lưng kiểu viêm > 3 tháng + viêm khớp cùng chậu trên hình ảnh', 'D081', 0.92, 'IF Đau thắt lưng kiểu viêm > 3 tháng (đau đêm, cứng sáng, đỡ khi vận động) (S245) AND X-quang/MRI viêm khớp cùng chậu (S415) THEN Viêm cột sống dính khớp (D081) [CF = 0.92] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R328', 'Viêm cột sống dính khớp: Đau thắt lưng kiểu viêm + HLA-B27 (+) ở nam trẻ', 'D081', 0.8, 'IF Đau thắt lưng kiểu viêm > 3 tháng (đau đêm, cứng sáng, đỡ khi vận động) (S245) AND HLA-B27 dương tính (S416) AND Nam giới trẻ, thể trạng gầy cao (S450) THEN Viêm cột sống dính khớp (D081) [CF = 0.80] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R329', 'Viêm cột sống dính khớp: Đau thắt lưng kiểu viêm + viêm màng bồ đào', 'D081', 0.7, 'IF Đau thắt lưng kiểu viêm > 3 tháng (đau đêm, cứng sáng, đỡ khi vận động) (S245) AND Mắt đỏ, đau, sợ ánh sáng (S270) THEN Viêm cột sống dính khớp (D081) [CF = 0.70] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R330', 'Lupus ban đỏ hệ thống: Ban cánh bướm + nhạy cảm ánh sáng + ANA (+)', 'D082', 0.88, 'IF Ban đỏ hình cánh bướm ở mặt (S150) AND Nhạy cảm ánh nắng (ban xuất hiện khi ra nắng) (S151) AND Kháng thể kháng nhân ANA dương tính (S417) THEN Lupus ban đỏ hệ thống (D082) [CF = 0.88] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R331', 'Lupus ban đỏ hệ thống: ANA (+) + anti-dsDNA (+) + viêm khớp', 'D082', 0.95, 'IF Kháng thể kháng nhân ANA dương tính (S417) AND Anti-dsDNA dương tính (S418) AND Hội chứng viêm khớp (HC24) THEN Lupus ban đỏ hệ thống (D082) [CF = 0.95] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R332', 'Lupus ban đỏ hệ thống: Ban cánh bướm + loét miệng + viêm khớp ở nữ trẻ', 'D082', 0.78, 'IF Ban đỏ hình cánh bướm ở mặt (S150) AND Loét miệng, nhiệt miệng (S115) AND Hội chứng viêm khớp (HC24) AND Nữ trong độ tuổi sinh đẻ (S449) THEN Lupus ban đỏ hệ thống (D082) [CF = 0.78] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R333', 'Lupus ban đỏ hệ thống: ANA (+) + protein niệu + viêm khớp', 'D082', 0.82, 'IF Kháng thể kháng nhân ANA dương tính (S417) AND Protein niệu dương tính (S423) AND Hội chứng viêm khớp (HC24) THEN Lupus ban đỏ hệ thống (D082) [CF = 0.82] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R334', 'Đau thắt lưng do thoát vị đĩa đệm: Đau thắt lưng lan xuống chân + Lasègue (+)', 'D083', 0.85, 'IF Đau thắt lưng lan xuống mông, chân (S246) AND Dấu hiệu Lasègue dương tính (S247) THEN Đau thắt lưng do thoát vị đĩa đệm (D083) [CF = 0.85] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R335', 'Đau thắt lưng do thoát vị đĩa đệm: Đau thắt lưng lan chân + MRI thoát vị đĩa đệm', 'D083', 0.95, 'IF Đau thắt lưng lan xuống mông, chân (S246) AND MRI có thoát vị đĩa đệm chèn ép rễ (S419) THEN Đau thắt lưng do thoát vị đĩa đệm (D083) [CF = 0.95] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R336', 'Đau thắt lưng do thoát vị đĩa đệm: Đau lưng lan chân + tê bì + mang vác nặng', 'D083', 0.75, 'IF Đau thắt lưng lan xuống mông, chân (S246) AND Tê bì chân (S197) AND Khởi phát sau mang vác nặng, sai tư thế (S248) THEN Đau thắt lưng do thoát vị đĩa đệm (D083) [CF = 0.75] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R337', 'Viêm quanh khớp vai: Đau vai + hạn chế dạng, xoay khớp vai', 'D084', 0.85, 'IF Đau vùng vai (S249) AND Hạn chế dạng, xoay khớp vai (S250) THEN Viêm quanh khớp vai (D084) [CF = 0.85] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R338', 'Viêm quanh khớp vai: Đau vai + siêu âm tổn thương gân, bao hoạt dịch vai', 'D084', 0.95, 'IF Đau vùng vai (S249) AND Hạn chế dạng, xoay khớp vai (S250) AND Siêu âm tổn thương gân, bao hoạt dịch khớp vai (S420) THEN Viêm quanh khớp vai (D084) [CF = 0.95] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R339', 'Viêm quanh khớp vai: Đau vai tăng về đêm ở người > 50 tuổi', 'D084', 0.6, 'IF Đau vùng vai (S249) AND Đau tăng về đêm (S251) AND Tuổi trên 50 (S447) THEN Viêm quanh khớp vai (D084) [CF = 0.60] | Căn cứ: QĐ 361/QĐ-BYT (2014)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R340', 'Bệnh ghẻ: Ngứa nhiều về đêm + mụn nước kẽ ngón tay', 'D085', 0.88, 'IF Ngứa dữ dội về đêm (S131) AND Mụn nước ở kẽ ngón tay, cổ tay, nếp gấp (S132) THEN Bệnh ghẻ (D085) [CF = 0.88] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R341', 'Bệnh ghẻ: Ngứa về đêm + người cùng sống cũng ngứa', 'D085', 0.82, 'IF Ngứa dữ dội về đêm (S131) AND Người sống cùng cũng bị ngứa (S329) THEN Bệnh ghẻ (D085) [CF = 0.82] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R342', 'Bệnh ghẻ: Mụn nước + rãnh ghẻ', 'D085', 0.95, 'IF Mụn nước ở kẽ ngón tay, cổ tay, nếp gấp (S132) AND Rãnh ghẻ (đường hầm nhỏ dưới da) (S133) THEN Bệnh ghẻ (D085) [CF = 0.95] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R343', 'Chốc: Bọng nước nông dễ vỡ + vảy tiết vàng mật ong', 'D086', 0.92, 'IF Bọng nước nông, dễ vỡ (S134) AND Vảy tiết màu vàng mật ong (S135) THEN Chốc (D086) [CF = 0.92] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R344', 'Chốc: Vảy tiết vàng mật ong ở trẻ em', 'D086', 0.75, 'IF Vảy tiết màu vàng mật ong (S135) AND Trẻ dưới 5 tuổi (S444) THEN Chốc (D086) [CF = 0.75] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R345', 'Mày đay: Sẩn phù ngứa, mất nhanh trong 24 giờ', 'D087', 0.85, 'IF Sẩn phù ngứa, xuất hiện và mất đi trong 24 giờ (S136) THEN Mày đay (D087) [CF = 0.85] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R346', 'Mày đay: Sẩn phù ngứa sau tiếp xúc dị nguyên', 'D087', 0.88, 'IF Sẩn phù ngứa, xuất hiện và mất đi trong 24 giờ (S136) AND Vừa tiếp xúc dị nguyên (thuốc, thức ăn, côn trùng đốt, phấn hoa) (S299) THEN Mày đay (D087) [CF = 0.88] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R347', 'Mày đay: Sẩn phù tái diễn > 6 tuần (mày đay mạn)', 'D087', 0.88, 'IF Sẩn phù ngứa, xuất hiện và mất đi trong 24 giờ (S136) AND Triệu chứng kéo dài trên 6 tuần (S240) THEN Mày đay (D087) [CF = 0.88] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R348', 'Viêm da cơ địa: Ngứa mạn tính + da khô + chàm ở nếp gấp', 'D088', 0.85, 'IF Ngứa mạn tính, tái phát (S130) AND Da khô (S138) AND Tổn thương chàm ở nếp gấp khuỷu, khoeo (S139) THEN Viêm da cơ địa (D088) [CF = 0.85] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R349', 'Viêm da cơ địa: Chàm nếp gấp + tiền sử dị ứng bản thân/gia đình', 'D088', 0.82, 'IF Tổn thương chàm ở nếp gấp khuỷu, khoeo (S139) AND Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm) (S313) THEN Viêm da cơ địa (D088) [CF = 0.82] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R350', 'Viêm da cơ địa: Trẻ nhũ nhi ngứa + chàm ở má', 'D088', 0.8, 'IF Ngứa mạn tính, tái phát (S130) AND Tổn thương chàm ở hai má (trẻ nhũ nhi) (S140) AND Trẻ dưới 2 tuổi (S443) THEN Viêm da cơ địa (D088) [CF = 0.80] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R351', 'Vảy nến: Mảng đỏ vảy trắng dày ở vùng tì đè', 'D089', 0.88, 'IF Mảng đỏ ranh giới rõ, phủ vảy trắng dày (S141) AND Tổn thương ở vùng tì đè (khuỷu, gối, da đầu) (S142) THEN Vảy nến (D089) [CF = 0.88] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R352', 'Vảy nến: Mảng đỏ vảy trắng + dấu hiệu Auspitz', 'D089', 0.92, 'IF Mảng đỏ ranh giới rõ, phủ vảy trắng dày (S141) AND Cạo vảy thấy giọt sương máu (dấu hiệu Auspitz) (S143) THEN Vảy nến (D089) [CF = 0.92] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R353', 'Vảy nến: Mảng đỏ vảy trắng + móng rỗ', 'D089', 0.82, 'IF Mảng đỏ ranh giới rõ, phủ vảy trắng dày (S141) AND Móng rỗ, dày móng (S144) THEN Vảy nến (D089) [CF = 0.82] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R354', 'Nấm da (hắc lào): Dát đỏ hình tròn, bờ có mụn nước + ngứa', 'D090', 0.85, 'IF Dát đỏ hình tròn, bờ có mụn nước, lành ở giữa (S145) AND Ngứa da (S129) THEN Nấm da (hắc lào) (D090) [CF = 0.85] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R355', 'Nấm da (hắc lào): Tổn thương hình tròn + soi tươi có sợi nấm', 'D090', 0.95, 'IF Dát đỏ hình tròn, bờ có mụn nước, lành ở giữa (S145) AND Soi tươi có nấm (S421) THEN Nấm da (hắc lào) (D090) [CF = 0.95] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R356', 'Lang ben: Dát giảm/tăng sắc tố vảy mịn ở ngực, lưng', 'D091', 0.85, 'IF Dát giảm/tăng sắc tố có vảy mịn như phấn (S146) AND Tổn thương ở ngực, lưng, cổ (S147) THEN Lang ben (D091) [CF = 0.85] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R357', 'Lang ben: Dát vảy mịn + soi tươi có nấm Malassezia', 'D091', 0.95, 'IF Dát giảm/tăng sắc tố có vảy mịn như phấn (S146) AND Soi tươi có nấm (S421) THEN Lang ben (D091) [CF = 0.95] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R358', 'Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc: Bọng nước, trợt da + tổn thương niêm mạc + dùng thuốc mới', 'D092', 0.92, 'IF Bọng nước, trợt da lan rộng (S148) AND Tổn thương ≥ 2 niêm mạc (mắt, miệng, sinh dục) (S149) AND Bắt đầu dùng thuốc mới trong 1-3 tuần (S323) THEN Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc (D092) [CF = 0.92] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R359', 'Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc: Sốt + bọng nước, trợt da + tổn thương nhiều niêm mạc', 'D092', 0.85, 'IF Sốt (≥ 38°C) (S001) AND Bọng nước, trợt da lan rộng (S148) AND Tổn thương ≥ 2 niêm mạc (mắt, miệng, sinh dục) (S149) THEN Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc (D092) [CF = 0.85] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R360', 'Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc: Dùng thuốc mới + tổn thương niêm mạc + sốt', 'D092', 0.7, 'IF Bắt đầu dùng thuốc mới trong 1-3 tuần (S323) AND Tổn thương ≥ 2 niêm mạc (mắt, miệng, sinh dục) (S149) AND Sốt (≥ 38°C) (S001) THEN Hội chứng Stevens-Johnson / hoại tử thượng bì nhiễm độc (D092) [CF = 0.70] | Căn cứ: QĐ 75/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R361', 'Viêm thận bể thận cấp: Sốt rét run + đau hông lưng + rung thận (+)', 'D093', 0.88, 'IF Sốt (≥ 38°C) (S001) AND Ớn lạnh, rét run (S008) AND Đau vùng hông lưng (S255) AND Rung thận dương tính (S256) THEN Viêm thận bể thận cấp (D093) [CF = 0.88] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R362', 'Viêm thận bể thận cấp: Sốt + đau hông lưng + hội chứng nhiễm khuẩn tiết niệu', 'D093', 0.88, 'IF Sốt (≥ 38°C) (S001) AND Đau vùng hông lưng (S255) AND Hội chứng nhiễm khuẩn tiết niệu dưới (hội chứng bàng quang) (HC25) THEN Viêm thận bể thận cấp (D093) [CF = 0.88] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R363', 'Viêm thận bể thận cấp: Sốt + đau hông lưng + bạch cầu niệu/nitrit (+)', 'D093', 0.88, 'IF Sốt (≥ 38°C) (S001) AND Đau vùng hông lưng (S255) AND Nước tiểu có bạch cầu và/hoặc nitrit dương tính (S422) THEN Viêm thận bể thận cấp (D093) [CF = 0.88] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R364', 'Viêm thận bể thận cấp: Sốt + đau hông lưng + cấy nước tiểu dương tính', 'D093', 0.95, 'IF Sốt (≥ 38°C) (S001) AND Đau vùng hông lưng (S255) AND Cấy nước tiểu dương tính (S354) THEN Viêm thận bể thận cấp (D093) [CF = 0.95] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R365', 'Viêm bàng quang cấp: Hội chứng bàng quang + đau hạ vị, không sốt', 'D094', 0.85, 'IF Hội chứng nhiễm khuẩn tiết niệu dưới (hội chứng bàng quang) (HC25) AND Đau bụng vùng hạ vị (S282) AND Không sốt hoặc chỉ sốt nhẹ (S009) THEN Viêm bàng quang cấp (D094) [CF = 0.85] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R366', 'Viêm bàng quang cấp: Hội chứng bàng quang + bạch cầu niệu/nitrit (+)', 'D094', 0.88, 'IF Hội chứng nhiễm khuẩn tiết niệu dưới (hội chứng bàng quang) (HC25) AND Nước tiểu có bạch cầu và/hoặc nitrit dương tính (S422) THEN Viêm bàng quang cấp (D094) [CF = 0.88] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R367', 'Viêm bàng quang cấp: Tiểu buốt, tiểu rắt ở nữ trẻ', 'D094', 0.7, 'IF Tiểu buốt (S252) AND Tiểu rắt, tiểu gấp (S253) AND Nữ trong độ tuổi sinh đẻ (S449) THEN Viêm bàng quang cấp (D094) [CF = 0.70] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R368', 'Hội chứng thận hư: Phù + protein niệu ≥ 3,5 g/24h + albumin máu < 30 g/L', 'D095', 0.97, 'IF Hội chứng phù (HC26) AND Protein niệu ≥ 3,5 g/24 giờ (S424) AND Albumin máu < 30 g/L (S425) THEN Hội chứng thận hư (D095) [CF = 0.97] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R369', 'Hội chứng thận hư: Phù + nước tiểu nhiều bọt + protein niệu', 'D095', 0.78, 'IF Hội chứng phù (HC26) AND Nước tiểu nhiều bọt (S260) AND Protein niệu dương tính (S423) THEN Hội chứng thận hư (D095) [CF = 0.78] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R370', 'Hội chứng thận hư: Protein niệu nhiều + albumin giảm + lipid máu tăng', 'D095', 0.92, 'IF Protein niệu ≥ 3,5 g/24 giờ (S424) AND Albumin máu < 30 g/L (S425) AND Cholesterol máu tăng (S426) THEN Hội chứng thận hư (D095) [CF = 0.92] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R371', 'Viêm cầu thận cấp sau nhiễm liên cầu: Phù + tiểu máu + tăng huyết áp', 'D096', 0.82, 'IF Hội chứng phù (HC26) AND Tiểu ra máu (nước tiểu đỏ, màu nước rửa thịt) (S258) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) THEN Viêm cầu thận cấp sau nhiễm liên cầu (D096) [CF = 0.82] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R372', 'Viêm cầu thận cấp sau nhiễm liên cầu: Phù + tiểu máu sau nhiễm liên cầu 1-3 tuần', 'D096', 0.92, 'IF Hội chứng phù (HC26) AND Tiểu ra máu (nước tiểu đỏ, màu nước rửa thịt) (S258) AND Viêm họng hoặc chốc 1-3 tuần trước (S326) THEN Viêm cầu thận cấp sau nhiễm liên cầu (D096) [CF = 0.92] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R373', 'Viêm cầu thận cấp sau nhiễm liên cầu: Tiểu máu + tiểu ít sau viêm họng/chốc', 'D096', 0.85, 'IF Tiểu ra máu (nước tiểu đỏ, màu nước rửa thịt) (S258) AND Tiểu ít (S259) AND Viêm họng hoặc chốc 1-3 tuần trước (S326) THEN Viêm cầu thận cấp sau nhiễm liên cầu (D096) [CF = 0.85] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R374', 'Sỏi tiết niệu (cơn đau quặn thận): Cơn đau quặn thận lan xuống bẹn + tiểu máu', 'D097', 0.85, 'IF Cơn đau quặn dữ dội vùng thắt lưng lan xuống bẹn (S257) AND Tiểu ra máu (nước tiểu đỏ, màu nước rửa thịt) (S258) THEN Sỏi tiết niệu (cơn đau quặn thận) (D097) [CF = 0.85] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R375', 'Sỏi tiết niệu (cơn đau quặn thận): Cơn đau quặn thận + siêu âm/CT có sỏi', 'D097', 0.97, 'IF Cơn đau quặn dữ dội vùng thắt lưng lan xuống bẹn (S257) AND Siêu âm/CT có sỏi tiết niệu (S427) THEN Sỏi tiết niệu (cơn đau quặn thận) (D097) [CF = 0.97] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R376', 'Sỏi tiết niệu (cơn đau quặn thận): Cơn đau quặn thận + buồn nôn', 'D097', 0.72, 'IF Cơn đau quặn dữ dội vùng thắt lưng lan xuống bẹn (S257) AND Buồn nôn (S077) THEN Sỏi tiết niệu (cơn đau quặn thận) (D097) [CF = 0.72] | Căn cứ: QĐ 3931/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R377', 'Tổn thương thận cấp: Creatinin tăng ≥ 26,5 µmol/L trong 48 giờ hoặc ≥ 1,5 lần nền', 'D098', 0.95, 'IF Creatinin tăng ≥ 26,5 µmol/L trong 48h hoặc ≥ 1,5 lần nền (S428) THEN Tổn thương thận cấp (D098) [CF = 0.95] | Căn cứ: KDIGO AKI 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R378', 'Tổn thương thận cấp: Tiểu ít + creatinin tăng cấp', 'D098', 0.97, 'IF Tiểu ít (S259) AND Creatinin tăng ≥ 26,5 µmol/L trong 48h hoặc ≥ 1,5 lần nền (S428) THEN Tổn thương thận cấp (D098) [CF = 0.97] | Căn cứ: KDIGO AKI 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R379', 'Tổn thương thận cấp: Tiểu ít + mất nước (nghi tổn thương thận cấp trước thận)', 'D098', 0.72, 'IF Tiểu ít (S259) AND Hội chứng mất nước (HC09) THEN Tổn thương thận cấp (D098) [CF = 0.72] | Căn cứ: KDIGO AKI 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R380', 'Tổn thương thận cấp: Tiểu ít + dùng thuốc độc thận', 'D098', 0.65, 'IF Tiểu ít (S259) AND Dùng thuốc độc với thận (NSAID, aminoglycosid, thuốc cản quang) (S324) THEN Tổn thương thận cấp (D098) [CF = 0.65] | Căn cứ: KDIGO AKI 2012');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R381', 'Bệnh thận mạn: eGFR < 60 ml/phút/1,73 m² kéo dài > 3 tháng', 'D099', 0.95, 'IF eGFR < 60 ml/phút/1,73 m² kéo dài > 3 tháng (S429) THEN Bệnh thận mạn (D099) [CF = 0.95] | Căn cứ: KDIGO CKD 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R382', 'Bệnh thận mạn: Albumin niệu ACR ≥ 30 mg/g kéo dài > 3 tháng', 'D099', 0.92, 'IF Albumin niệu ACR ≥ 30 mg/g kéo dài > 3 tháng (S430) THEN Bệnh thận mạn (D099) [CF = 0.92] | Căn cứ: KDIGO CKD 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R383', 'Bệnh thận mạn: Thiếu máu + phù ở người đái tháo đường lâu năm', 'D099', 0.55, 'IF Thiếu máu mạn tính (S431) AND Phù chân (S212) AND Đang mắc đái tháo đường (S317) THEN Bệnh thận mạn (D099) [CF = 0.55] | Căn cứ: KDIGO CKD 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R384', 'Bệnh thận mạn: eGFR giảm kéo dài ở người tăng huyết áp', 'D099', 0.95, 'IF eGFR < 60 ml/phút/1,73 m² kéo dài > 3 tháng (S429) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) THEN Bệnh thận mạn (D099) [CF = 0.95] | Căn cứ: KDIGO CKD 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R385', 'Viêm kết mạc cấp: Mắt đỏ, cộm + nhiều ghèn + thị lực bình thường', 'D100', 0.88, 'IF Mắt đỏ (S263) AND Cộm mắt như có cát (S264) AND Nhiều tiết tố (ghèn) ở mắt (S265) AND Thị lực bình thường (S267) THEN Viêm kết mạc cấp (D100) [CF = 0.88] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R386', 'Viêm kết mạc cấp: Mắt đỏ, cộm + tiếp xúc người đau mắt đỏ', 'D100', 0.85, 'IF Mắt đỏ (S263) AND Cộm mắt như có cát (S264) AND Tiếp xúc người đau mắt đỏ (S297) THEN Viêm kết mạc cấp (D100) [CF = 0.85] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R387', 'Viêm kết mạc cấp: Mắt đỏ, ngứa + cơ địa dị ứng (viêm kết mạc dị ứng)', 'D100', 0.72, 'IF Mắt đỏ (S263) AND Ngứa mắt (S266) AND Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm) (S313) THEN Viêm kết mạc cấp (D100) [CF = 0.72] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R388', 'Glôcôm góc đóng cơn cấp: Mắt đỏ giảm thị lực + đau nhức lan nửa đầu + quầng xanh đỏ', 'D101', 0.92, 'IF Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) (HC27) AND Đau nhức mắt dữ dội lan lên nửa đầu (S271) AND Nhìn đèn thấy quầng xanh đỏ (S272) THEN Glôcôm góc đóng cơn cấp (D101) [CF = 0.92] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R389', 'Glôcôm góc đóng cơn cấp: Mắt đỏ giảm thị lực + nhãn áp tăng cao', 'D101', 0.95, 'IF Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) (HC27) AND Nhãn áp tăng cao (S432) THEN Glôcôm góc đóng cơn cấp (D101) [CF = 0.95] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R390', 'Glôcôm góc đóng cơn cấp: Đau nhức mắt lan đầu + buồn nôn + đồng tử giãn', 'D101', 0.82, 'IF Đau nhức mắt dữ dội lan lên nửa đầu (S271) AND Buồn nôn (S077) AND Đồng tử giãn, mất phản xạ (S273) THEN Glôcôm góc đóng cơn cấp (D101) [CF = 0.82] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R391', 'Viêm loét giác mạc: Mắt đỏ giảm thị lực + ổ loét giác mạc', 'D102', 0.95, 'IF Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) (HC27) AND Ổ loét trắng đục trên giác mạc (S276) THEN Viêm loét giác mạc (D102) [CF = 0.95] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R392', 'Viêm loét giác mạc: Mắt đỏ giảm thị lực sau chấn thương/đeo kính áp tròng', 'D102', 0.82, 'IF Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) (HC27) AND Chấn thương mắt hoặc đeo kính áp tròng (S327) THEN Viêm loét giác mạc (D102) [CF = 0.82] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R393', 'Viêm loét giác mạc: Mắt đỏ, đau, sợ ánh sáng + chấn thương/kính áp tròng', 'D102', 0.72, 'IF Mắt đỏ (S263) AND Mắt đỏ, đau, sợ ánh sáng (S270) AND Chấn thương mắt hoặc đeo kính áp tròng (S327) THEN Viêm loét giác mạc (D102) [CF = 0.72] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R394', 'Viêm màng bồ đào trước: Mắt đỏ giảm thị lực + đau, sợ ánh sáng + đồng tử co méo', 'D103', 0.88, 'IF Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) (HC27) AND Mắt đỏ, đau, sợ ánh sáng (S270) AND Đồng tử co nhỏ, méo (S274) THEN Viêm màng bồ đào trước (D103) [CF = 0.88] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R395', 'Viêm màng bồ đào trước: Mắt đỏ, đau, sợ ánh sáng + HLA-B27 (+)', 'D103', 0.75, 'IF Mắt đỏ, đau, sợ ánh sáng (S270) AND HLA-B27 dương tính (S416) THEN Viêm màng bồ đào trước (D103) [CF = 0.75] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R396', 'Viêm màng bồ đào trước: Mắt đỏ giảm thị lực + cương tụ rìa giác mạc', 'D103', 0.82, 'IF Hội chứng mắt đỏ kèm giảm thị lực (dấu hiệu nguy hiểm) (HC27) AND Cương tụ rìa giác mạc (S275) THEN Viêm màng bồ đào trước (D103) [CF = 0.82] | Căn cứ: QĐ 40/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R397', 'Động kinh: ≥ 2 cơn co giật không có yếu tố khởi phát, cách nhau > 24 giờ', 'D104', 0.9, 'IF ≥ 2 cơn co giật không có yếu tố khởi phát, cách nhau > 24 giờ (S173) THEN Động kinh (D104) [CF = 0.90] | Căn cứ: ILAE 2014');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R398', 'Động kinh: Co giật + điện não đồ có sóng động kinh', 'D104', 0.92, 'IF Co giật (S172) AND Điện não đồ có sóng động kinh (S433) THEN Động kinh (D104) [CF = 0.92] | Căn cứ: ILAE 2014');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R399', 'Động kinh: Co giật + mất ý thức + cắn lưỡi, tiểu dầm', 'D104', 0.75, 'IF Co giật (S172) AND Mất ý thức tạm thời trong cơn (S174) AND Cắn lưỡi, tiểu dầm trong cơn (S175) THEN Động kinh (D104) [CF = 0.75] | Căn cứ: ILAE 2014');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R400', 'Đau nửa đầu (Migraine): Đau đầu một bên theo nhịp mạch + buồn nôn + sợ ánh sáng, tiếng động', 'D105', 0.88, 'IF Đau nửa đầu theo nhịp mạch (S160) AND Buồn nôn (S077) AND Sợ ánh sáng, sợ tiếng động (S164) THEN Đau nửa đầu (Migraine) (D105) [CF = 0.88] | Căn cứ: ICHD-3 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R401', 'Đau nửa đầu (Migraine): Đau nửa đầu có tiền triệu thị giác', 'D105', 0.88, 'IF Đau nửa đầu theo nhịp mạch (S160) AND Tiền triệu thị giác trước cơn đau (chớp sáng, ám điểm) (S165) THEN Đau nửa đầu (Migraine) (D105) [CF = 0.88] | Căn cứ: ICHD-3 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R402', 'Đau nửa đầu (Migraine): Đau nửa đầu tăng khi vận động, tái diễn nhiều lần', 'D105', 0.8, 'IF Đau nửa đầu theo nhịp mạch (S160) AND Đau tăng khi vận động thông thường (S163) AND Đau đầu tái diễn nhiều lần (S162) THEN Đau nửa đầu (Migraine) (D105) [CF = 0.80] | Căn cứ: ICHD-3 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R403', 'Đau đầu căng thẳng: Đau đầu hai bên kiểu đè ép, không buồn nôn', 'D106', 0.8, 'IF Đau đầu hai bên kiểu đè ép, thắt chặt (S161) AND Không kèm buồn nôn (S166) THEN Đau đầu căng thẳng (D106) [CF = 0.80] | Căn cứ: ICHD-3 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R404', 'Đau đầu căng thẳng: Đau đầu đè ép hai bên + căng thẳng, thiếu ngủ', 'D106', 0.82, 'IF Đau đầu hai bên kiểu đè ép, thắt chặt (S161) AND Căng thẳng, thiếu ngủ (S330) THEN Đau đầu căng thẳng (D106) [CF = 0.82] | Căn cứ: ICHD-3 (2018)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R405', 'Bệnh Parkinson: Chậm vận động + run khi nghỉ', 'D107', 0.85, 'IF Chậm vận động (S194) AND Run khi nghỉ (S195) THEN Bệnh Parkinson (D107) [CF = 0.85] | Căn cứ: MDS PD Criteria 2015');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R406', 'Bệnh Parkinson: Chậm vận động + cứng đờ', 'D107', 0.82, 'IF Chậm vận động (S194) AND Cứng đờ cơ (tăng trương lực kiểu ống chì) (S196) THEN Bệnh Parkinson (D107) [CF = 0.82] | Căn cứ: MDS PD Criteria 2015');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R407', 'Bệnh Parkinson: Hội chứng Parkinson đáp ứng tốt Levodopa', 'D107', 0.95, 'IF Chậm vận động (S194) AND Run khi nghỉ (S195) AND Đáp ứng tốt với Levodopa (S434) THEN Bệnh Parkinson (D107) [CF = 0.95] | Căn cứ: MDS PD Criteria 2015');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R408', 'Liệt dây thần kinh VII ngoại biên (liệt Bell): Liệt mặt một bên + không nhắm kín mắt + mất nếp nhăn trán', 'D108', 0.9, 'IF Liệt mặt một bên (S190) AND Không nhắm kín mắt bên liệt (S191) AND Mất nếp nhăn trán bên liệt (S192) THEN Liệt dây thần kinh VII ngoại biên (liệt Bell) (D108) [CF = 0.90] | Căn cứ: AAO-HNS Bell''s Palsy 2013');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R409', 'Liệt dây thần kinh VII ngoại biên (liệt Bell): Liệt mặt đột ngột, không yếu liệt chi', 'D108', 0.82, 'IF Liệt mặt một bên (S190) AND Triệu chứng khởi phát đột ngột (S188) AND Không yếu liệt tay chân (S193) THEN Liệt dây thần kinh VII ngoại biên (liệt Bell) (D108) [CF = 0.82] | Căn cứ: AAO-HNS Bell''s Palsy 2013');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R410', 'Co giật do sốt ở trẻ em: Trẻ 6 tháng - 5 tuổi co giật khi sốt', 'D109', 0.85, 'IF Trẻ từ 6 tháng đến 5 tuổi (S445) AND Sốt (≥ 38°C) (S001) AND Co giật (S172) THEN Co giật do sốt ở trẻ em (D109) [CF = 0.85] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R411', 'Co giật do sốt ở trẻ em: Trẻ co giật khi sốt, không có dấu hiệu màng não', 'D109', 0.9, 'IF Trẻ từ 6 tháng đến 5 tuổi (S445) AND Sốt (≥ 38°C) (S001) AND Co giật (S172) AND Không có dấu hiệu màng não (S179) THEN Co giật do sốt ở trẻ em (D109) [CF = 0.90] | Căn cứ: QĐ 3312/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R412', 'Chóng mặt tư thế kịch phát lành tính: Chóng mặt khi đổi tư thế + Dix-Hallpike (+)', 'D110', 0.95, 'IF Chóng mặt quay khi thay đổi tư thế đầu (S168) AND Nghiệm pháp Dix-Hallpike dương tính (S435) THEN Chóng mặt tư thế kịch phát lành tính (D110) [CF = 0.95] | Căn cứ: AAO-HNS BPPV 2017');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R413', 'Chóng mặt tư thế kịch phát lành tính: Chóng mặt quay khi đổi tư thế, cơn ngắn < 1 phút', 'D110', 0.82, 'IF Chóng mặt quay khi thay đổi tư thế đầu (S168) AND Cơn chóng mặt ngắn dưới 1 phút (S169) THEN Chóng mặt tư thế kịch phát lành tính (D110) [CF = 0.82] | Căn cứ: AAO-HNS BPPV 2017');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R414', 'Thiếu máu thiếu sắt: Da xanh + Hb giảm + MCV giảm, ferritin thấp', 'D111', 0.95, 'IF Da xanh, niêm mạc nhợt (S019) AND Hemoglobin dưới ngưỡng theo tuổi, giới (WHO) (S436) AND MCV giảm, ferritin thấp (S437) THEN Thiếu máu thiếu sắt (D111) [CF = 0.95] | Căn cứ: WHO Hb cutoffs 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R415', 'Thiếu máu thiếu sắt: Da xanh, mệt mỏi + rong kinh', 'D111', 0.7, 'IF Da xanh, niêm mạc nhợt (S019) AND Mệt mỏi, chán ăn (S010) AND Rong kinh, cường kinh (S286) THEN Thiếu máu thiếu sắt (D111) [CF = 0.70] | Căn cứ: WHO Hb cutoffs 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R416', 'Thiếu máu thiếu sắt: Hb giảm + MCV giảm, ferritin thấp', 'D111', 0.92, 'IF Hemoglobin dưới ngưỡng theo tuổi, giới (WHO) (S436) AND MCV giảm, ferritin thấp (S437) THEN Thiếu máu thiếu sắt (D111) [CF = 0.92] | Căn cứ: WHO Hb cutoffs 2024');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R417', 'Tiền sản giật: Thai > 20 tuần + huyết áp ≥ 140/90 + protein niệu', 'D112', 0.92, 'IF Đang mang thai trên 20 tuần (S278) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) AND Protein niệu dương tính (S423) THEN Tiền sản giật (D112) [CF = 0.92] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R418', 'Tiền sản giật: Thai > 20 tuần + tăng huyết áp + đau đầu, nhìn mờ', 'D112', 0.88, 'IF Đang mang thai trên 20 tuần (S278) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) AND Đau đầu, nhìn mờ khi mang thai (S279) THEN Tiền sản giật (D112) [CF = 0.88] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R419', 'Tiền sản giật: Thai > 20 tuần + tăng huyết áp + phù', 'D112', 0.75, 'IF Đang mang thai trên 20 tuần (S278) AND Huyết áp ≥ 140/90 mmHg qua nhiều lần đo (S203) AND Hội chứng phù (HC26) THEN Tiền sản giật (D112) [CF = 0.75] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R420', 'Thai ngoài tử cung: Chậm kinh + ra huyết bất thường + đau hạ vị', 'D113', 0.75, 'IF Chậm kinh (S280) AND Ra huyết âm đạo bất thường (S281) AND Đau bụng vùng hạ vị (S282) THEN Thai ngoài tử cung (D113) [CF = 0.75] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R421', 'Thai ngoài tử cung: hCG (+) + siêu âm không thấy túi thai trong tử cung + đau hạ vị', 'D113', 0.92, 'IF hCG dương tính (S438) AND Siêu âm không thấy túi thai trong buồng tử cung (S439) AND Đau bụng vùng hạ vị (S282) THEN Thai ngoài tử cung (D113) [CF = 0.92] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R422', 'Thai ngoài tử cung: Chậm kinh + đau hạ vị + sốc (nghi vỡ khối thai)', 'D113', 0.88, 'IF Chậm kinh (S280) AND Đau bụng vùng hạ vị (S282) AND Hội chứng sốc (HC03) THEN Thai ngoài tử cung (D113) [CF = 0.88] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R423', 'Viêm âm hộ - âm đạo do nấm Candida: Ngứa rát âm hộ + khí hư trắng như bột', 'D114', 0.88, 'IF Ngứa rát âm hộ (S283) AND Khí hư trắng đặc như bột, váng sữa (S284) THEN Viêm âm hộ - âm đạo do nấm Candida (D114) [CF = 0.88] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R424', 'Viêm âm hộ - âm đạo do nấm Candida: Khí hư trắng + soi tươi có nấm Candida', 'D114', 0.95, 'IF Khí hư trắng đặc như bột, váng sữa (S284) AND Soi tươi khí hư có nấm Candida (S440) THEN Viêm âm hộ - âm đạo do nấm Candida (D114) [CF = 0.95] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R425', 'Viêm âm đạo do trùng roi Trichomonas: Khí hư vàng xanh có bọt, hôi + ngứa', 'D115', 0.85, 'IF Khí hư vàng xanh, có bọt, mùi hôi (S285) AND Ngứa rát âm hộ (S283) THEN Viêm âm đạo do trùng roi Trichomonas (D115) [CF = 0.85] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
+INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES ('R426', 'Viêm âm đạo do trùng roi Trichomonas: Khí hư + soi tươi thấy Trichomonas', 'D115', 0.97, 'IF Khí hư vàng xanh, có bọt, mùi hôi (S285) AND Soi tươi khí hư có Trichomonas (S441) THEN Viêm âm đạo do trùng roi Trichomonas (D115) [CF = 0.97] | Căn cứ: QĐ 315/QĐ-BYT (2015)');
 
--- Nạp tiền đề cho 16 luật (quan hệ N-N)
-INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES
-('R01', 'S01', 'AND'), ('R01', 'S04', 'AND'), ('R01', 'S05', 'AND'), ('R01', 'S06', 'AND'),
-('R02', 'S01', 'AND'), ('R02', 'S17', 'AND'), ('R02', 'S14', 'AND'),
-('R03', 'S01', 'AND'), ('R03', 'S18', 'AND'), ('R03', 'S15', 'AND'),
-('R04', 'S01', 'AND'), ('R04', 'S08', 'AND'), ('R04', 'S10', 'AND'), ('R04', 'S11', 'AND'),
-('R05', 'S02', 'AND'), ('R05', 'S06', 'AND'), ('R05', 'S03', 'AND'), ('R05', 'S07', 'AND'),
-('R06', 'S01', 'AND'), ('R06', 'S08', 'AND'), ('R06', 'S12', 'AND'), ('R06', 'S10', 'AND'),
-('R07', 'S01', 'AND'), ('R07', 'S13', 'AND'), ('R07', 'S08', 'AND'), ('R07', 'S07', 'AND'),
-('R08', 'S01', 'AND'), ('R08', 'S19', 'AND'), ('R08', 'S21', 'AND'), ('R08', 'S08', 'AND'),
-('R09', 'S01', 'AND'), ('R09', 'S19', 'AND'), ('R09', 'S11', 'AND'), ('R09', 'S10', 'AND'),
-('R10', 'S02', 'AND'), ('R10', 'S20', 'AND'), ('R10', 'S14', 'AND'),
-('R11', 'S02', 'AND'), ('R11', 'S20', 'AND'),
-('R12', 'S01', 'AND'), ('R12', 'S03', 'AND'), ('R12', 'S04', 'AND'), ('R12', 'S07', 'AND'),
-('R13', 'S03', 'AND'), ('R13', 'S04', 'AND'), ('R13', 'S14', 'AND'), ('R13', 'S16', 'AND'),
-('R14', 'S02', 'AND'), ('R14', 'S10', 'AND'), ('R14', 'S08', 'AND'), ('R14', 'S11', 'AND'),
-('R15', 'S02', 'AND'), ('R15', 'S10', 'AND'), ('R15', 'S09', 'AND'),
-('R16', 'S10', 'AND'), ('R16', 'S11', 'AND'), ('R16', 'S07', 'AND');
+-- Dữ liệu bảng tien_de_luat
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R056', 'S288', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R056', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R056', 'S157', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R056', 'S015', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R057', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R057', 'S117', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R057', 'S333', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R058', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R058', 'S332', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R059', 'HC01', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R059', 'S117', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R060', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R060', 'S334', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R061', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R061', 'S089', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R062', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R062', 'S079', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R063', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R063', 'S118', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R064', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R064', 'S018', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R065', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R065', 'S336', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R066', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R066', 'HC03', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R067', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R067', 'S102', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R068', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R068', 'S338', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R069', 'HC02', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R069', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R070', 'HC04', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R070', 'S015', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R070', 'S156', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R071', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R071', 'S008', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R071', 'S015', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R071', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R072', 'HC04', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R072', 'S291', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R073', 'HC04', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R073', 'S339', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R074', 'HC01', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R074', 'HC05', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R075', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R075', 'HC06', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R075', 'S120', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R076', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R076', 'S121', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R077', 'HC06', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R077', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R077', 'S306', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R078', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R078', 'S120', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R078', 'S341', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R079', 'HC01', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R079', 'S120', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R080', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R080', 'S122', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R080', 'S014', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R081', 'S122', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R081', 'S014', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R081', 'S232', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R082', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R082', 'S122', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R082', 'S342', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R083', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R083', 'S053', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R083', 'S065', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R084', 'HC04', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R084', 'S065', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R085', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R085', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R085', 'S340', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R086', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R086', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R086', 'S292', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R087', 'HC04', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R087', 'S035', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R087', 'S364', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R088', 'S115', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R088', 'S123', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R089', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R089', 'HC07', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R090', 'HC07', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R090', 'S176', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R091', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R091', 'S115', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R091', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R092', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R092', 'S124', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R092', 'S129', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R093', 'S124', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R093', 'S125', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R094', 'S124', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R094', 'S296', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R095', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R095', 'S076', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R096', 'S076', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R096', 'S452', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R097', 'S076', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R097', 'S295', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R098', 'S005', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R098', 'HC08', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R098', 'S017', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R099', 'S005', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R099', 'S104', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R099', 'S154', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R100', 'S005', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R100', 'S348', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R101', 'S005', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R101', 'S085', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R101', 'S303', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R102', 'S081', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R102', 'S078', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R102', 'HC09', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R103', 'S081', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R103', 'S290', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R104', 'S081', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R104', 'S349', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R105', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R105', 'HC10', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R106', 'HC10', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R106', 'S084', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R107', 'HC10', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R107', 'S350', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R108', 'HC10', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R108', 'S009', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R109', 'HC10', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R109', 'S351', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R110', 'S053', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R110', 'S057', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R110', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R111', 'S057', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R111', 'S058', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R112', 'S057', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R112', 'S307', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R113', 'S057', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R113', 'S352', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R114', 'S026', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R114', 'S029', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R114', 'S030', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R115', 'S026', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R115', 'S031', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R116', 'S029', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R116', 'S043', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R117', 'S029', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R117', 'S346', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R118', 'S126', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R118', 'S013', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R118', 'S293', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R119', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R119', 'S126', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R119', 'S013', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R120', 'S126', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R120', 'S345', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R121', 'S026', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R121', 'S004', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R121', 'S012', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R121', 'S011', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R122', 'S026', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R122', 'S032', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R123', 'S026', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R123', 'S355', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R124', 'S026', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R124', 'S294', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R124', 'S356', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R125', 'HC11', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R125', 'S357', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R126', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R126', 'S025', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R126', 'S047', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R126', 'S045', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R127', 'HC11', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R127', 'S335', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R128', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R128', 'S153', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R129', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R129', 'S153', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R129', 'S013', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R130', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R130', 'S301', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R130', 'S013', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R131', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R131', 'S016', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R131', 'S277', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R132', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R132', 'S016', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R132', 'S298', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R133', 'HC12', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R133', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R133', 'S259', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R134', 'S180', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R134', 'S181', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R134', 'S305', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R135', 'S180', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R135', 'S182', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R136', 'S180', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R136', 'S305', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R137', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R137', 'HC13', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R138', 'HC13', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R138', 'S375', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R139', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R139', 'HC13', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R139', 'S119', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R140', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R140', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R140', 'S172', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R141', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R141', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R141', 'S331', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R142', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R142', 'S343', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R143', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R143', 'S171', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R143', 'S172', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R144', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R144', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R144', 'S347', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R145', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R145', 'S008', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R145', 'HC14', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R146', 'HC14', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R146', 'S442', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R147', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R147', 'S353', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R148', 'HC03', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R148', 'S442', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R149', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R149', 'HC13', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R149', 'S302', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R150', 'S002', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R150', 'S119', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R150', 'S302', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R151', 'HC03', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R151', 'S302', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R152', 'HC12', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R152', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R152', 'S369', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R153', 'S370', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R154', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R154', 'S337', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R154', 'S369', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R155', 'S371', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R155', 'S372', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R156', 'S371', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R156', 'S310', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R157', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R157', 'S337', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R157', 'S310', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R158', 'HC12', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R158', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R158', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R158', 'S303', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R159', 'HC12', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R159', 'S344', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R160', 'S116', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R160', 'S011', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R160', 'S309', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R161', 'S006', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R161', 'S083', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R161', 'S011', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R162', 'S373', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R163', 'S007', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R163', 'S289', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R164', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R164', 'S289', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R164', 'S105', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R165', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R165', 'S374', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R166', 'S007', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R166', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R166', 'S289', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R167', 'S183', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R167', 'S304', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R168', 'S184', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R168', 'S304', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R169', 'S183', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R169', 'S184', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R170', 'S127', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R170', 'S128', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R171', 'S127', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R171', 'S308', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R172', 'S040', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R172', 'S039', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R172', 'S033', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R173', 'S040', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R173', 'S039', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R173', 'S052', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R174', 'S039', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R174', 'S366', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R175', 'S040', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R175', 'S313', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R175', 'S033', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R176', 'S027', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R176', 'S037', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R176', 'S311', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R177', 'S037', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R177', 'S365', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R178', 'S027', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R178', 'S300', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R178', 'S446', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R179', 'S027', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R179', 'S038', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R179', 'S034', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R179', 'S311', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R180', 'S028', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R180', 'S032', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R181', 'S028', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R181', 'S045', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R181', 'S361', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R182', 'S028', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R182', 'S051', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R183', 'S047', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R183', 'S050', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R184', 'S035', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R184', 'S050', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R184', 'S360', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R185', 'S048', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R185', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R185', 'S049', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R186', 'S048', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R186', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R186', 'S450', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R187', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R187', 'S359', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R188', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R188', 'S047', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R188', 'S314', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R189', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R189', 'HC15', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R190', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R190', 'S363', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R190', 'S362', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R191', 'S036', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R191', 'S202', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R191', 'S032', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R191', 'S314', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R192', 'S025', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R192', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R192', 'S046', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R193', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R193', 'S046', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R193', 'S358', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R194', 'HC05', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R194', 'S025', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R194', 'S046', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R195', 'S443', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R195', 'S040', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R195', 'S041', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R195', 'HC05', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R196', 'S443', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R196', 'S040', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R196', 'S042', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R197', 'S443', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R197', 'S040', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R197', 'S367', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R198', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R198', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R198', 'S041', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R199', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R199', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R199', 'S041', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R199', 'S042', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R200', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R200', 'HC11', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R201', 'S053', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R201', 'S055', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R201', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R201', 'S056', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R202', 'S053', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R202', 'S054', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R202', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R203', 'S053', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R203', 'S055', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R203', 'S368', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R204', 'S059', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R204', 'S061', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R204', 'S066', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R205', 'S059', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R205', 'S061', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R205', 'S064', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R206', 'S061', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R206', 'S066', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R206', 'S067', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R207', 'S062', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R207', 'S060', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R207', 'S063', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R208', 'S062', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R208', 'S060', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R208', 'S299', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R209', 'S062', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R209', 'S059', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R209', 'S313', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R210', 'S068', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R210', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R210', 'S070', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R211', 'S069', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R211', 'S068', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R211', 'HC05', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R212', 'S068', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R212', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R212', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R212', 'HC05', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R213', 'S071', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R213', 'S072', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R214', 'S071', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R214', 'S073', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R214', 'S328', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R215', 'S074', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R215', 'S024', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R215', 'S053', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R216', 'S074', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R216', 'S075', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R216', 'S044', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R217', 'S074', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R217', 'HC05', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R218', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R219', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R219', 'S158', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R219', 'S167', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R220', 'S204', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R221', 'S158', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R221', 'S167', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R221', 'S446', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R221', 'S451', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R222', 'S198', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R222', 'S199', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R223', 'S198', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R223', 'S376', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R224', 'S198', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R224', 'S377', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R225', 'S198', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R225', 'S315', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R226', 'HC16', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R226', 'S381', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R227', 'HC16', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R227', 'S382', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R228', 'S210', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R228', 'S211', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R228', 'S212', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R229', 'HC16', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R229', 'S316', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R230', 'S200', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R230', 'S201', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R231', 'S201', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R231', 'S378', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R232', 'S200', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R232', 'S201', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R232', 'S448', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R233', 'HC17', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R233', 'S188', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R234', 'HC17', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R234', 'S383', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R235', 'S159', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R235', 'S080', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R235', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R236', 'HC17', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R236', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R237', 'HC17', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R237', 'S189', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R238', 'S185', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R238', 'S189', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R239', 'HC15', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R240', 'HC15', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R240', 'S384', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R241', 'S216', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R241', 'S363', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R241', 'S314', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R242', 'S217', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R242', 'S218', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R243', 'S217', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R243', 'S385', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R244', 'S217', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R244', 'S311', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R244', 'S317', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R245', 'S214', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R245', 'S215', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R246', 'S214', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R246', 'S379', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R247', 'S214', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R247', 'S380', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R248', 'HC18', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R249', 'HC18', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R249', 'S206', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R250', 'S137', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R250', 'S035', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R250', 'S299', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R251', 'S091', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R251', 'S092', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R251', 'S093', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R252', 'S091', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R252', 'S003', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R252', 'S335', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R252', 'S077', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R253', 'S091', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R253', 'S386', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R254', 'S094', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R254', 'S099', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R255', 'S094', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R255', 'S321', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R256', 'S094', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R256', 'S387', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R257', 'S094', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R257', 'S388', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R258', 'S100', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R258', 'S099', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R259', 'S100', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R259', 'S101', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R260', 'S099', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R260', 'S389', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R261', 'HC19', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R262', 'HC19', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R262', 'S322', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R263', 'HC19', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R263', 'HC03', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R264', 'S095', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R264', 'S390', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R265', 'S095', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R265', 'S391', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R266', 'S095', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R266', 'S078', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R266', 'S312', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R267', 'S390', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R267', 'S391', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R268', 'S096', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R268', 'S097', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R268', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R269', 'S096', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R269', 'S097', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R269', 'S392', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R270', 'S096', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R270', 'S098', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R270', 'S393', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R271', 'HC20', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R272', 'HC20', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R272', 'S394', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R273', 'HC20', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R273', 'HC03', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R274', 'S108', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R274', 'S109', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R274', 'S110', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R275', 'S108', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R275', 'HC12', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R275', 'S312', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R276', 'S108', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R276', 'S370', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R277', 'S395', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R278', 'S088', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R278', 'S086', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R278', 'S087', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R279', 'S088', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R279', 'S085', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R280', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R280', 'S082', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R281', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R281', 'S082', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R281', 'HC09', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R282', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R282', 'S082', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R282', 'S078', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R282', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R283', 'S396', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R284', 'S397', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R285', 'HC21', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R285', 'S398', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R286', 'S399', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R287', 'HC21', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R287', 'S451', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R287', 'S446', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R288', 'S400', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R288', 'S401', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R288', 'S402', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R289', 'HC21', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R289', 'S221', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R289', 'S222', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R290', 'HC21', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R290', 'S078', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R290', 'S090', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R290', 'S401', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R291', 'S317', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R291', 'S223', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R291', 'HC21', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R292', 'S403', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R292', 'S020', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R293', 'S020', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R293', 'S318', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R294', 'S170', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R294', 'S318', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R294', 'S403', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R295', 'S020', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R295', 'S021', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R296', 'HC22', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R296', 'S226', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R296', 'S227', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R297', 'HC22', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R297', 'S404', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R298', 'S404', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R298', 'S405', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R299', 'HC22', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R299', 'S226', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R300', 'HC23', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R300', 'S406', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R301', 'HC23', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R301', 'S230', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R302', 'S406', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R303', 'HC23', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R303', 'S325', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R304', 'S023', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R304', 'S152', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R305', 'S023', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R305', 'S319', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R306', 'S023', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R306', 'S407', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R307', 'S152', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R307', 'S231', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R307', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R308', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R308', 'S022', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R308', 'S205', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R309', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R309', 'S320', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R309', 'S205', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R310', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R310', 'S408', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R311', 'S234', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R311', 'S235', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R311', 'S409', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R312', 'S155', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R312', 'S409', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R313', 'S233', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R313', 'S410', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R314', 'S234', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R314', 'S312', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R315', 'HC24', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R315', 'S237', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R315', 'S240', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R316', 'S237', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R316', 'S411', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R317', 'HC24', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R317', 'S411', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R317', 'S412', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R318', 'S237', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R318', 'S238', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R319', 'S241', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R319', 'S242', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R319', 'S447', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R320', 'S241', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R320', 'S413', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R321', 'S241', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R321', 'S239', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R321', 'S447', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R322', 'S241', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R322', 'S451', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R322', 'S447', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R323', 'S414', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R324', 'S243', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R325', 'S244', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R325', 'S287', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R326', 'S244', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R326', 'S319', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R327', 'S245', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R327', 'S415', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R328', 'S245', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R328', 'S416', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R328', 'S450', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R329', 'S245', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R329', 'S270', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R330', 'S150', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R330', 'S151', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R330', 'S417', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R331', 'S417', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R331', 'S418', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R331', 'HC24', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R332', 'S150', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R332', 'S115', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R332', 'HC24', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R332', 'S449', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R333', 'S417', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R333', 'S423', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R333', 'HC24', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R334', 'S246', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R334', 'S247', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R335', 'S246', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R335', 'S419', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R336', 'S246', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R336', 'S197', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R336', 'S248', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R337', 'S249', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R337', 'S250', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R338', 'S249', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R338', 'S250', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R338', 'S420', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R339', 'S249', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R339', 'S251', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R339', 'S447', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R340', 'S131', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R340', 'S132', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R341', 'S131', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R341', 'S329', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R342', 'S132', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R342', 'S133', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R343', 'S134', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R343', 'S135', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R344', 'S135', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R344', 'S444', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R345', 'S136', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R346', 'S136', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R346', 'S299', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R347', 'S136', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R347', 'S240', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R348', 'S130', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R348', 'S138', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R348', 'S139', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R349', 'S139', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R349', 'S313', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R350', 'S130', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R350', 'S140', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R350', 'S443', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R351', 'S141', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R351', 'S142', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R352', 'S141', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R352', 'S143', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R353', 'S141', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R353', 'S144', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R354', 'S145', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R354', 'S129', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R355', 'S145', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R355', 'S421', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R356', 'S146', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R356', 'S147', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R357', 'S146', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R357', 'S421', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R358', 'S148', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R358', 'S149', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R358', 'S323', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R359', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R359', 'S148', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R359', 'S149', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R360', 'S323', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R360', 'S149', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R360', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R361', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R361', 'S008', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R361', 'S255', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R361', 'S256', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R362', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R362', 'S255', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R362', 'HC25', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R363', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R363', 'S255', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R363', 'S422', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R364', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R364', 'S255', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R364', 'S354', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R365', 'HC25', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R365', 'S282', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R365', 'S009', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R366', 'HC25', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R366', 'S422', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R367', 'S252', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R367', 'S253', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R367', 'S449', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R368', 'HC26', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R368', 'S424', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R368', 'S425', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R369', 'HC26', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R369', 'S260', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R369', 'S423', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R370', 'S424', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R370', 'S425', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R370', 'S426', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R371', 'HC26', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R371', 'S258', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R371', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R372', 'HC26', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R372', 'S258', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R372', 'S326', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R373', 'S258', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R373', 'S259', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R373', 'S326', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R374', 'S257', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R374', 'S258', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R375', 'S257', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R375', 'S427', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R376', 'S257', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R376', 'S077', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R377', 'S428', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R378', 'S259', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R378', 'S428', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R379', 'S259', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R379', 'HC09', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R380', 'S259', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R380', 'S324', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R381', 'S429', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R382', 'S430', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R383', 'S431', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R383', 'S212', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R383', 'S317', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R384', 'S429', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R384', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R385', 'S263', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R385', 'S264', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R385', 'S265', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R385', 'S267', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R386', 'S263', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R386', 'S264', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R386', 'S297', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R387', 'S263', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R387', 'S266', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R387', 'S313', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R388', 'HC27', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R388', 'S271', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R388', 'S272', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R389', 'HC27', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R389', 'S432', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R390', 'S271', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R390', 'S077', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R390', 'S273', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R391', 'HC27', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R391', 'S276', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R392', 'HC27', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R392', 'S327', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R393', 'S263', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R393', 'S270', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R393', 'S327', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R394', 'HC27', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R394', 'S270', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R394', 'S274', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R395', 'S270', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R395', 'S416', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R396', 'HC27', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R396', 'S275', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R397', 'S173', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R398', 'S172', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R398', 'S433', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R399', 'S172', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R399', 'S174', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R399', 'S175', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R400', 'S160', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R400', 'S077', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R400', 'S164', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R401', 'S160', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R401', 'S165', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R402', 'S160', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R402', 'S163', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R402', 'S162', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R403', 'S161', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R403', 'S166', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R404', 'S161', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R404', 'S330', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R405', 'S194', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R405', 'S195', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R406', 'S194', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R406', 'S196', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R407', 'S194', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R407', 'S195', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R407', 'S434', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R408', 'S190', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R408', 'S191', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R408', 'S192', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R409', 'S190', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R409', 'S188', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R409', 'S193', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R410', 'S445', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R410', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R410', 'S172', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R411', 'S445', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R411', 'S001', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R411', 'S172', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R411', 'S179', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R412', 'S168', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R412', 'S435', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R413', 'S168', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R413', 'S169', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R414', 'S019', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R414', 'S436', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R414', 'S437', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R415', 'S019', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R415', 'S010', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R415', 'S286', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R416', 'S436', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R416', 'S437', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R417', 'S278', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R417', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R417', 'S423', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R418', 'S278', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R418', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R418', 'S279', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R419', 'S278', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R419', 'S203', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R419', 'HC26', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R420', 'S280', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R420', 'S281', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R420', 'S282', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R421', 'S438', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R421', 'S439', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R421', 'S282', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R422', 'S280', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R422', 'S282', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R422', 'HC03', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R423', 'S283', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R423', 'S284', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R424', 'S284', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R424', 'S440', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R425', 'S285', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R425', 'S283', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R426', 'S285', 'AND');
+INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES ('R426', 'S441', 'AND');
 
--- Ghi nhật ký khởi tạo
-INSERT INTO nhat_ky_csdl (loai_thao_tac, ten_bang, chi_tiet) VALUES
-('INIT', 'HE_THONG', 'Khởi tạo thành công cấu trúc CSDL SQLite chuẩn 3NF và 16 luật sinh chuẩn y tế');
-
--- ============================================================================
--- BỔ SUNG TRI THỨC CÓ CĂN CỨ VĂN BẢN (Quyết định của Bộ trưởng Bộ Y tế)
--- ----------------------------------------------------------------------------
--- Nguyên tắc:
---   * Mỗi BỆNH ghi văn bản gốc ở cột nguon_tham_khao (số hiệu, ngày ký, tên tài liệu).
---   * Mỗi LUẬT ghi "Căn cứ: <số hiệu>" trong cột mo_ta.
---   * Tiêu chí lâm sàng (tiền đề) lấy theo các văn bản dưới đây; HỆ SỐ CF của luật
---     KHÔNG có trong văn bản Bộ Y tế, là giá trị ước lượng của nhóm xây dựng hệ chuyên gia.
---   * Mã mới: G05, S22-S42, D08-D16, R30-R47 (không trùng tri thức mẫu R17-R29).
--- Văn bản đã đối chiếu số hiệu & ngày ký (11/2026):
---   2760/QĐ-BYT 04/07/2023  Sốt xuất huyết Dengue
---   1840/QĐ-BYT 03/06/2025  Cúm mùa (thay thế 2078/QĐ-BYT 2011)
---   2671/QĐ-BYT 26/06/2023  COVID-19
---   1019/QĐ-BYT 26/03/2025  Sởi (thay thế 1327/QĐ-BYT 18/04/2014)
---   292/QĐ-BYT  2024        Tay chân miệng (thay thế 1003/QĐ-BYT 30/03/2012)
---   3377/QĐ-BYT 30/08/2023  Sốt rét
---   5643/QĐ-BYT 31/12/2015  Một số bệnh Tai Mũi Họng
---   5642/QĐ-BYT 31/12/2015  Một số bệnh truyền nhiễm (Thủy đậu, Thương hàn, Lỵ trực khuẩn, Sốt mò)
---   4178/QĐ-BYT 31/10/2007  Bệnh tả
---   2957/QĐ-BYT 10/07/2020  Bạch hầu
---   465/QĐ-BYT  29/02/2024  Mpox (đậu mùa khỉ)
---   162/QĐ-BYT  19/01/2024  Bệnh lao (thay thế 1314/QĐ-BYT 2020)
---   4815/QĐ-BYT 20/11/2020  Viêm phổi mắc phải cộng đồng ở người lớn
--- ============================================================================
-
--- 1. Cập nhật / đính chính nguồn tham khảo cho 7 bệnh gốc
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 2760/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị sốt xuất huyết Dengue' WHERE ma_benh = 'D01';
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 1840/QĐ-BYT ngày 03/06/2025 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị cúm mùa (thay thế Quyết định 2078/QĐ-BYT năm 2011)' WHERE ma_benh = 'D02';
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 2671/QĐ-BYT ngày 26/06/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị COVID-19' WHERE ma_benh = 'D03';
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 1019/QĐ-BYT ngày 26/03/2025 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh Sởi (thay thế Quyết định 1327/QĐ-BYT ngày 18/04/2014)' WHERE ma_benh = 'D04';
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 292/QĐ-BYT năm 2024 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh tay chân miệng (thay thế Quyết định 1003/QĐ-BYT ngày 30/03/2012)' WHERE ma_benh = 'D05';
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 3377/QĐ-BYT ngày 30/08/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh sốt rét' WHERE ma_benh = 'D06';
-UPDATE danh_muc_benh SET nguon_tham_khao = 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng' WHERE ma_benh = 'D07';
-
--- 2. Ghi căn cứ cho 16 luật gốc
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)' WHERE ma_luat IN ('R01','R02','R03') AND mo_ta NOT LIKE '%Căn cứ:%';
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 1840/QĐ-BYT (03/06/2025)' WHERE ma_luat IN ('R04','R05') AND mo_ta NOT LIKE '%Căn cứ:%';
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 2671/QĐ-BYT (26/06/2023)' WHERE ma_luat IN ('R06','R07') AND mo_ta NOT LIKE '%Căn cứ:%';
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 1019/QĐ-BYT (26/03/2025)' WHERE ma_luat IN ('R08','R09') AND mo_ta NOT LIKE '%Căn cứ:%';
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 292/QĐ-BYT (2024)' WHERE ma_luat IN ('R10','R11') AND mo_ta NOT LIKE '%Căn cứ:%';
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 3377/QĐ-BYT (30/08/2023)' WHERE ma_luat IN ('R12','R13') AND mo_ta NOT LIKE '%Căn cứ:%';
-UPDATE tap_luat SET mo_ta = mo_ta || ' | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015)' WHERE ma_luat IN ('R14','R15','R16') AND mo_ta NOT LIKE '%Căn cứ:%';
-
--- 3. Nhóm triệu chứng mới
-INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES
-('G05', 'Yếu tố dịch tễ & Tiền sử tiếp xúc', 'fa-map-location-dot', 'Yếu tố dịch tễ dùng trong định nghĩa ca bệnh nghi ngờ của các hướng dẫn Bộ Y tế (vùng dịch, tiếp xúc, nghề nghiệp)');
-
--- 4. Triệu chứng mới (S22 - S42)
-INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES
-('S22', 'G04', 'Ban phỏng nước nhiều lứa tuổi (da đầu, mặt, thân)', 'Bệnh nhân có nổi các nốt phỏng nước rải rác ở da đầu, mặt, thân, mọc thành nhiều đợt (nốt mới, nốt đã đóng vảy cùng lúc) không?', 'Cảnh báo'),
-('S23', 'G01', 'Sốt tăng dần, kéo dài trên 7 ngày', 'Bệnh nhân có sốt tăng dần từng ngày và kéo dài trên 1 tuần không?', 'Cảnh báo'),
-('S24', 'G03', 'Lưỡi bẩn, bụng chướng, óc ách hố chậu phải', 'Khám thấy lưỡi bẩn, bụng chướng hơi, ấn hố chậu phải óc ách không?', 'Cảnh báo'),
-('S25', 'G03', 'Tiêu chảy ồ ạt phân toàn nước như nước vo gạo', 'Bệnh nhân có đi ngoài rất nhiều lần, phân toàn nước trắng đục như nước vo gạo, không nhầy máu không?', 'Nguy hiểm'),
-('S26', 'G03', 'Dấu hiệu mất nước (khát, mắt trũng, da nhăn, tiểu ít)', 'Bệnh nhân có khát nước, mắt trũng, véo da mất chậm, tiểu ít không?', 'Nguy hiểm'),
-('S27', 'G02', 'Giả mạc trắng xám ở họng/amidan, dính, bóc dễ chảy máu', 'Khám họng có thấy màng trắng xám bám chắc trên amidan/thành họng, bóc ra dễ chảy máu không?', 'Nguy hiểm'),
-('S28', 'G02', 'Sưng hạch và phù nề vùng cổ (cổ bạnh)', 'Bệnh nhân có sưng to vùng cổ do hạch và phù nề quanh hạch không?', 'Nguy hiểm'),
-('S29', 'G01', 'Nổi hạch ngoại vi (cổ, nách, bẹn)', 'Bệnh nhân có nổi hạch to ở cổ, nách hoặc bẹn không?', 'Bình thường'),
-('S30', 'G04', 'Ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy (mặt, lòng bàn tay/chân, sinh dục)', 'Bệnh nhân có ban da tiến triển từ dát, sẩn sang mụn nước, mụn mủ rồi đóng vảy, tập trung ở mặt, lòng bàn tay, bàn chân hoặc vùng sinh dục không?', 'Cảnh báo'),
-('S31', 'G05', 'Tiếp xúc gần với người nghi mắc mpox trong 21 ngày', 'Trong 21 ngày qua bệnh nhân có tiếp xúc da kề da, quan hệ tình dục hoặc dùng chung đồ với người nghi mắc đậu mùa khỉ (mpox) không?', 'Cảnh báo'),
-('S32', 'G02', 'Ho kéo dài từ 2 tuần trở lên', 'Bệnh nhân có ho kéo dài liên tục từ 2 tuần trở lên không?', 'Cảnh báo'),
-('S33', 'G01', 'Sốt nhẹ về chiều, ra mồ hôi trộm ban đêm', 'Bệnh nhân có sốt nhẹ về chiều và ra mồ hôi trộm vào ban đêm không?', 'Bình thường'),
-('S34', 'G01', 'Sụt cân, chán ăn kéo dài', 'Bệnh nhân có sụt cân không rõ nguyên nhân, chán ăn kéo dài không?', 'Cảnh báo'),
-('S35', 'G02', 'Ho ra máu', 'Bệnh nhân có ho khạc ra máu hoặc đờm lẫn máu không?', 'Nguy hiểm'),
-('S36', 'G02', 'Đau ngực kiểu màng phổi (tăng khi hít sâu, khi ho)', 'Bệnh nhân có đau ngực tăng lên khi hít sâu hoặc khi ho không?', 'Cảnh báo'),
-('S37', 'G02', 'Ran nổ / hội chứng đông đặc khi nghe phổi', 'Thầy thuốc nghe phổi có thấy ran nổ hoặc hội chứng đông đặc không?', 'Cảnh báo'),
-('S38', 'G04', 'Vết loét/nốt hoại tử đóng vảy đen, không đau (nách, bẹn, thắt lưng)', 'Trên da (nách, bẹn, thắt lưng, nếp gấp) có vết loét tròn đóng vảy đen, không đau, không ngứa không?', 'Cảnh báo'),
-('S39', 'G03', 'Đau quặn bụng, mót rặn', 'Bệnh nhân có đau quặn bụng từng cơn, mót rặn, đi ngoài không hết phân không?', 'Bình thường'),
-('S40', 'G03', 'Phân nhầy máu', 'Phân của bệnh nhân có lẫn nhầy và máu không?', 'Cảnh báo'),
-('S41', 'G05', 'Đi rừng, làm nương rẫy, tiếp xúc bụi cây cỏ', 'Trong 3 tuần qua bệnh nhân có đi rừng, làm nương rẫy, cắt cỏ hoặc nằm ngồi ở bãi cỏ, bụi cây không?', 'Bình thường'),
-('S42', 'G05', 'Ở/đến vùng có dịch tả hoặc ăn hải sản, mắm tôm sống', 'Bệnh nhân có ở hoặc đến vùng đang có dịch tả, tiếp xúc người bệnh tả, ăn hải sản hoặc mắm tôm sống không?', 'Cảnh báo');
-
--- 5. Bệnh mới (D08 - D16)
-INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, mo_ta, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, nguon_tham_khao) VALUES
-('D08', 'Thủy đậu', 'Varicella (Varicella-zoster virus)', 'Bệnh truyền nhiễm do virus lây qua đường hô hấp và tiếp xúc',
- 'Ủ bệnh khoảng 10-21 ngày; tiền triệu 1-2 ngày; ban phỏng nước mọc thành nhiều đợt nên cùng lúc có nhiều lứa tổn thương. Chẩn đoán chủ yếu dựa vào lâm sàng.',
- 'Thường lành tính ở trẻ khỏe; nặng ở người lớn, phụ nữ có thai, trẻ sơ sinh và người suy giảm miễn dịch',
- 'Điều trị hỗ trợ: hạ sốt bằng paracetamol (không dùng aspirin vì nguy cơ hội chứng Reye), vệ sinh da, tránh gãi. Thuốc kháng virus acyclovir theo chỉ định của thầy thuốc cho người lớn và nhóm nguy cơ; ca suy giảm miễn dịch nặng hoặc viêm não dùng đường tĩnh mạch.',
- 'Khó thở, ho nhiều (viêm phổi thủy đậu); li bì, co giật, đi loạng choạng (viêm não); nốt phỏng sưng đỏ, có mủ (bội nhiễm); phụ nữ có thai mắc thủy đậu.',
- 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh thủy đậu)'),
-('D09', 'Thương hàn', 'Typhoid fever (Salmonella Typhi)', 'Bệnh truyền nhiễm qua đường tiêu hóa',
- 'Ủ bệnh 7-14 ngày. Tuần 1 sốt tăng dần, đau đầu, mệt; tuần 2 sốt cao liên tục, lưỡi bẩn, bụng chướng, tiêu chảy, có thể đào ban, li bì. Chẩn đoán xác định khi phân lập được Salmonella Typhi (máu, tủy, phân...).',
- 'Nguy hiểm do biến chứng xuất huyết tiêu hóa, thủng ruột',
- 'Kháng sinh theo chỉ định (nhóm fluoroquinolon, cephalosporin thế hệ III hoặc azithromycin) kết hợp điều trị hỗ trợ, bù nước, dinh dưỡng mềm dễ tiêu; điều trị biến chứng tại bệnh viện.',
- 'Đi ngoài phân đen/ra máu, đau bụng dữ dội, bụng cứng (thủng ruột), li bì, mê sảng, tụt huyết áp.',
- 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh thương hàn)'),
-('D10', 'Bệnh tả', 'Cholera (Vibrio cholerae)', 'Bệnh truyền nhiễm cấp tính qua đường tiêu hóa',
- 'Ủ bệnh vài giờ đến 5 ngày. Tiêu chảy nhiều lần, phân toàn nước trắng lờ đục như nước vo gạo, không nhầy máu, nôn dễ, thường không sốt. Trong vụ dịch, chẩn đoán chủ yếu dựa vào lâm sàng; xác định bằng soi/cấy phân hoặc PCR.',
- 'Rất nguy hiểm: mất nước nặng có thể trụy mạch, tử vong nhanh',
- 'Cách ly người bệnh; bồi phụ nước và điện giải nhanh chóng, đầy đủ (ORS hoặc truyền dịch theo mức độ mất nước); dùng kháng sinh theo hướng dẫn; không dùng thuốc làm giảm nhu động ruột (morphin, atropin, loperamid).',
- 'Mắt trũng, da nhăn, khát nhiều, tiểu ít hoặc vô niệu, mạch nhanh khó bắt, chân tay lạnh (trụy mạch).',
- 'Quyết định 4178/QĐ-BYT ngày 31/10/2007 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh tả'),
-('D11', 'Bạch hầu', 'Diphtheria (Corynebacterium diphtheriae)', 'Bệnh truyền nhiễm cấp tính do vi khuẩn lây qua đường hô hấp',
- 'Bệnh nhiễm trùng - nhiễm độc; tổn thương đặc trưng là giả mạc ở họng, amidan, thanh quản, mũi. Độc tố có thể gây viêm cơ tim, liệt thần kinh.',
- 'Rất nguy hiểm: tắc nghẽn đường thở, viêm cơ tim, tử vong',
- 'Cách ly; nghi bạch hầu cần hội chẩn tuyến trên để sử dụng sớm huyết thanh kháng độc tố bạch hầu (SAD); kháng sinh theo chỉ định; theo dõi tim mạch và hô hấp; xử lý ổ dịch và người tiếp xúc.',
- 'Khó thở, thở rít, khàn tiếng; cổ bạnh; mạch nhanh, loạn nhịp; nói giọng mũi, sặc khi uống (liệt màn hầu).',
- 'Quyết định 2957/QĐ-BYT ngày 10/07/2020 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh bạch hầu'),
-('D12', 'Đậu mùa khỉ (Mpox)', 'Mpox (Monkeypox virus)', 'Bệnh truyền nhiễm do virus lây qua tiếp xúc gần',
- 'Ủ bệnh thường 6-13 ngày (5-21 ngày). Khởi phát sốt, nổi hạch, đau đầu, đau cơ; ban xuất hiện sau sốt 1-3 ngày, phân bố ly tâm, tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy. Chẩn đoán xác định bằng xét nghiệm sinh học phân tử (PCR) dương tính.',
- 'Phần lớn tự khỏi sau 2-4 tuần; nặng ở phụ nữ có thai, trẻ em, người cao tuổi, người suy giảm miễn dịch',
- 'Cách ly; điều trị triệu chứng (hạ sốt, giảm đau, chăm sóc da - mắt - miệng, dinh dưỡng, cân bằng nước điện giải); thuốc đặc hiệu chỉ dùng cho ca nặng hoặc cơ địa đặc biệt theo chỉ định.',
- 'Giảm thị lực, giảm ý thức, co giật, suy hô hấp, chảy máu, tiểu ít, dấu hiệu sốc nhiễm khuẩn.',
- 'Quyết định 465/QĐ-BYT ngày 29/02/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh mpox ở người'),
-('D13', 'Lao phổi', 'Pulmonary tuberculosis (Mycobacterium tuberculosis)', 'Bệnh truyền nhiễm mạn tính lây qua đường hô hấp',
- 'Gợi ý khi ho kéo dài từ 2 tuần, sốt nhẹ về chiều, ra mồ hôi đêm, sụt cân, có thể ho ra máu. Chẩn đoán xác định bằng xét nghiệm đờm (Xpert MTB/RIF, soi AFB, nuôi cấy) và X-quang phổi.',
- 'Nguy hiểm, lây nhiễm cộng đồng; có thể kháng thuốc',
- 'Điều trị theo phác đồ chống lao chuẩn của Chương trình Chống lao Quốc gia, dùng thuốc đủ liều, đủ thời gian, có giám sát; sàng lọc người tiếp xúc.',
- 'Ho ra máu nhiều, khó thở, đau ngực dữ dội, sốt cao kéo dài, suy kiệt.',
- 'Quyết định 162/QĐ-BYT ngày 19/01/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao (thay thế Quyết định 1314/QĐ-BYT năm 2020)'),
-('D14', 'Viêm phổi mắc phải cộng đồng (người lớn)', 'Community-acquired pneumonia', 'Nhiễm khuẩn đường hô hấp dưới',
- 'Sốt, ho khạc đờm, đau ngực, khó thở; khám phổi có ran nổ hoặc hội chứng đông đặc; X-quang phổi có tổn thương mới. Đánh giá mức độ nặng bằng thang điểm (như CURB-65) để quyết định nơi điều trị.',
- 'Trung bình đến nặng (có thể suy hô hấp, nhiễm khuẩn huyết)',
- 'Kháng sinh kinh nghiệm theo mức độ nặng và yếu tố nguy cơ, điều trị hỗ trợ (oxy, bù dịch, hạ sốt); nhập viện khi có dấu hiệu nặng.',
- 'Lú lẫn, thở nhanh từ 30 lần/phút, SpO2 giảm, tụt huyết áp, người cao tuổi từ 65 tuổi.',
- 'Quyết định 4815/QĐ-BYT ngày 20/11/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn'),
-('D15', 'Sốt mò', 'Scrub typhus (Orientia tsutsugamushi)', 'Bệnh truyền nhiễm do ấu trùng mò truyền',
- 'Sốt cao, đau đầu, đau cơ; vết loét đặc trưng đóng vảy đen không đau ở nơi kín (nách, bẹn, thắt lưng); hạch gần vết loét; có thể ban dát sẩn. Yếu tố dịch tễ: đi rừng, làm rẫy, tiếp xúc bụi cỏ.',
- 'Có thể nặng: viêm phổi, viêm cơ tim, viêm não - màng não, suy đa tạng',
- 'Kháng sinh đặc hiệu theo chỉ định của thầy thuốc (nhóm tetracyclin như doxycyclin là lựa chọn thường dùng), điều trị hỗ trợ và theo dõi biến chứng.',
- 'Khó thở, ho, li bì, co giật, tiểu ít, vàng da, tụt huyết áp.',
- 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh sốt mò)'),
-('D16', 'Lỵ trực khuẩn', 'Shigellosis (Shigella spp.)', 'Bệnh truyền nhiễm qua đường tiêu hóa',
- 'Sốt, đau quặn bụng, mót rặn, đi ngoài nhiều lần phân ít, có nhầy máu. Xác định bằng cấy phân phân lập Shigella.',
- 'Trung bình; nặng ở trẻ nhỏ, người già (mất nước, nhiễm độc)',
- 'Bù nước và điện giải, kháng sinh theo chỉ định, dinh dưỡng; không dùng thuốc làm giảm nhu động ruột.',
- 'Sốt cao, co giật, li bì, mất nước, đi ngoài ra máu nhiều, bụng chướng.',
- 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh lỵ trực khuẩn)');
-
--- 6. Luật sinh mới (R30 - R47) - CF là ước lượng của nhóm xây dựng hệ chuyên gia
-INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES
-('R30', 'Luật nhận diện Thủy đậu qua ban phỏng nước nhiều lứa', 'D08', 0.70, 'Ban phỏng nước nhiều lứa tuổi | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thủy đậu'),
-('R31', 'Luật Thủy đậu điển hình có sốt', 'D08', 0.90, 'Sốt nhẹ/vừa + Ban phỏng nước nhiều lứa tuổi | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thủy đậu'),
-('R32', 'Luật nhận diện Thương hàn thể điển hình', 'D09', 0.85, 'Sốt tăng dần kéo dài + Lưỡi bẩn, bụng chướng | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thương hàn'),
-('R33', 'Luật nghi Thương hàn kèm rối loạn tiêu hóa', 'D09', 0.75, 'Sốt kéo dài + Mệt mỏi + Tiêu chảy | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thương hàn'),
-('R34', 'Luật nhận diện Tả qua tính chất phân', 'D10', 0.85, 'Tiêu chảy phân nước vo gạo + Nôn | Căn cứ: QĐ 4178/QĐ-BYT (31/10/2007) - Bệnh tả'),
-('R35', 'Luật Tả có mất nước và yếu tố dịch tễ', 'D10', 0.95, 'Phân nước vo gạo + Dấu hiệu mất nước + Yếu tố dịch tễ tả | Căn cứ: QĐ 4178/QĐ-BYT (31/10/2007) - Bệnh tả'),
-('R36', 'Luật nhận diện Bạch hầu họng', 'D11', 0.90, 'Giả mạc trắng xám ở họng + Đau họng | Căn cứ: QĐ 2957/QĐ-BYT (10/07/2020) - Bạch hầu'),
-('R37', 'Luật Bạch hầu thể nặng (cổ bạnh)', 'D11', 0.95, 'Giả mạc trắng xám + Sưng hạch phù nề vùng cổ | Căn cứ: QĐ 2957/QĐ-BYT (10/07/2020) - Bạch hầu'),
-('R38', 'Luật nhận diện Mpox qua ban và hạch', 'D12', 0.80, 'Ban tiến triển dát-sẩn-mụn nước-mụn mủ + Nổi hạch + Sốt | Căn cứ: QĐ 465/QĐ-BYT (29/02/2024) - Mpox'),
-('R39', 'Luật Mpox có yếu tố dịch tễ', 'D12', 0.90, 'Ban đặc trưng + Tiếp xúc gần với người nghi mắc mpox | Căn cứ: QĐ 465/QĐ-BYT (29/02/2024) - Mpox'),
-('R40', 'Luật nghi Lao phổi (triệu chứng toàn thân)', 'D13', 0.85, 'Ho từ 2 tuần + Sốt nhẹ về chiều, mồ hôi đêm + Sụt cân | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024) - Bệnh lao'),
-('R41', 'Luật nghi Lao phổi có ho ra máu', 'D13', 0.80, 'Ho từ 2 tuần + Ho ra máu | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024) - Bệnh lao'),
-('R42', 'Luật nhận diện Viêm phổi cộng đồng', 'D14', 0.85, 'Ho có đờm + Ran nổ/hội chứng đông đặc + Sốt | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)'),
-('R43', 'Luật Viêm phổi cộng đồng có khó thở, đau ngực', 'D14', 0.80, 'Ho có đờm + Khó thở + Đau ngực kiểu màng phổi | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)'),
-('R44', 'Luật nhận diện Sốt mò qua vết loét đặc trưng', 'D15', 0.90, 'Sốt cao + Vết loét đóng vảy đen không đau | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò'),
-('R45', 'Luật nghi Sốt mò theo dịch tễ', 'D15', 0.65, 'Sốt cao + Nổi hạch + Đi rừng/làm rẫy | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò'),
-('R46', 'Luật nhận diện Lỵ trực khuẩn (hội chứng lỵ)', 'D16', 0.85, 'Đau quặn bụng, mót rặn + Phân nhầy máu | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn'),
-('R47', 'Luật Lỵ trực khuẩn có sốt', 'D16', 0.75, 'Phân nhầy máu + Tiêu chảy + Sốt | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn');
-
--- 7. Tiền đề cho 18 luật mới
-INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES
-('R30', 'S22', 'AND'),
-('R31', 'S02', 'AND'), ('R31', 'S22', 'AND'),
-('R32', 'S23', 'AND'), ('R32', 'S24', 'AND'),
-('R33', 'S23', 'AND'), ('R33', 'S07', 'AND'), ('R33', 'S16', 'AND'),
-('R34', 'S25', 'AND'), ('R34', 'S14', 'AND'),
-('R35', 'S25', 'AND'), ('R35', 'S26', 'AND'), ('R35', 'S42', 'AND'),
-('R36', 'S27', 'AND'), ('R36', 'S10', 'AND'),
-('R37', 'S27', 'AND'), ('R37', 'S28', 'AND'),
-('R38', 'S30', 'AND'), ('R38', 'S29', 'AND'), ('R38', 'S02', 'AND'),
-('R39', 'S30', 'AND'), ('R39', 'S31', 'AND'),
-('R40', 'S32', 'AND'), ('R40', 'S33', 'AND'), ('R40', 'S34', 'AND'),
-('R41', 'S32', 'AND'), ('R41', 'S35', 'AND'),
-('R42', 'S09', 'AND'), ('R42', 'S37', 'AND'), ('R42', 'S02', 'AND'),
-('R43', 'S09', 'AND'), ('R43', 'S13', 'AND'), ('R43', 'S36', 'AND'),
-('R44', 'S01', 'AND'), ('R44', 'S38', 'AND'),
-('R45', 'S01', 'AND'), ('R45', 'S29', 'AND'), ('R45', 'S41', 'AND'),
-('R46', 'S39', 'AND'), ('R46', 'S40', 'AND'),
-('R47', 'S40', 'AND'), ('R47', 'S16', 'AND'), ('R47', 'S02', 'AND');
-
-INSERT INTO nhat_ky_csdl (loai_thao_tac, ten_bang, chi_tiet) VALUES
-('BỔ_SUNG', 'tri_thuc', 'Bổ sung 9 bệnh, 21 triệu chứng, 18 luật có căn cứ Quyết định Bộ Y tế; đính chính nguồn tham khảo D01-D07');
-
--- ============================================================================
--- MỞ RỘNG TRI THỨC ĐỢT 2: 40 bệnh, 81 triệu chứng, 161 luật
--- Mỗi bệnh ghi văn bản Bộ Y tế ở nguon_tham_khao; mỗi luật ghi "Căn cứ" trong mo_ta.
--- CF của luật là ước lượng của nhóm xây dựng hệ chuyên gia (văn bản BYT không quy định CF).
--- Văn bản căn cứ đợt 2:
---   Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm
---   Quyết định 3310/QĐ-BYT ngày 29/07/2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh viêm gan vi rút B (lưu ý: Bộ Y tế đã ban hành bản cập nhật kèm Quyết định 1740/QĐ-BYT ngày 16/06/2026)
---   Quyết định 2855/QĐ-BYT ngày 25/09/2024 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh viêm gan vi rút C
---   Quyết định 5968/QĐ-BYT ngày 31/12/2021 của Bộ Y tế - Hướng dẫn điều trị và chăm sóc HIV/AIDS
---   Quyết định 1172/QĐ-BYT ngày 13/05/2022 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh sán lá gan nhỏ
---   Quyết định 1203/QĐ-BYT năm 2022 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh sán lá gan lớn
---   Quyết định 6101/QĐ-BYT năm 2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh Whitmore
---   Quyết định 5481/QĐ-BYT ngày 30/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 (sửa đổi bởi Quyết định 1353/QĐ-BYT ngày 23/02/2021)
---   Quyết định 3192/QĐ-BYT ngày 31/08/2010 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị tăng huyết áp
---   Quyết định 5331/QĐ-BYT ngày 23/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và xử trí đột quỵ não
---   Quyết định 1851/QĐ-BYT ngày 24/04/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị hen phế quản người lớn và trẻ em từ 12 tuổi trở lên
---   Quyết định 2767/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh phổi tắc nghẽn mạn tính
---   Quyết định 4235/QĐ-BYT ngày 31/12/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh hô hấp
---   Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh nội tiết - chuyển hóa
---   Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp
---   Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu
---   Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu
---   Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về mắt
---   Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng
---   Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em
--- ============================================================================
-
-INSERT INTO nhom_trieu_chung (ma_nhom, ten_nhom, bieu_tuong, mo_ta) VALUES
-('G06', 'Thần kinh & Tri giác', 'fa-brain', 'Dấu hiệu thần kinh: ý thức, co giật, liệt, dấu hiệu màng não'),
-('G07', 'Tim mạch - Nội tiết - Chuyển hóa', 'fa-heart-pulse', 'Huyết áp, tuần hoàn, tuyến giáp, đường huyết'),
-('G08', 'Cơ - Xương - Khớp', 'fa-bone', 'Đau, sưng, biến dạng khớp và xương'),
-('G09', 'Thận - Tiết niệu', 'fa-droplet', 'Rối loạn tiểu tiện, phù, đau hông lưng'),
-('G10', 'Mắt - Tai', 'fa-eye', 'Triệu chứng tại mắt và tai'),
-('G11', 'Kết quả xét nghiệm & Đo lường', 'fa-flask', 'Chỉ số đo hoặc xét nghiệm dùng làm tiêu chuẩn chẩn đoán trong các hướng dẫn');
-
-INSERT INTO trieu_chung (ma_trieu_chung, ma_nhom, ten_trieu_chung, cau_hoi_suy_dien_lui, muc_do_canh_bao) VALUES
-('S43', 'G06', 'Cứng hàm, khó há miệng', 'Bệnh nhân có bị cứng hàm, khó há miệng, khó nhai nuốt không?', 'Nguy hiểm'),
-('S44', 'G06', 'Co cứng cơ toàn thân, cơn co giật khi bị kích thích', 'Bệnh nhân có co cứng cơ toàn thân, lên cơn giật khi có tiếng động, ánh sáng hoặc va chạm không?', 'Nguy hiểm'),
-('S45', 'G05', 'Có vết thương/ổ nhiễm trùng da gần đây (vết đâm, dập, rốn trẻ sơ sinh)', 'Trong vài tuần gần đây bệnh nhân có vết thương bẩn, vết đâm, vết dập hoặc ổ nhiễm trùng ngoài da không?', 'Cảnh báo'),
-('S46', 'G06', 'Cổ cứng (dấu hiệu màng não)', 'Khám thấy cổ cứng, gập cổ khó khăn hoặc dấu hiệu Kernig dương tính không?', 'Nguy hiểm'),
-('S47', 'G06', 'Rối loạn ý thức (lú lẫn, li bì, hôn mê)', 'Bệnh nhân có lú lẫn, li bì, gọi hỏi không đáp ứng đúng hoặc hôn mê không?', 'Nguy hiểm'),
-('S48', 'G06', 'Co giật', 'Bệnh nhân có lên cơn co giật không?', 'Nguy hiểm'),
-('S49', 'G06', 'Yếu hoặc liệt nửa người đột ngột', 'Bệnh nhân có đột ngột yếu, tê hoặc liệt tay chân một bên không?', 'Nguy hiểm'),
-('S50', 'G06', 'Méo miệng, nói khó hoặc nói ngọng đột ngột', 'Bệnh nhân có đột ngột méo miệng, nói khó, nói ngọng không?', 'Nguy hiểm'),
-('S51', 'G06', 'Đau đầu dữ dội đột ngột', 'Bệnh nhân có cơn đau đầu dữ dội xuất hiện đột ngột chưa từng có không?', 'Nguy hiểm'),
-('S52', 'G06', 'Thay đổi hành vi, ảo giác, rối loạn ngôn ngữ', 'Bệnh nhân có thay đổi tính tình, hành vi bất thường, ảo giác hoặc rối loạn ngôn ngữ không?', 'Nguy hiểm'),
-('S53', 'G11', 'Huyết áp ≥ 140/90 mmHg qua nhiều lần đo', 'Đo huyết áp nhiều lần (đúng quy trình) có ≥ 140/90 mmHg không?', 'Cảnh báo'),
-('S54', 'G07', 'Đau đầu vùng chẩm, chóng mặt, ù tai', 'Bệnh nhân có đau đầu vùng gáy, chóng mặt, ù tai không?', 'Bình thường'),
-('S55', 'G07', 'Uống nhiều, tiểu nhiều, khát nhiều', 'Bệnh nhân có khát nhiều, uống nhiều và tiểu nhiều không?', 'Cảnh báo'),
-('S56', 'G11', 'Glucose huyết tương lúc đói ≥ 7,0 mmol/L hoặc HbA1c ≥ 6,5%', 'Xét nghiệm glucose máu lúc đói ≥ 7,0 mmol/L hoặc HbA1c ≥ 6,5% không?', 'Cảnh báo'),
-('S57', 'G07', 'Tim đập nhanh, hồi hộp', 'Bệnh nhân có cảm giác tim đập nhanh, hồi hộp, đánh trống ngực không?', 'Bình thường'),
-('S58', 'G07', 'Run tay, sợ nóng, ra nhiều mồ hôi', 'Bệnh nhân có run tay, sợ nóng, ra nhiều mồ hôi không?', 'Bình thường'),
-('S59', 'G07', 'Bướu cổ (tuyến giáp to)', 'Khám vùng cổ có thấy tuyến giáp to (bướu cổ) không?', 'Bình thường'),
-('S60', 'G10', 'Lồi mắt', 'Bệnh nhân có lồi mắt một hoặc hai bên không?', 'Cảnh báo'),
-('S61', 'G07', 'Sợ lạnh, da khô, táo bón, chậm chạp', 'Bệnh nhân có sợ lạnh, da khô, táo bón, nói và cử động chậm chạp không?', 'Bình thường'),
-('S62', 'G07', 'Phù niêm (mặt nặng, mi mắt phù), tăng cân', 'Bệnh nhân có mặt nặng, mi mắt phù (phù không ấn lõm), tăng cân không?', 'Bình thường'),
-('S63', 'G07', 'Mạch nhanh, huyết áp tụt, chân tay lạnh (sốc)', 'Bệnh nhân có mạch nhanh, huyết áp tụt, chân tay lạnh ẩm, tiểu ít không?', 'Nguy hiểm'),
-('S65', 'G08', 'Sưng nóng đỏ đau dữ dội một khớp, khởi phát đột ngột (hay gặp ngón chân cái)', 'Bệnh nhân có cơn sưng nóng đỏ đau dữ dội một khớp (thường ngón chân cái), khởi phát đột ngột, hay về đêm không?', 'Cảnh báo'),
-('S66', 'G08', 'Hạt tophi quanh khớp, vành tai', 'Có các hạt cục cứng (tophi) quanh khớp hoặc ở vành tai không?', 'Bình thường'),
-('S67', 'G11', 'Acid uric máu tăng', 'Xét nghiệm acid uric máu có tăng không?', 'Bình thường'),
-('S68', 'G08', 'Cứng khớp buổi sáng kéo dài trên 1 giờ', 'Buổi sáng thức dậy bệnh nhân có cứng khớp kéo dài trên 1 giờ không?', 'Bình thường'),
-('S69', 'G08', 'Sưng đau nhiều khớp nhỏ đối xứng (cổ tay, bàn ngón tay) trên 6 tuần', 'Bệnh nhân có sưng đau nhiều khớp nhỏ hai bên đối xứng (cổ tay, bàn ngón tay) kéo dài trên 6 tuần không?', 'Cảnh báo'),
-('S70', 'G08', 'Đau khớp gối kiểu cơ học (tăng khi vận động, đỡ khi nghỉ)', 'Bệnh nhân có đau khớp gối tăng khi đi lại, lên xuống cầu thang và đỡ khi nghỉ không?', 'Bình thường'),
-('S71', 'G08', 'Lục khục khi cử động khớp gối', 'Khi co duỗi gối có tiếng lục khục không?', 'Bình thường'),
-('S72', 'G05', 'Tuổi trên 50 hoặc phụ nữ mãn kinh', 'Bệnh nhân trên 50 tuổi hoặc là phụ nữ đã mãn kinh không?', 'Bình thường'),
-('S73', 'G08', 'Gù lưng, giảm chiều cao, gãy xương sau chấn thương nhẹ', 'Bệnh nhân có gù lưng, giảm chiều cao hoặc từng gãy xương sau chấn thương nhẹ không?', 'Cảnh báo'),
-('S74', 'G08', 'Đau lưng mạn tính', 'Bệnh nhân có đau lưng âm ỉ kéo dài không?', 'Bình thường'),
-('S75', 'G09', 'Tiểu buốt, tiểu rắt', 'Bệnh nhân có tiểu buốt, tiểu rắt, tiểu nhiều lần không?', 'Bình thường'),
-('S76', 'G09', 'Đau hông lưng một bên, vỗ hông lưng đau', 'Bệnh nhân có đau vùng hông lưng một bên, vỗ vào đau tăng không?', 'Cảnh báo'),
-('S77', 'G09', 'Nước tiểu đục hoặc có mủ', 'Nước tiểu của bệnh nhân có đục hoặc có mủ không?', 'Cảnh báo'),
-('S78', 'G09', 'Phù toàn thân (mi mắt, chân, cổ trướng)', 'Bệnh nhân có phù mi mắt, phù chân hoặc phù toàn thân, bụng to (cổ trướng) không?', 'Cảnh báo'),
-('S79', 'G11', 'Protein niệu nhiều (≥ 3,5 g/24 giờ)', 'Xét nghiệm protein niệu 24 giờ có ≥ 3,5 g không?', 'Cảnh báo'),
-('S80', 'G09', 'Tiểu ít', 'Lượng nước tiểu trong ngày của bệnh nhân có giảm rõ không?', 'Cảnh báo'),
-('S81', 'G10', 'Ghèn (dử) mắt nhiều', 'Bệnh nhân có nhiều ghèn (dử) mắt, sáng dậy dính mi không?', 'Bình thường'),
-('S82', 'G10', 'Cộm mắt như có cát, chảy nước mắt', 'Bệnh nhân có cảm giác cộm như có cát trong mắt, chảy nước mắt không?', 'Bình thường'),
-('S83', 'G10', 'Đau nhức mắt dữ dội, nhìn mờ đột ngột', 'Bệnh nhân có đau nhức mắt dữ dội lan lên nửa đầu và nhìn mờ đột ngột không?', 'Nguy hiểm'),
-('S84', 'G10', 'Nhìn đèn thấy quầng xanh đỏ', 'Khi nhìn bóng đèn bệnh nhân có thấy quầng xanh đỏ không?', 'Cảnh báo'),
-('S85', 'G10', 'Đau tai', 'Bệnh nhân (hoặc trẻ quấy khóc, kéo tai) có đau tai không?', 'Bình thường'),
-('S86', 'G10', 'Chảy dịch hoặc mủ tai', 'Có dịch hoặc mủ chảy ra từ tai không?', 'Cảnh báo'),
-('S87', 'G02', 'Đau vùng mặt (gò má, trán), chảy mũi đặc/mủ', 'Bệnh nhân có đau nhức vùng gò má, trán và chảy mũi đặc, mủ không?', 'Bình thường'),
-('S88', 'G02', 'Khàn tiếng, mất tiếng', 'Bệnh nhân có khàn tiếng hoặc mất tiếng không?', 'Bình thường'),
-('S89', 'G02', 'Ho ông ổng, thở rít thanh quản', 'Bệnh nhân có ho ông ổng, thở rít khi hít vào không?', 'Nguy hiểm'),
-('S90', 'G02', 'Khò khè, thở rít từng cơn', 'Bệnh nhân có khò khè, thở rít từng cơn không?', 'Cảnh báo'),
-('S91', 'G02', 'Triệu chứng nặng về đêm/gần sáng hoặc khi tiếp xúc yếu tố khởi phát', 'Các cơn khó thở, ho, khò khè có nặng hơn về đêm, gần sáng, khi gắng sức, thay đổi thời tiết hoặc tiếp xúc dị nguyên không?', 'Bình thường'),
-('S92', 'G05', 'Tiền sử hút thuốc lá/thuốc lào hoặc phơi nhiễm khói bụi lâu năm', 'Bệnh nhân có hút thuốc lá, thuốc lào hoặc tiếp xúc khói bếp, bụi nghề nghiệp nhiều năm không?', 'Bình thường'),
-('S93', 'G02', 'Khó thở mạn tính, tăng dần khi gắng sức', 'Bệnh nhân có khó thở kéo dài, tăng dần theo thời gian, nặng hơn khi gắng sức không?', 'Cảnh báo'),
-('S94', 'G02', 'Khạc đờm mủ nhiều, kéo dài (nhiều nhất buổi sáng)', 'Bệnh nhân có khạc nhiều đờm mủ kéo dài, nhiều nhất vào buổi sáng không?', 'Cảnh báo'),
-('S95', 'G02', 'Hội chứng 3 giảm khi khám phổi (gõ đục, rung thanh giảm, rì rào phế nang giảm)', 'Khám phổi có hội chứng 3 giảm (gõ đục, rung thanh giảm, rì rào phế nang giảm) không?', 'Cảnh báo'),
-('S96', 'G05', 'Trẻ dưới 2 tuổi', 'Bệnh nhân là trẻ dưới 2 tuổi không?', 'Bình thường'),
-('S97', 'G02', 'Rút lõm lồng ngực', 'Khi thở lồng ngực dưới của trẻ có bị rút lõm vào không?', 'Nguy hiểm'),
-('S98', 'G03', 'Vàng da, vàng mắt', 'Bệnh nhân có vàng da, vàng kết mạc mắt không?', 'Cảnh báo'),
-('S99', 'G03', 'Đau tức hạ sườn phải', 'Bệnh nhân có đau tức vùng hạ sườn phải (vùng gan) không?', 'Bình thường'),
-('S100', 'G09', 'Nước tiểu sẫm màu', 'Nước tiểu của bệnh nhân có sẫm màu như nước chè đặc không?', 'Bình thường'),
-('S101', 'G05', 'Có nguy cơ lây qua đường máu/tình dục (truyền máu, tiêm chích, QHTD không an toàn, mẹ nhiễm bệnh)', 'Bệnh nhân có tiền sử truyền máu, tiêm chích, xăm, quan hệ tình dục không an toàn hoặc mẹ mang vi rút không?', 'Cảnh báo'),
-('S102', 'G11', 'HBsAg dương tính', 'Xét nghiệm HBsAg có dương tính không?', 'Cảnh báo'),
-('S103', 'G11', 'Anti-HCV dương tính', 'Xét nghiệm Anti-HCV có dương tính không?', 'Cảnh báo'),
-('S104', 'G05', 'Ăn gỏi cá, cá sống hoặc cá chưa nấu chín', 'Bệnh nhân có thói quen ăn gỏi cá, cá sống hoặc cá chưa nấu chín không?', 'Bình thường'),
-('S105', 'G05', 'Ăn rau sống mọc dưới nước (rau ngổ, cải xoong, rau muống...)', 'Bệnh nhân có ăn rau sống mọc dưới nước như rau ngổ, cải xoong không?', 'Bình thường'),
-('S106', 'G03', 'Nôn trớ sau ăn/bú, quấy khóc khi bú (trẻ nhỏ)', 'Trẻ có hay nôn trớ sau khi ăn, bú và quấy khóc, ưỡn người khi bú không?', 'Bình thường'),
-('S107', 'G03', 'Nấm miệng (mảng trắng trong miệng, họng)', 'Trong miệng, họng bệnh nhân có các mảng trắng như nấm không?', 'Cảnh báo'),
-('S108', 'G03', 'Tiêu chảy kéo dài trên 1 tháng', 'Bệnh nhân có tiêu chảy kéo dài trên 1 tháng không?', 'Cảnh báo'),
-('S109', 'G01', 'Sốt kéo dài trên 1 tháng', 'Bệnh nhân có sốt kéo dài liên tục hoặc từng đợt trên 1 tháng không?', 'Cảnh báo'),
-('S110', 'G04', 'Mụn nước thành chùm trên nền da đỏ, phân bố thành dải một bên cơ thể', 'Có các mụn nước mọc thành chùm trên nền da đỏ, xếp thành dải ở một bên cơ thể không?', 'Cảnh báo'),
-('S111', 'G04', 'Đau rát, bỏng buốt vùng da theo đường thần kinh', 'Bệnh nhân có đau rát, bỏng buốt ở một vùng da (thường trước khi nổi mụn nước) không?', 'Bình thường'),
-('S112', 'G04', 'Ngứa dữ dội, tăng về đêm', 'Bệnh nhân có ngứa nhiều, ngứa tăng về đêm không?', 'Bình thường'),
-('S113', 'G04', 'Mụn nước, đường hang ở kẽ ngón tay, cổ tay, nếp gấp', 'Có mụn nước hoặc đường hang ở kẽ ngón tay, cổ tay, nếp gấp, thắt lưng không?', 'Bình thường'),
-('S114', 'G05', 'Nhiều người trong gia đình/tập thể cùng bị ngứa', 'Trong gia đình hoặc tập thể có nhiều người cùng bị ngứa tương tự không?', 'Bình thường'),
-('S115', 'G04', 'Bọng nước nông dễ vỡ, đóng vảy tiết màu vàng mật ong', 'Có bọng nước nông dễ vỡ, sau đó đóng vảy màu vàng như mật ong không?', 'Bình thường'),
-('S116', 'G04', 'Sẩn phù ngứa, xuất hiện và mất đi nhanh trong vài giờ', 'Bệnh nhân có nổi các mảng sẩn phù ngứa, tự mất đi trong vài giờ rồi lại nổi chỗ khác không?', 'Bình thường'),
-('S117', 'G04', 'Phù môi, mi mắt (phù mạch)', 'Bệnh nhân có sưng phù môi, mi mắt hoặc mặt không?', 'Cảnh báo'),
-('S118', 'G04', 'Da khô, mảng chàm ngứa tái phát ở nếp gấp', 'Bệnh nhân có da khô, các mảng chàm ngứa tái đi tái lại ở nếp gấp (khuỷu, khoeo, cổ) không?', 'Bình thường'),
-('S119', 'G05', 'Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm)', 'Bản thân hoặc gia đình bệnh nhân có người bị hen, viêm mũi dị ứng hoặc chàm không?', 'Bình thường'),
-('S120', 'G04', 'Mảng đỏ ranh giới rõ, phủ vảy trắng dày dễ bong', 'Có các mảng da đỏ ranh giới rõ, phủ vảy trắng dày như xà cừ, cạo dễ bong không?', 'Bình thường'),
-('S121', 'G04', 'Vùng da sưng nóng đỏ đau lan tỏa, ranh giới không rõ', 'Có vùng da sưng nóng đỏ đau lan rộng, ranh giới không rõ không?', 'Cảnh báo'),
-('S122', 'G04', 'Ổ áp xe (da, cơ, gan, phổi...) ở nhiều nơi', 'Bệnh nhân có ổ áp xe ở da, cơ hoặc phát hiện áp xe nội tạng ở nhiều nơi không?', 'Nguy hiểm'),
-('S123', 'G05', 'Tiếp xúc đất, nước bùn thường xuyên hoặc có đái tháo đường', 'Bệnh nhân có thường xuyên tiếp xúc đất, nước bùn (làm nông) hoặc mắc đái tháo đường không?', 'Bình thường'),
-('S124', 'G05', 'Trẻ em dưới 5 tuổi', 'Bệnh nhân là trẻ em dưới 5 tuổi không?', 'Bình thường');
-
-INSERT INTO danh_muc_benh (ma_benh, ten_benh, ten_khoa_hoc, nhom_benh, mo_ta, muc_do_nguy_hiem, huong_xu_tri, trieu_chung_canh_bao, nguon_tham_khao) VALUES
-('D17', 'Uốn ván', 'Tetanus (Clostridium tetani)', 'Bệnh nhiễm trùng - nhiễm độc do vi khuẩn', 'Ngoại độc tố của vi khuẩn uốn ván gây cứng hàm, co cứng cơ toàn thân và các cơn co giật khi bị kích thích; thường có ổ vào là vết thương.', 'Rất nguy hiểm (co thắt thanh quản, suy hô hấp, rối loạn thần kinh thực vật)', 'Nhập viện ngay; xử lý ổ vết thương, dùng huyết thanh/globulin kháng độc tố, kháng sinh, thuốc chống co giật và an thần, hỗ trợ hô hấp, tiêm vắc xin uốn ván.', 'Khó thở, co thắt thanh quản, cơn giật liên tục, sốt cao, mạch huyết áp dao động.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh uốn ván)'),
-('D18', 'Viêm màng não nhiễm khuẩn', 'Bacterial meningitis', 'Bệnh nhiễm trùng hệ thần kinh trung ương', 'Hội chứng nhiễm trùng (sốt) kèm hội chứng màng não (đau đầu, nôn, cổ cứng), có thể rối loạn ý thức; chẩn đoán xác định bằng chọc dịch não tủy.', 'Cấp cứu nội khoa, tử vong và di chứng cao nếu chậm điều trị', 'Nhập viện cấp cứu; kháng sinh tĩnh mạch sớm theo kinh nghiệm rồi theo kháng sinh đồ; chống phù não, chống co giật, hồi sức.', 'Li bì, hôn mê, co giật, tử ban lan nhanh, tụt huyết áp.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh viêm màng não nhiễm khuẩn)'),
-('D19', 'Viêm não do vi rút Herpes simplex', 'Herpes simplex encephalitis', 'Bệnh nhiễm vi rút hệ thần kinh trung ương', 'Sốt kèm thay đổi hành vi, rối loạn ngôn ngữ, co giật, rối loạn ý thức; chẩn đoán xác định bằng PCR HSV dịch não tủy.', 'Rất nguy hiểm, tử vong và di chứng cao nếu không điều trị sớm', 'Nhập viện; dùng acyclovir tĩnh mạch sớm khi nghi ngờ, chống phù não, chống co giật, hồi sức.', 'Hôn mê, co giật liên tục, suy hô hấp.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh viêm não do vi rút Herpes simplex)'),
-('D20', 'Nhiễm khuẩn huyết', 'Sepsis', 'Bệnh nhiễm trùng toàn thân', 'Đáp ứng viêm toàn thân do nhiễm khuẩn: sốt cao rét run, mạch nhanh, thở nhanh, có thể rối loạn ý thức và sốc; xác định bằng cấy máu.', 'Rất nguy hiểm (sốc nhiễm khuẩn, suy đa tạng)', 'Cấp cứu: cấy máu, kháng sinh tĩnh mạch sớm, bù dịch, vận mạch khi sốc, kiểm soát ổ nhiễm khuẩn.', 'Tụt huyết áp, lú lẫn, thở nhanh, tiểu ít, da nổi vân tím.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Nhiễm khuẩn huyết)'),
-('D21', 'Viêm mô tế bào (nhiễm trùng da và mô mềm)', 'Cellulitis', 'Nhiễm khuẩn da và mô mềm', 'Vùng da sưng nóng đỏ đau lan tỏa, ranh giới không rõ, có thể kèm sốt; thường xuất phát từ vết thương hoặc tổn thương da.', 'Trung bình; nặng khi lan rộng, hoại tử hoặc nhiễm khuẩn huyết', 'Kháng sinh theo chỉ định, nâng cao chi, chăm sóc vết thương; dẫn lưu nếu có ổ mủ; nhập viện khi có dấu hiệu toàn thân.', 'Sốt cao rét run, da tím đen hoặc bọng nước xuất huyết, đau dữ dội, tụt huyết áp.', 'Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh nhiễm trùng ở da và mô mềm)'),
-('D22', 'Viêm gan vi rút B', 'Hepatitis B virus infection', 'Bệnh truyền nhiễm lây qua đường máu, tình dục, mẹ - con', 'Có thể không triệu chứng hoặc mệt mỏi, chán ăn, vàng da, đau hạ sườn phải; chẩn đoán dựa vào HBsAg và các dấu ấn vi rút, đánh giá chức năng gan và mức độ xơ hóa.', 'Trung bình đến nặng (xơ gan, ung thư gan)', 'Viêm gan B cấp chủ yếu điều trị hỗ trợ; viêm gan B mạn điều trị thuốc kháng vi rút khi có chỉ định và theo dõi định kỳ.', 'Vàng da tăng nhanh, rối loạn ý thức, xuất huyết, cổ trướng.', 'Quyết định 3310/QĐ-BYT ngày 29/07/2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh viêm gan vi rút B (lưu ý: Bộ Y tế đã ban hành bản cập nhật kèm Quyết định 1740/QĐ-BYT ngày 16/06/2026)'),
-('D23', 'Viêm gan vi rút C', 'Hepatitis C virus infection', 'Bệnh truyền nhiễm lây qua đường máu', 'Đa số không triệu chứng, phát hiện khi xét nghiệm Anti-HCV dương tính và khẳng định bằng HCV RNA hoặc kháng nguyên lõi.', 'Trung bình đến nặng (xơ gan, ung thư gan)', 'Điều trị bằng thuốc kháng vi rút tác dụng trực tiếp (DAA) theo phác đồ; theo dõi đáp ứng vi rút bền vững.', 'Vàng da, cổ trướng, xuất huyết tiêu hóa, rối loạn ý thức.', 'Quyết định 2855/QĐ-BYT ngày 25/09/2024 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh viêm gan vi rút C'),
-('D24', 'Nhiễm HIV/AIDS (cần xét nghiệm khẳng định)', 'HIV infection / AIDS', 'Bệnh truyền nhiễm lây qua đường máu, tình dục, mẹ - con', 'Gợi ý khi có hành vi nguy cơ kèm sụt cân, sốt kéo dài, tiêu chảy kéo dài, nấm miệng, nổi hạch; CHẨN ĐOÁN CHỈ KHẲNG ĐỊNH BẰNG XÉT NGHIỆM HIV theo quy định.', 'Nặng nếu không điều trị (nhiễm trùng cơ hội)', 'Tư vấn xét nghiệm HIV; điều trị ARV càng sớm càng tốt sau chẩn đoán, dự phòng và điều trị nhiễm trùng cơ hội.', 'Khó thở, sốt cao, đau đầu dữ dội, rối loạn ý thức, tiêu chảy mất nước.', 'Quyết định 5968/QĐ-BYT ngày 31/12/2021 của Bộ Y tế - Hướng dẫn điều trị và chăm sóc HIV/AIDS'),
-('D25', 'Bệnh sán lá gan nhỏ', 'Clonorchiasis / Opisthorchiasis', 'Bệnh ký sinh trùng', 'Liên quan thói quen ăn gỏi cá; biểu hiện đau tức hạ sườn phải, rối loạn tiêu hóa, có thể vàng da; xác định bằng xét nghiệm phân tìm trứng sán.', 'Nhẹ đến trung bình (biến chứng đường mật, ung thư đường mật)', 'Điều trị thuốc đặc hiệu theo hướng dẫn (praziquantel), không ăn gỏi cá, xử lý phân hợp vệ sinh.', 'Vàng da tăng, sốt, đau hạ sườn phải dữ dội.', 'Quyết định 1172/QĐ-BYT ngày 13/05/2022 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh sán lá gan nhỏ'),
-('D26', 'Bệnh Whitmore (Melioidosis)', 'Melioidosis (Burkholderia pseudomallei)', 'Bệnh nhiễm khuẩn do vi khuẩn trong đất, nước', 'Hay gặp ở người tiếp xúc đất, nước bùn, người đái tháo đường; biểu hiện đa dạng: sốt, viêm phổi, áp xe nhiều nơi, nhiễm khuẩn huyết.', 'Rất nguy hiểm, tỷ lệ tử vong cao', 'Nhập viện; cấy bệnh phẩm, kháng sinh tĩnh mạch đặc hiệu giai đoạn tấn công rồi duy trì đường uống dài ngày theo hướng dẫn.', 'Sốc nhiễm khuẩn, suy hô hấp, áp xe lan rộng.', 'Quyết định 6101/QĐ-BYT năm 2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh Whitmore'),
-('D27', 'Đái tháo đường típ 2', 'Type 2 diabetes mellitus', 'Bệnh nội tiết - chuyển hóa mạn tính', 'Chẩn đoán dựa vào glucose huyết tương lúc đói ≥ 7,0 mmol/L, HbA1c ≥ 6,5%, nghiệm pháp dung nạp glucose hoặc glucose bất kỳ ≥ 11,1 mmol/L kèm triệu chứng tăng đường huyết.', 'Mạn tính; biến chứng tim mạch, thận, mắt, thần kinh', 'Thay đổi lối sống (dinh dưỡng, vận động), thuốc hạ glucose máu theo hướng dẫn, kiểm soát huyết áp, lipid máu, theo dõi biến chứng.', 'Lơ mơ, hôn mê, mất nước nặng, vết loét bàn chân, đường huyết rất cao hoặc hạ đường huyết.', 'Quyết định 5481/QĐ-BYT ngày 30/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 (sửa đổi bởi Quyết định 1353/QĐ-BYT ngày 23/02/2021)'),
-('D28', 'Tăng huyết áp', 'Hypertension', 'Bệnh tim mạch mạn tính', 'Chẩn đoán khi huyết áp ≥ 140/90 mmHg qua đo đúng quy trình nhiều lần; nhiều người không có triệu chứng.', 'Mạn tính; biến chứng đột quỵ, nhồi máu cơ tim, suy tim, suy thận', 'Thay đổi lối sống (giảm muối, giảm cân, bỏ thuốc lá, vận động) và thuốc hạ áp theo hướng dẫn, điều trị lâu dài.', 'Đau đầu dữ dội, nhìn mờ, đau ngực, khó thở, yếu liệt chi.', 'Quyết định 3192/QĐ-BYT ngày 31/08/2010 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị tăng huyết áp'),
-('D29', 'Đột quỵ não', 'Stroke', 'Bệnh lý mạch máu não cấp tính', 'Khởi phát đột ngột: yếu liệt nửa người, méo miệng, nói khó, rối loạn ý thức, đau đầu dữ dội; cần chụp CT/MRI sọ não để phân biệt nhồi máu và xuất huyết.', 'Cấp cứu, tử vong và tàn phế cao', 'Gọi cấp cứu, đưa ngay đến cơ sở có khả năng điều trị đột quỵ trong ''thời gian vàng''; không tự ý cho ăn uống, dùng thuốc.', 'Hôn mê, co giật, thở bất thường, nôn nhiều.', 'Quyết định 5331/QĐ-BYT ngày 23/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và xử trí đột quỵ não'),
-('D30', 'Hen phế quản', 'Asthma', 'Bệnh hô hấp mạn tính', 'Các triệu chứng khò khè, khó thở, nặng ngực, ho thay đổi theo thời gian, hay xuất hiện về đêm/gần sáng hoặc khi gặp yếu tố khởi phát; xác định bằng đo chức năng hô hấp.', 'Mạn tính; cơn hen nặng có thể đe dọa tính mạng', 'Tránh yếu tố khởi phát, dùng thuốc kiểm soát (corticoid dạng hít) và thuốc cắt cơn theo bậc điều trị, có kế hoạch xử trí cơn hen.', 'Khó thở khi nghỉ, nói từng từ, tím tái, lơ mơ, đáp ứng kém với thuốc cắt cơn.', 'Quyết định 1851/QĐ-BYT ngày 24/04/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị hen phế quản người lớn và trẻ em từ 12 tuổi trở lên'),
-('D31', 'Bệnh phổi tắc nghẽn mạn tính (COPD)', 'Chronic obstructive pulmonary disease', 'Bệnh hô hấp mạn tính', 'Nghĩ đến ở người có ho, khạc đờm, khó thở mạn tính và có tiếp xúc yếu tố nguy cơ (khói thuốc, khói bụi); xác định bằng đo chức năng hô hấp (tắc nghẽn không hồi phục hoàn toàn).', 'Mạn tính, tiến triển; đợt cấp có thể suy hô hấp', 'Bỏ thuốc lá, thuốc giãn phế quản, phục hồi chức năng hô hấp, tiêm phòng; xử trí đợt cấp theo mức độ.', 'Khó thở tăng nhiều, tím tái, lơ mơ, đờm mủ tăng, sốt.', 'Quyết định 2767/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh phổi tắc nghẽn mạn tính'),
-('D32', 'Giãn phế quản', 'Bronchiectasis', 'Bệnh hô hấp mạn tính', 'Ho khạc đờm mủ nhiều kéo dài, có thể ho ra máu, nghe phổi có ran; chẩn đoán xác định bằng chụp cắt lớp vi tính ngực.', 'Trung bình; ho ra máu nặng có thể nguy hiểm', 'Dẫn lưu tư thế, vật lý trị liệu hô hấp, kháng sinh khi có đợt nhiễm khuẩn, xử trí ho ra máu.', 'Ho ra máu nhiều, khó thở, sốt cao.', 'Quyết định 4235/QĐ-BYT ngày 31/12/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh hô hấp (Bài: Giãn phế quản)'),
-('D33', 'Tràn dịch màng phổi', 'Pleural effusion', 'Bệnh màng phổi', 'Đau ngực, khó thở, khám có hội chứng 3 giảm; xác định bằng X-quang/siêu âm và chọc hút dịch màng phổi để tìm nguyên nhân.', 'Trung bình đến nặng tùy nguyên nhân và lượng dịch', 'Chọc tháo/dẫn lưu dịch khi cần, điều trị nguyên nhân (lao, nhiễm khuẩn, ung thư, suy tim...).', 'Khó thở tăng nhanh, tím tái, đau ngực dữ dội.', 'Quyết định 4235/QĐ-BYT ngày 31/12/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh hô hấp (Bài: Tràn dịch màng phổi)'),
-('D34', 'Bệnh Basedow (cường giáp)', 'Graves'' disease', 'Bệnh nội tiết', 'Hội chứng cường giáp (hồi hộp, run tay, sợ nóng, ra mồ hôi, sụt cân) kèm bướu giáp lan tỏa và có thể lồi mắt; xác định bằng xét nghiệm hormon giáp (FT4 tăng, TSH giảm).', 'Trung bình; cơn bão giáp nguy hiểm', 'Thuốc kháng giáp tổng hợp, thuốc chẹn beta giảm triệu chứng; iod phóng xạ hoặc phẫu thuật theo chỉ định.', 'Sốt cao, tim đập rất nhanh, lú lẫn, nôn và tiêu chảy nhiều (cơn bão giáp).', 'Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh nội tiết - chuyển hóa (Bài: Bệnh Basedow)'),
-('D35', 'Suy giáp', 'Hypothyroidism', 'Bệnh nội tiết', 'Mệt mỏi, sợ lạnh, da khô, táo bón, chậm chạp, phù niêm, tăng cân; xác định bằng xét nghiệm TSH tăng, FT4 giảm.', 'Nhẹ đến trung bình; hôn mê do suy giáp rất nặng', 'Bổ sung hormon giáp (levothyroxin) liều tăng dần, theo dõi TSH định kỳ.', 'Lơ mơ, hạ thân nhiệt, nhịp tim chậm (dọa hôn mê do suy giáp).', 'Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh nội tiết - chuyển hóa (Bài: Suy giáp)'),
-('D36', 'Bệnh gút (Gout)', 'Gout', 'Bệnh khớp do rối loạn chuyển hóa', 'Viêm khớp cấp: sưng nóng đỏ đau dữ dội một khớp (hay gặp ngón chân cái), khởi phát đột ngột; có thể có hạt tophi; acid uric máu thường tăng.', 'Nhẹ đến trung bình; gút mạn gây biến dạng khớp, sỏi thận', 'Điều trị cơn cấp (colchicin, thuốc chống viêm), thuốc hạ acid uric lâu dài, chế độ ăn hạn chế đạm nhân purin, rượu bia.', 'Sốt cao, sưng nhiều khớp, tiểu ít, đau hông lưng (sỏi thận).', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Bệnh gút)'),
-('D37', 'Viêm khớp dạng thấp', 'Rheumatoid arthritis', 'Bệnh khớp tự miễn mạn tính', 'Viêm nhiều khớp nhỏ đối xứng (cổ tay, bàn ngón tay) kéo dài, cứng khớp buổi sáng trên 1 giờ; xét nghiệm RF, anti-CCP, tốc độ máu lắng/CRP hỗ trợ chẩn đoán.', 'Mạn tính; dính, biến dạng khớp nếu không điều trị sớm', 'Thuốc chống thấp khớp làm thay đổi tiến triển bệnh (methotrexat...) theo hướng dẫn, kết hợp giảm đau chống viêm và phục hồi chức năng.', 'Sốt, sụt cân, khó thở, viêm nhiều khớp tăng nhanh.', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Viêm khớp dạng thấp)'),
-('D38', 'Thoái hóa khớp gối', 'Knee osteoarthritis', 'Bệnh khớp thoái hóa', 'Đau khớp gối kiểu cơ học, lục khục khi cử động, cứng khớp buổi sáng dưới 30 phút, hay gặp ở người lớn tuổi; X-quang có hẹp khe khớp, gai xương.', 'Mạn tính; ảnh hưởng vận động', 'Giảm cân, tập luyện, vật lý trị liệu, thuốc giảm đau chống viêm theo chỉ định; phẫu thuật thay khớp ở giai đoạn muộn.', 'Khớp sưng nóng đỏ, sốt (cần loại trừ viêm khớp nhiễm khuẩn).', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Thoái hóa khớp gối)'),
-('D39', 'Zona (Herpes zoster)', 'Herpes zoster', 'Bệnh da do vi rút', 'Đau rát vùng da theo khoanh thần kinh rồi xuất hiện mụn nước thành chùm trên nền da đỏ, phân bố thành dải một bên cơ thể.', 'Nhẹ đến trung bình; nặng ở người già, suy giảm miễn dịch, zona mắt', 'Thuốc kháng vi rút (acyclovir/valacyclovir) sớm theo chỉ định, giảm đau, chăm sóc tổn thương da.', 'Tổn thương ở mắt, lan toàn thân, đau dữ dội kéo dài, sốt cao.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Zona)'),
-('D40', 'Bệnh ghẻ', 'Scabies (Sarcoptes scabiei)', 'Bệnh da do ký sinh trùng', 'Ngứa dữ dội tăng về đêm, mụn nước và đường hang ở kẽ ngón tay, cổ tay, nếp gấp; thường nhiều người trong gia đình cùng mắc.', 'Nhẹ; dễ bội nhiễm', 'Thuốc diệt ghẻ bôi theo hướng dẫn, điều trị đồng thời người tiếp xúc, giặt luộc quần áo chăn màn.', 'Mụn mủ lan rộng, sốt (bội nhiễm), phù, tiểu ít (biến chứng thận).', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Bệnh ghẻ)'),
-('D41', 'Chốc', 'Impetigo', 'Bệnh da nhiễm khuẩn', 'Bọng nước nông dễ vỡ, đóng vảy tiết màu vàng mật ong, hay gặp ở trẻ em, vùng mặt và chi.', 'Nhẹ; có thể biến chứng viêm cầu thận', 'Vệ sinh, bôi dung dịch sát khuẩn và kháng sinh tại chỗ; kháng sinh toàn thân khi tổn thương lan rộng.', 'Sốt, tổn thương lan nhanh, phù, tiểu ít, nước tiểu đỏ.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Chốc)'),
-('D42', 'Mày đay', 'Urticaria', 'Bệnh da dị ứng', 'Sẩn phù ngứa xuất hiện và mất đi nhanh trong vài giờ, có thể kèm phù mạch ở môi, mi mắt.', 'Thường nhẹ; nguy hiểm khi kèm phản vệ', 'Tìm và tránh yếu tố gây bệnh, thuốc kháng histamin theo chỉ định; xử trí cấp cứu nếu có dấu hiệu phản vệ.', 'Khó thở, thở rít, khàn tiếng, tụt huyết áp, đau bụng nôn nhiều (phản vệ) - cần cấp cứu ngay.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Mày đay)'),
-('D43', 'Viêm da cơ địa', 'Atopic dermatitis', 'Bệnh da mạn tính', 'Da khô, ngứa, mảng chàm tái phát ở nếp gấp hoặc mặt (trẻ nhỏ); thường có tiền sử dị ứng bản thân hoặc gia đình.', 'Nhẹ đến trung bình, mạn tính', 'Dưỡng ẩm thường xuyên, tránh yếu tố kích thích, corticoid bôi theo chỉ định, thuốc kháng histamin giảm ngứa.', 'Tổn thương chảy dịch, mủ, sốt (bội nhiễm).', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Viêm da cơ địa)'),
-('D44', 'Viêm thận bể thận cấp', 'Acute pyelonephritis', 'Nhiễm khuẩn đường tiết niệu trên', 'Sốt cao rét run, đau hông lưng một bên, có thể kèm tiểu buốt, tiểu rắt, nước tiểu đục; xét nghiệm nước tiểu có bạch cầu, vi khuẩn.', 'Trung bình đến nặng (nhiễm khuẩn huyết, áp xe thận)', 'Kháng sinh theo kinh nghiệm rồi theo kháng sinh đồ, bù dịch, tìm và xử trí yếu tố tắc nghẽn (sỏi...).', 'Sốt cao li bì, tụt huyết áp, tiểu ít, đau dữ dội.', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu (Bài: Viêm thận bể thận cấp)'),
-('D45', 'Hội chứng thận hư', 'Nephrotic syndrome', 'Bệnh cầu thận', 'Phù toàn thân, protein niệu ≥ 3,5 g/24 giờ, protein và albumin máu giảm, có thể tăng lipid máu.', 'Trung bình đến nặng (tắc mạch, nhiễm khuẩn, suy thận)', 'Điều trị theo nguyên nhân (corticoid... theo chỉ định), lợi tiểu, chế độ ăn hạn chế muối, phòng biến chứng.', 'Tiểu rất ít, khó thở, đau bụng, sốt, đau sưng một chân (tắc mạch).', 'Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu (Bài: Hội chứng thận hư nguyên phát ở người trưởng thành)'),
-('D46', 'Viêm kết mạc cấp', 'Acute conjunctivitis', 'Bệnh mắt', 'Mắt đỏ, cộm như có cát, chảy nước mắt, nhiều ghèn; dễ lây thành dịch (nhất là do vi rút).', 'Nhẹ; cần phân biệt với bệnh mắt nặng', 'Vệ sinh mắt, thuốc tra mắt theo chỉ định (không tự ý dùng thuốc có corticoid), tránh lây lan.', 'Đau nhức mắt nhiều, nhìn mờ, sợ ánh sáng (cần khám chuyên khoa ngay).', 'Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về mắt (Bài: Viêm kết mạc)'),
-('D47', 'Glôcôm góc đóng cơn cấp', 'Acute angle-closure glaucoma', 'Bệnh mắt cấp cứu', 'Đau nhức mắt dữ dội lan lên nửa đầu, nhìn mờ đột ngột, nhìn đèn thấy quầng xanh đỏ, mắt đỏ, có thể buồn nôn, nôn.', 'Cấp cứu nhãn khoa, nguy cơ mù vĩnh viễn', 'Chuyển ngay chuyên khoa mắt để hạ nhãn áp cấp cứu, sau đó laser/phẫu thuật theo chỉ định.', 'Mất thị lực, đau không giảm.', 'Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về mắt (Bài: Glôcôm)'),
-('D48', 'Viêm mũi xoang cấp', 'Acute rhinosinusitis', 'Bệnh tai mũi họng', 'Nghẹt mũi, chảy mũi đặc/mủ, đau nhức vùng mặt (gò má, trán), có thể sốt, giảm ngửi.', 'Nhẹ đến trung bình', 'Rửa mũi, thuốc giảm triệu chứng; kháng sinh khi có dấu hiệu nhiễm khuẩn theo chỉ định.', 'Sưng nề quanh mắt, nhìn mờ, đau đầu dữ dội, cổ cứng (biến chứng mắt, nội sọ).', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng (Bài: Viêm mũi xoang)'),
-('D49', 'Viêm tai giữa cấp', 'Acute otitis media', 'Bệnh tai mũi họng', 'Đau tai, sốt, nghe kém, có thể chảy mủ tai; hay gặp ở trẻ nhỏ sau viêm mũi họng.', 'Nhẹ đến trung bình', 'Giảm đau, hạ sốt, kháng sinh theo chỉ định, làm sạch tai; khám chuyên khoa khi chảy mủ.', 'Sưng đau sau tai, liệt mặt, đau đầu, cổ cứng, li bì.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng (Bài: Viêm tai giữa)'),
-('D50', 'Viêm thanh quản cấp', 'Acute laryngitis', 'Bệnh tai mũi họng', 'Khàn tiếng, ho; ở trẻ nhỏ có thể ho ông ổng, thở rít, khó thở thanh quản.', 'Nhẹ ở người lớn; trẻ nhỏ có thể khó thở nguy hiểm', 'Nghỉ nói, giữ ấm, giảm triệu chứng; trẻ có khó thở thanh quản cần đến cơ sở y tế ngay.', 'Thở rít khi nằm yên, rút lõm lồng ngực, tím tái.', 'Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng (Bài: Viêm thanh quản)'),
-('D51', 'Viêm tiểu phế quản cấp', 'Acute bronchiolitis', 'Bệnh hô hấp trẻ em', 'Gặp ở trẻ dưới 2 tuổi: khởi đầu viêm long đường hô hấp trên, sau đó ho, khò khè, thở nhanh, có thể rút lõm lồng ngực.', 'Trung bình; nặng ở trẻ nhỏ dưới 3 tháng, sinh non, bệnh tim phổi', 'Thông thoáng mũi, đảm bảo dinh dưỡng và nước; thở oxy, nhập viện khi có dấu hiệu nặng.', 'Rút lõm lồng ngực, tím tái, cơn ngừng thở, bỏ bú.', 'Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em (Bài: Viêm tiểu phế quản)'),
-('D52', 'Tiêu chảy cấp ở trẻ em', 'Acute diarrhea in children', 'Bệnh tiêu hóa trẻ em', 'Đi ngoài phân lỏng từ 3 lần/ngày trở lên, kéo dài dưới 14 ngày; cần đánh giá mức độ mất nước.', 'Nhẹ đến nặng tùy mức độ mất nước', 'Bù nước bằng ORS theo phác đồ mất nước, tiếp tục cho ăn/bú, bổ sung kẽm; đưa đến cơ sở y tế khi có dấu hiệu nặng.', 'Li bì, mắt trũng, uống kém hoặc không uống được, nôn tất cả, phân có máu.', 'Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em (Bài: Tiêu chảy cấp)'),
-('D53', 'Trào ngược dạ dày thực quản ở trẻ em', 'Gastroesophageal reflux in children', 'Bệnh tiêu hóa trẻ em', 'Trẻ hay nôn trớ sau ăn/bú, quấy khóc, ưỡn người khi bú; phần lớn là sinh lý và tự cải thiện theo tuổi.', 'Nhẹ; cần phân biệt với bệnh lý gây nôn khác', 'Điều chỉnh cách cho ăn, tư thế sau bú; dùng thuốc khi có chỉ định của bác sĩ.', 'Nôn ra máu hoặc dịch xanh, chậm tăng cân, khó thở, sặc.', 'Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em (Bài: Trào ngược dạ dày thực quản)'),
-('D54', 'Bệnh sán lá gan lớn', 'Fascioliasis', 'Bệnh ký sinh trùng', 'Liên quan ăn rau sống mọc dưới nước; đau hạ sườn phải, sốt, rối loạn tiêu hóa, có thể vàng da; bạch cầu ái toan tăng, chẩn đoán huyết thanh, siêu âm gan.', 'Trung bình (áp xe gan, tổn thương đường mật)', 'Điều trị thuốc đặc hiệu theo hướng dẫn (triclabendazol), không ăn rau sống mọc dưới nước.', 'Sốt cao, đau hạ sườn phải dữ dội, vàng da tăng.', 'Quyết định 1203/QĐ-BYT năm 2022 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh sán lá gan lớn'),
-('D55', 'Vảy nến', 'Psoriasis', 'Bệnh da mạn tính', 'Mảng đỏ ranh giới rõ, phủ vảy trắng dày dễ bong, hay ở khuỷu, gối, da đầu; có thể kèm viêm khớp vảy nến.', 'Mạn tính, tái phát', 'Thuốc bôi tại chỗ, quang trị liệu, thuốc toàn thân/sinh học theo mức độ và chỉ định.', 'Đỏ da toàn thân, mụn mủ lan rộng, sốt.', 'Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Vảy nến)'),
-('D56', 'Loãng xương', 'Osteoporosis', 'Bệnh xương chuyển hóa', 'Thường không triệu chứng đến khi gãy xương; gù lưng, giảm chiều cao, gãy xương sau chấn thương nhẹ; xác định bằng đo mật độ xương.', 'Mạn tính; gãy xương gây tàn phế', 'Bổ sung calci, vitamin D, vận động, phòng ngã; thuốc chống hủy xương theo chỉ định.', 'Đau lưng dữ dội đột ngột (lún xẹp đốt sống), gãy xương.', 'Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Loãng xương)');
-
-INSERT INTO tap_luat (ma_luat, ten_luat, ma_benh_ket_luan, he_so_tin_cay_luat, mo_ta) VALUES
-('R48', 'Sốt xuất huyết có dấu hiệu cảnh báo (đau bụng, nôn)', 'D01', 0.80, 'Sốt cao + Đau bụng + Nôn nhiều | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)'),
-('R49', 'Sốt xuất huyết có xuất huyết dưới da', 'D01', 0.85, 'Sốt cao + Xuất huyết dưới da | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)'),
-('R50', 'Sốt xuất huyết có xuất huyết niêm mạc', 'D01', 0.85, 'Sốt cao + Chảy máu chân răng/mũi | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)'),
-('R51', 'Cúm mùa với sốt, đau cơ, ho', 'D02', 0.75, 'Sốt cao + Đau mỏi cơ + Ho khan | Căn cứ: QĐ 1840/QĐ-BYT (03/06/2025)'),
-('R52', 'Cúm mùa với đau đầu, đau cơ, đau họng', 'D02', 0.80, 'Sốt cao + Đau đầu + Đau cơ + Đau họng | Căn cứ: QĐ 1840/QĐ-BYT (03/06/2025)'),
-('R53', 'COVID-19 với mất khứu giác và đau họng', 'D03', 0.75, 'Mất khứu giác/vị giác + Đau họng | Căn cứ: QĐ 2671/QĐ-BYT (26/06/2023)'),
-('R54', 'Sởi giai đoạn toàn phát (ban + viêm kết mạc)', 'D04', 0.85, 'Phát ban dạng sởi + Viêm kết mạc | Căn cứ: QĐ 1019/QĐ-BYT (26/03/2025)'),
-('R55', 'Sởi giai đoạn viêm long', 'D04', 0.75, 'Sốt + Ho + Chảy mũi + Viêm kết mạc | Căn cứ: QĐ 1019/QĐ-BYT (26/03/2025)'),
-('R56', 'Tay chân miệng qua ban bọng nước đặc trưng', 'D05', 0.85, 'Ban bọng nước tay - chân - miệng | Căn cứ: QĐ 292/QĐ-BYT (2024)'),
-('R57', 'Tay chân miệng có dấu hiệu thần kinh', 'D05', 0.90, 'Ban bọng nước + Rối loạn ý thức | Căn cứ: QĐ 292/QĐ-BYT (2024)'),
-('R58', 'Sốt rét có vàng da', 'D06', 0.85, 'Sốt + Rét run + Vàng da | Căn cứ: QĐ 3377/QĐ-BYT (30/08/2023)'),
-('R59', 'Sốt rét có rối loạn ý thức (nghi ác tính)', 'D06', 0.85, 'Sốt + Rét run + Rối loạn ý thức | Căn cứ: QĐ 3377/QĐ-BYT (30/08/2023)'),
-('R60', 'Viêm họng cấp đơn thuần', 'D07', 0.70, 'Đau họng + Sốt nhẹ/vừa | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015)'),
-('R61', 'Viêm họng - amidan có hạch góc hàm', 'D07', 0.70, 'Đau họng + Nổi hạch | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015)'),
-('R62', 'Thương hàn có đau bụng', 'D09', 0.70, 'Sốt kéo dài + Mệt + Đau bụng | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thương hàn'),
-('R63', 'Tả có mất nước', 'D10', 0.95, 'Phân nước vo gạo + Mất nước | Căn cứ: QĐ 4178/QĐ-BYT (31/10/2007)'),
-('R64', 'Nghi bạch hầu qua giả mạc', 'D11', 0.85, 'Giả mạc trắng xám ở họng | Căn cứ: QĐ 2957/QĐ-BYT (10/07/2020)'),
-('R65', 'Nghi mpox qua ban đặc trưng', 'D12', 0.70, 'Ban tiến triển dát - sẩn - mụn nước - mụn mủ - vảy | Căn cứ: QĐ 465/QĐ-BYT (29/02/2024)'),
-('R66', 'Nghi lao: ho kéo dài và sụt cân', 'D13', 0.75, 'Ho từ 2 tuần + Sụt cân | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024)'),
-('R67', 'Nghi lao: ho ra máu và sốt về chiều', 'D13', 0.75, 'Ho ra máu + Sốt nhẹ về chiều | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024)'),
-('R68', 'Nghi lao: ho kéo dài và sốt về chiều', 'D13', 0.75, 'Ho từ 2 tuần + Sốt nhẹ về chiều, mồ hôi đêm | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024)'),
-('R69', 'Viêm phổi cộng đồng có sốt cao, đau ngực', 'D14', 0.80, 'Sốt cao + Ho đờm + Đau ngực | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)'),
-('R70', 'Viêm phổi cộng đồng có khó thở và ran phổi', 'D14', 0.90, 'Ho đờm + Ran nổ + Khó thở | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)'),
-('R71', 'Sốt mò qua vết loét đặc trưng', 'D15', 0.80, 'Vết loét đóng vảy đen | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò'),
-('R72', 'Sốt mò có vết loét và hạch', 'D15', 0.90, 'Vết loét + Hạch gần vết loét | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò'),
-('R73', 'Lỵ trực khuẩn có sốt', 'D16', 0.80, 'Phân nhầy máu + Sốt cao | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn'),
-('R74', 'Hội chứng lỵ đầy đủ kèm sốt', 'D16', 0.92, 'Đau quặn, mót rặn + Phân nhầy máu + Sốt | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn'),
-('R75', 'Uốn ván: cứng hàm sau vết thương', 'D17', 0.90, 'Cứng hàm + Có vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh uốn ván'),
-('R76', 'Uốn ván toàn thân', 'D17', 0.95, 'Cứng hàm + Co cứng, co giật khi kích thích | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh uốn ván'),
-('R77', 'Uốn ván: co cứng cơ sau vết thương', 'D17', 0.80, 'Co cứng toàn thân + Có vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh uốn ván'),
-('R78', 'Viêm màng não: hội chứng màng não điển hình', 'D18', 0.90, 'Sốt + Đau đầu + Cổ cứng | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn'),
-('R79', 'Viêm màng não có rối loạn ý thức', 'D18', 0.95, 'Sốt + Cổ cứng + Rối loạn ý thức | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn'),
-('R80', 'Viêm màng não có co giật', 'D18', 0.85, 'Cổ cứng + Co giật | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn'),
-('R81', 'Nghi nhiễm trùng thần kinh (sốt, đau đầu, nôn, li bì)', 'D18', 0.60, 'Sốt + Đau đầu + Nôn + Rối loạn ý thức | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn'),
-('R82', 'Viêm não HSV: sốt và thay đổi hành vi', 'D19', 0.80, 'Sốt + Thay đổi hành vi, rối loạn ngôn ngữ | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm não do vi rút Herpes simplex'),
-('R83', 'Viêm não HSV: rối loạn hành vi kèm co giật', 'D19', 0.80, 'Thay đổi hành vi + Co giật | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm não do vi rút Herpes simplex'),
-('R84', 'Viêm não: sốt, co giật, rối loạn ý thức', 'D19', 0.70, 'Sốt + Rối loạn ý thức + Co giật | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm não do vi rút Herpes simplex'),
-('R85', 'Nhiễm khuẩn huyết có sốc', 'D20', 0.85, 'Sốt cao + Rét run + Dấu hiệu sốc | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết'),
-('R86', 'Nhiễm khuẩn huyết có rối loạn ý thức', 'D20', 0.85, 'Sốt + Rối loạn ý thức + Sốc | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết'),
-('R87', 'Nghi nhiễm khuẩn huyết (sốt, rét run, thở nhanh)', 'D20', 0.60, 'Sốt cao + Rét run + Thở nhanh | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết'),
-('R88', 'Nhiễm khuẩn huyết từ ổ nhiễm trùng da', 'D20', 0.75, 'Sốt cao + Rét run + Có ổ nhiễm trùng/vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết'),
-('R89', 'Viêm mô tế bào có sốt', 'D21', 0.85, 'Da sưng nóng đỏ đau lan tỏa + Sốt | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh nhiễm trùng ở da và mô mềm'),
-('R90', 'Viêm mô tế bào sau vết thương', 'D21', 0.80, 'Da sưng nóng đỏ đau + Có vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh nhiễm trùng ở da và mô mềm'),
-('R91', 'Nghi viêm mô tế bào', 'D21', 0.60, 'Da sưng nóng đỏ đau lan tỏa | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh nhiễm trùng ở da và mô mềm'),
-('R92', 'Nhiễm vi rút viêm gan B (HBsAg dương tính)', 'D22', 0.95, 'HBsAg dương tính | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)'),
-('R93', 'Viêm gan B có vàng da', 'D22', 0.97, 'HBsAg dương tính + Vàng da | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)'),
-('R94', 'Viêm gan B có triệu chứng gan', 'D22', 0.97, 'HBsAg dương tính + Đau hạ sườn phải + Mệt mỏi | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)'),
-('R95', 'Nghi viêm gan vi rút lây qua đường máu', 'D22', 0.50, 'Vàng da + Nước tiểu sẫm + Có yếu tố nguy cơ | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)'),
-('R96', 'Nhiễm vi rút viêm gan C (Anti-HCV dương tính)', 'D23', 0.90, 'Anti-HCV dương tính | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)'),
-('R97', 'Viêm gan C có yếu tố nguy cơ', 'D23', 0.95, 'Anti-HCV dương tính + Có yếu tố nguy cơ | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)'),
-('R98', 'Viêm gan C có vàng da', 'D23', 0.92, 'Anti-HCV dương tính + Vàng da | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)'),
-('R99', 'Nghi viêm gan C (vàng da + nguy cơ đường máu)', 'D23', 0.45, 'Vàng da + Nước tiểu sẫm + Có yếu tố nguy cơ | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)'),
-('R100', 'Nghi AIDS: sốt và tiêu chảy kéo dài, sụt cân', 'D24', 0.70, 'Sốt >1 tháng + Tiêu chảy >1 tháng + Sụt cân | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)'),
-('R101', 'Nghi nhiễm HIV: nấm miệng, sụt cân, có nguy cơ', 'D24', 0.75, 'Nấm miệng + Sụt cân + Có hành vi nguy cơ | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)'),
-('R102', 'Nghi nhiễm HIV: hạch, sốt kéo dài, có nguy cơ', 'D24', 0.60, 'Nổi hạch + Sốt kéo dài + Có hành vi nguy cơ | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)'),
-('R103', 'Nghi nhiễm HIV: nấm miệng và tiêu chảy kéo dài', 'D24', 0.75, 'Nấm miệng + Tiêu chảy kéo dài | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)'),
-('R104', 'Sán lá gan nhỏ: ăn gỏi cá + đau hạ sườn phải', 'D25', 0.75, 'Ăn gỏi cá + Đau hạ sườn phải | Căn cứ: QĐ 1172/QĐ-BYT (13/05/2022)'),
-('R105', 'Sán lá gan nhỏ có vàng da', 'D25', 0.80, 'Ăn gỏi cá + Đau hạ sườn phải + Vàng da | Căn cứ: QĐ 1172/QĐ-BYT (13/05/2022)'),
-('R106', 'Nghi sán lá gan nhỏ (rối loạn tiêu hóa)', 'D25', 0.60, 'Ăn gỏi cá + Đau bụng + Mệt mỏi | Căn cứ: QĐ 1172/QĐ-BYT (13/05/2022)'),
-('R107', 'Sán lá gan lớn: ăn rau sống + đau hạ sườn phải', 'D54', 0.75, 'Ăn rau sống mọc dưới nước + Đau hạ sườn phải | Căn cứ: QĐ 1203/QĐ-BYT (2022)'),
-('R108', 'Sán lá gan lớn có sốt', 'D54', 0.85, 'Ăn rau sống + Đau hạ sườn phải + Sốt | Căn cứ: QĐ 1203/QĐ-BYT (2022)'),
-('R109', 'Nghi sán lá gan lớn (đau bụng, sụt cân)', 'D54', 0.60, 'Ăn rau sống + Đau bụng + Sụt cân | Căn cứ: QĐ 1203/QĐ-BYT (2022)'),
-('R110', 'Whitmore: sốt + áp xe nhiều nơi ở người có nguy cơ', 'D26', 0.85, 'Sốt + Áp xe nhiều nơi + Tiếp xúc đất bùn/ĐTĐ | Căn cứ: QĐ 6101/QĐ-BYT (2019)'),
-('R111', 'Whitmore thể phổi ở người có nguy cơ', 'D26', 0.60, 'Sốt + Ran phổi + Tiếp xúc đất bùn/ĐTĐ | Căn cứ: QĐ 6101/QĐ-BYT (2019)'),
-('R112', 'Nghi Whitmore: áp xe nhiều nơi', 'D26', 0.75, 'Áp xe nhiều nơi + Có yếu tố nguy cơ | Căn cứ: QĐ 6101/QĐ-BYT (2019)'),
-('R113', 'Đái tháo đường: tiêu chuẩn xét nghiệm', 'D27', 0.95, 'Glucose lúc đói ≥ 7,0 mmol/L hoặc HbA1c ≥ 6,5% | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)'),
-('R114', 'Đái tháo đường có triệu chứng tăng đường huyết', 'D27', 0.98, 'Uống nhiều, tiểu nhiều + Xét nghiệm đạt ngưỡng | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)'),
-('R115', 'Nghi đái tháo đường (khát, tiểu nhiều, sụt cân)', 'D27', 0.70, 'Uống nhiều, tiểu nhiều + Sụt cân | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)'),
-('R116', 'Nghi đái tháo đường (khát, tiểu nhiều, mệt mỏi)', 'D27', 0.65, 'Uống nhiều, tiểu nhiều + Mệt mỏi | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)'),
-('R117', 'Tăng huyết áp: tiêu chuẩn đo', 'D28', 0.95, 'Huyết áp ≥ 140/90 mmHg qua nhiều lần đo | Căn cứ: QĐ 3192/QĐ-BYT (31/08/2010)'),
-('R118', 'Tăng huyết áp có triệu chứng', 'D28', 0.97, 'Huyết áp ≥ 140/90 + Đau đầu chẩm, chóng mặt | Căn cứ: QĐ 3192/QĐ-BYT (31/08/2010)'),
-('R119', 'Tăng huyết áp kèm hồi hộp', 'D28', 0.96, 'Huyết áp ≥ 140/90 + Tim đập nhanh | Căn cứ: QĐ 3192/QĐ-BYT (31/08/2010)'),
-('R120', 'Đột quỵ: liệt nửa người + méo miệng, nói khó', 'D29', 0.90, 'Yếu liệt nửa người + Méo miệng, nói khó đột ngột | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)'),
-('R121', 'Đột quỵ: liệt nửa người + rối loạn ý thức', 'D29', 0.85, 'Yếu liệt nửa người + Rối loạn ý thức | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)'),
-('R122', 'Nghi đột quỵ xuất huyết: đau đầu đột ngột, nôn, rối loạn ý thức', 'D29', 0.80, 'Đau đầu dữ dội đột ngột + Rối loạn ý thức + Nôn | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)'),
-('R123', 'Đột quỵ ở người tăng huyết áp', 'D29', 0.80, 'Yếu liệt nửa người + Tăng huyết áp | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)'),
-('R124', 'Nghi đột quỵ: méo miệng ở người tăng huyết áp', 'D29', 0.70, 'Méo miệng, nói khó + Tăng huyết áp | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)'),
-('R125', 'Basedow: cường giáp + bướu giáp', 'D34', 0.90, 'Run tay, sợ nóng + Tim nhanh + Bướu giáp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow'),
-('R126', 'Basedow: bướu giáp + lồi mắt', 'D34', 0.90, 'Bướu giáp + Lồi mắt | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow'),
-('R127', 'Nghi cường giáp: tim nhanh, run tay, sụt cân', 'D34', 0.75, 'Run tay, ra mồ hôi + Tim nhanh + Sụt cân | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow'),
-('R128', 'Basedow: lồi mắt + triệu chứng cường giáp', 'D34', 0.85, 'Lồi mắt + Run tay, sợ nóng | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow'),
-('R129', 'Suy giáp: chậm chạp + phù niêm', 'D35', 0.85, 'Sợ lạnh, da khô, chậm chạp + Phù niêm | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp'),
-('R130', 'Suy giáp có bướu giáp', 'D35', 0.70, 'Sợ lạnh, chậm chạp + Bướu giáp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp'),
-('R131', 'Suy giáp điển hình', 'D35', 0.90, 'Phù niêm + Mệt mỏi + Sợ lạnh, chậm chạp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp'),
-('R132', 'Nghi suy giáp: phù niêm + bướu giáp', 'D35', 0.75, 'Phù niêm + Bướu giáp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp'),
-('R133', 'Hen phế quản: khò khè thay đổi theo thời điểm', 'D30', 0.85, 'Khò khè từng cơn + Nặng về đêm/khi tiếp xúc yếu tố khởi phát | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)'),
-('R134', 'Cơn hen: khò khè, khó thở', 'D30', 0.90, 'Khò khè + Khó thở + Thay đổi theo thời điểm | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)'),
-('R135', 'Hen phế quản ở người cơ địa dị ứng', 'D30', 0.70, 'Khò khè + Tiền sử dị ứng | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)'),
-('R136', 'Nghi hen: khò khè và khó thở', 'D30', 0.70, 'Khò khè + Khó thở | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)'),
-('R137', 'COPD: khó thở mạn + ho kéo dài ở người hút thuốc', 'D31', 0.85, 'Hút thuốc/khói bụi + Khó thở mạn + Ho kéo dài | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)'),
-('R138', 'COPD: khó thở mạn + khạc đờm ở người hút thuốc', 'D31', 0.80, 'Hút thuốc/khói bụi + Khó thở mạn + Ho đờm | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)'),
-('R139', 'COPD: khó thở mạn + khò khè ở người hút thuốc', 'D31', 0.75, 'Hút thuốc/khói bụi + Khó thở mạn + Khò khè | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)'),
-('R140', 'Nghi COPD (không rõ yếu tố nguy cơ)', 'D31', 0.65, 'Khó thở mạn + Ho đờm + Ho kéo dài | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)'),
-('R141', 'Giãn phế quản: đờm mủ kéo dài', 'D32', 0.80, 'Khạc đờm mủ nhiều + Ho kéo dài | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Giãn phế quản'),
-('R142', 'Giãn phế quản có ho ra máu', 'D32', 0.85, 'Khạc đờm mủ + Ho ra máu | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Giãn phế quản'),
-('R143', 'Giãn phế quản có ran phổi', 'D32', 0.70, 'Khạc đờm mủ + Ran phổi | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Giãn phế quản'),
-('R144', 'Tràn dịch màng phổi: 3 giảm + đau ngực', 'D33', 0.85, 'Hội chứng 3 giảm + Đau ngực | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi'),
-('R145', 'Tràn dịch màng phổi: 3 giảm + khó thở', 'D33', 0.80, 'Hội chứng 3 giảm + Khó thở | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi'),
-('R146', 'Nghi tràn dịch màng phổi', 'D33', 0.70, 'Hội chứng 3 giảm khi khám phổi | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi'),
-('R147', 'Tràn dịch màng phổi có sốt (nghi nhiễm khuẩn)', 'D33', 0.85, 'Hội chứng 3 giảm + Sốt + Đau ngực | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi'),
-('R148', 'Gút: cơn viêm khớp cấp điển hình', 'D36', 0.75, 'Sưng nóng đỏ đau dữ dội một khớp, khởi phát đột ngột | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút'),
-('R149', 'Gút: viêm khớp cấp + acid uric tăng', 'D36', 0.90, 'Viêm khớp cấp + Acid uric máu tăng | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút'),
-('R150', 'Gút mạn có hạt tophi', 'D36', 0.90, 'Hạt tophi | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút'),
-('R151', 'Gút: hạt tophi + acid uric tăng', 'D36', 0.95, 'Hạt tophi + Acid uric máu tăng | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút'),
-('R152', 'Viêm khớp dạng thấp điển hình', 'D37', 0.90, 'Cứng khớp buổi sáng > 1 giờ + Viêm nhiều khớp nhỏ đối xứng | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Viêm khớp dạng thấp'),
-('R153', 'Nghi viêm khớp dạng thấp', 'D37', 0.70, 'Viêm nhiều khớp nhỏ đối xứng > 6 tuần | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Viêm khớp dạng thấp'),
-('R154', 'Viêm khớp dạng thấp có biểu hiện toàn thân', 'D37', 0.92, 'Cứng khớp sáng + Viêm khớp nhỏ đối xứng + Mệt mỏi | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Viêm khớp dạng thấp'),
-('R155', 'Thoái hóa khớp gối: đau cơ học + lục khục', 'D38', 0.85, 'Đau gối kiểu cơ học + Lục khục | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Thoái hóa khớp gối'),
-('R156', 'Thoái hóa khớp gối ở người lớn tuổi', 'D38', 0.75, 'Đau gối kiểu cơ học + Tuổi > 50 | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Thoái hóa khớp gối'),
-('R157', 'Thoái hóa khớp gối điển hình', 'D38', 0.90, 'Đau gối cơ học + Lục khục + Tuổi > 50 | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Thoái hóa khớp gối'),
-('R158', 'Loãng xương: gù lưng/gãy xương ở người lớn tuổi', 'D56', 0.85, 'Gù lưng, gãy xương do chấn thương nhẹ + Tuổi > 50/mãn kinh | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương'),
-('R159', 'Nghi loãng xương', 'D56', 0.70, 'Gù lưng, giảm chiều cao, gãy xương do chấn thương nhẹ | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương'),
-('R160', 'Loãng xương có đau lưng', 'D56', 0.80, 'Gù lưng/gãy xương + Đau lưng mạn | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương'),
-('R161', 'Gợi ý loãng xương: đau lưng mạn ở người lớn tuổi', 'D56', 0.40, 'Đau lưng mạn + Tuổi > 50/mãn kinh | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương'),
-('R162', 'Zona điển hình', 'D39', 0.95, 'Mụn nước thành chùm theo dải + Đau rát theo thần kinh | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Zona'),
-('R163', 'Zona qua tổn thương da', 'D39', 0.85, 'Mụn nước thành chùm phân bố thành dải một bên | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Zona'),
-('R164', 'Ghẻ: ngứa đêm + tổn thương đặc hiệu', 'D40', 0.90, 'Ngứa về đêm + Mụn nước, đường hang ở kẽ | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ'),
-('R165', 'Ghẻ: ngứa đêm + yếu tố lây trong gia đình', 'D40', 0.75, 'Ngứa về đêm + Nhiều người cùng ngứa | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ'),
-('R166', 'Ghẻ: tổn thương đặc hiệu + lây trong gia đình', 'D40', 0.90, 'Mụn nước, đường hang + Nhiều người cùng ngứa | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ'),
-('R167', 'Ghẻ điển hình', 'D40', 0.97, 'Ngứa đêm + Tổn thương đặc hiệu + Nhiều người cùng ngứa | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ'),
-('R168', 'Chốc qua vảy tiết vàng mật ong', 'D41', 0.85, 'Bọng nước nông, vảy tiết vàng mật ong | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Chốc'),
-('R169', 'Chốc có sốt', 'D41', 0.88, 'Vảy tiết vàng mật ong + Sốt nhẹ | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Chốc'),
-('R170', 'Mày đay cấp', 'D42', 0.90, 'Sẩn phù ngứa xuất hiện và mất nhanh | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Mày đay'),
-('R171', 'Mày đay kèm phù mạch', 'D42', 0.90, 'Sẩn phù + Phù môi, mi mắt | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Mày đay'),
-('R172', 'Mày đay ngứa nhiều', 'D42', 0.85, 'Sẩn phù + Ngứa dữ dội | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Mày đay'),
-('R173', 'Viêm da cơ địa trên nền dị ứng', 'D43', 0.90, 'Mảng chàm tái phát ở nếp gấp + Tiền sử dị ứng | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Viêm da cơ địa'),
-('R174', 'Nghi viêm da cơ địa', 'D43', 0.75, 'Da khô, mảng chàm ngứa tái phát | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Viêm da cơ địa'),
-('R175', 'Vảy nến thể mảng', 'D55', 0.90, 'Mảng đỏ ranh giới rõ phủ vảy trắng dày | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Vảy nến'),
-('R176', 'Vảy nến có tổn thương khớp', 'D55', 0.85, 'Mảng vảy nến + Cứng khớp buổi sáng | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Vảy nến'),
-('R177', 'Viêm thận bể thận cấp điển hình', 'D44', 0.90, 'Sốt cao + Đau hông lưng + Tiểu buốt rắt | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp'),
-('R178', 'Viêm thận bể thận: rét run, đau hông lưng, nước tiểu đục', 'D44', 0.85, 'Rét run + Đau hông lưng + Nước tiểu đục | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp'),
-('R179', 'Viêm thận bể thận: sốt rét run + đau hông lưng', 'D44', 0.85, 'Sốt cao + Rét run + Đau hông lưng | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp'),
-('R180', 'Nghi nhiễm khuẩn tiết niệu', 'D44', 0.55, 'Tiểu buốt rắt + Nước tiểu đục | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp'),
-('R181', 'Hội chứng thận hư: phù + protein niệu', 'D45', 0.95, 'Phù toàn thân + Protein niệu ≥ 3,5 g/24 giờ | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành'),
-('R182', 'Hội chứng thận hư đầy đủ', 'D45', 0.97, 'Phù + Protein niệu nhiều + Tiểu ít | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành'),
-('R183', 'Nghi hội chứng thận hư (phù, tiểu ít)', 'D45', 0.60, 'Phù toàn thân + Tiểu ít | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành'),
-('R184', 'Protein niệu ngưỡng thận hư', 'D45', 0.80, 'Protein niệu ≥ 3,5 g/24 giờ | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành'),
-('R185', 'Viêm kết mạc: mắt đỏ + ghèn', 'D46', 0.90, 'Mắt đỏ + Nhiều ghèn | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Viêm kết mạc'),
-('R186', 'Viêm kết mạc: mắt đỏ + cộm', 'D46', 0.80, 'Mắt đỏ + Cộm như có cát | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Viêm kết mạc'),
-('R187', 'Viêm kết mạc do vi rút kèm viêm hô hấp', 'D46', 0.85, 'Mắt đỏ + Ghèn + Chảy mũi | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Viêm kết mạc'),
-('R188', 'Glôcôm cấp điển hình', 'D47', 0.95, 'Đau nhức mắt, nhìn mờ đột ngột + Nhìn đèn có quầng | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm'),
-('R189', 'Glôcôm cấp với đau đầu, nôn', 'D47', 0.80, 'Đau nhức mắt, nhìn mờ + Nôn + Đau đầu | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm'),
-('R190', 'Nghi glôcôm cấp: đau nhức mắt đỏ', 'D47', 0.70, 'Đau nhức mắt, nhìn mờ + Mắt đỏ | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm'),
-('R191', 'Glôcôm cấp: quầng xanh đỏ + nôn', 'D47', 0.75, 'Nhìn đèn có quầng + Nôn | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm'),
-('R192', 'Viêm mũi xoang cấp', 'D48', 0.85, 'Đau vùng mặt, mũi mủ + Nghẹt mũi | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm mũi xoang'),
-('R193', 'Viêm mũi xoang cấp có sốt', 'D48', 0.90, 'Đau vùng mặt, mũi mủ + Sốt + Nghẹt mũi | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm mũi xoang'),
-('R194', 'Viêm tai giữa: đau tai + sốt', 'D49', 0.75, 'Đau tai + Sốt | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa'),
-('R195', 'Viêm tai giữa có chảy mủ', 'D49', 0.90, 'Chảy mủ tai + Đau tai | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa'),
-('R196', 'Viêm tai giữa sau viêm mũi họng', 'D49', 0.70, 'Đau tai + Chảy mũi + Sốt | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa'),
-('R197', 'Nghi viêm tai giữa (chảy mủ tai)', 'D49', 0.80, 'Chảy dịch/mủ tai | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa'),
-('R198', 'Viêm thanh quản: khàn tiếng + đau họng', 'D50', 0.80, 'Khàn tiếng + Đau họng | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm thanh quản'),
-('R199', 'Viêm thanh quản có khó thở thanh quản', 'D50', 0.85, 'Ho ông ổng, thở rít + Khàn tiếng | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm thanh quản'),
-('R200', 'Viêm thanh quản cấp ở trẻ (sau viêm mũi họng)', 'D50', 0.75, 'Thở rít + Sốt + Chảy mũi | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm thanh quản'),
-('R201', 'Viêm tiểu phế quản điển hình', 'D51', 0.85, 'Trẻ < 2 tuổi + Khò khè + Viêm long hô hấp trên | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Viêm tiểu phế quản'),
-('R202', 'Viêm tiểu phế quản có rút lõm lồng ngực (nặng)', 'D51', 0.90, 'Trẻ < 2 tuổi + Khò khè + Rút lõm lồng ngực | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Viêm tiểu phế quản'),
-('R203', 'Nghi viêm tiểu phế quản', 'D51', 0.70, 'Trẻ < 2 tuổi + Thở nhanh + Ho | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Viêm tiểu phế quản'),
-('R204', 'Tiêu chảy cấp ở trẻ kèm nôn', 'D52', 0.80, 'Trẻ < 5 tuổi + Tiêu chảy + Nôn | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Tiêu chảy cấp'),
-('R205', 'Tiêu chảy cấp ở trẻ có mất nước', 'D52', 0.90, 'Trẻ < 5 tuổi + Tiêu chảy + Dấu hiệu mất nước | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Tiêu chảy cấp'),
-('R206', 'Tiêu chảy cấp ở trẻ có sốt', 'D52', 0.70, 'Trẻ < 5 tuổi + Tiêu chảy + Sốt | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Tiêu chảy cấp'),
-('R207', 'Trào ngược dạ dày thực quản ở trẻ', 'D53', 0.75, 'Nôn trớ sau ăn/bú, quấy khóc khi bú | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Trào ngược dạ dày thực quản'),
-('R208', 'Trào ngược ở trẻ nhỏ', 'D53', 0.80, 'Nôn trớ, quấy khóc khi bú + Trẻ < 5 tuổi | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Trào ngược dạ dày thực quản');
-
-INSERT INTO tien_de_luat (ma_luat, ma_trieu_chung, toan_tu_logic) VALUES
-('R48', 'S01', 'AND'),
-('R48', 'S15', 'AND'),
-('R48', 'S14', 'AND'),
-('R49', 'S01', 'AND'),
-('R49', 'S17', 'AND'),
-('R50', 'S01', 'AND'),
-('R50', 'S18', 'AND'),
-('R51', 'S01', 'AND'),
-('R51', 'S06', 'AND'),
-('R51', 'S08', 'AND'),
-('R52', 'S01', 'AND'),
-('R52', 'S04', 'AND'),
-('R52', 'S06', 'AND'),
-('R52', 'S10', 'AND'),
-('R53', 'S12', 'AND'),
-('R53', 'S10', 'AND'),
-('R54', 'S19', 'AND'),
-('R54', 'S21', 'AND'),
-('R55', 'S01', 'AND'),
-('R55', 'S08', 'AND'),
-('R55', 'S11', 'AND'),
-('R55', 'S21', 'AND'),
-('R56', 'S20', 'AND'),
-('R57', 'S20', 'AND'),
-('R57', 'S47', 'AND'),
-('R58', 'S01', 'AND'),
-('R58', 'S03', 'AND'),
-('R58', 'S98', 'AND'),
-('R59', 'S01', 'AND'),
-('R59', 'S03', 'AND'),
-('R59', 'S47', 'AND'),
-('R60', 'S10', 'AND'),
-('R60', 'S02', 'AND'),
-('R61', 'S10', 'AND'),
-('R61', 'S29', 'AND'),
-('R62', 'S23', 'AND'),
-('R62', 'S07', 'AND'),
-('R62', 'S15', 'AND'),
-('R63', 'S25', 'AND'),
-('R63', 'S26', 'AND'),
-('R64', 'S27', 'AND'),
-('R65', 'S30', 'AND'),
-('R66', 'S32', 'AND'),
-('R66', 'S34', 'AND'),
-('R67', 'S35', 'AND'),
-('R67', 'S33', 'AND'),
-('R68', 'S32', 'AND'),
-('R68', 'S33', 'AND'),
-('R69', 'S01', 'AND'),
-('R69', 'S09', 'AND'),
-('R69', 'S36', 'AND'),
-('R70', 'S09', 'AND'),
-('R70', 'S37', 'AND'),
-('R70', 'S13', 'AND'),
-('R71', 'S38', 'AND'),
-('R72', 'S38', 'AND'),
-('R72', 'S29', 'AND'),
-('R73', 'S40', 'AND'),
-('R73', 'S01', 'AND'),
-('R74', 'S39', 'AND'),
-('R74', 'S40', 'AND'),
-('R74', 'S01', 'AND'),
-('R75', 'S43', 'AND'),
-('R75', 'S45', 'AND'),
-('R76', 'S43', 'AND'),
-('R76', 'S44', 'AND'),
-('R77', 'S44', 'AND'),
-('R77', 'S45', 'AND'),
-('R78', 'S01', 'AND'),
-('R78', 'S04', 'AND'),
-('R78', 'S46', 'AND'),
-('R79', 'S01', 'AND'),
-('R79', 'S46', 'AND'),
-('R79', 'S47', 'AND'),
-('R80', 'S46', 'AND'),
-('R80', 'S48', 'AND'),
-('R81', 'S01', 'AND'),
-('R81', 'S04', 'AND'),
-('R81', 'S14', 'AND'),
-('R81', 'S47', 'AND'),
-('R82', 'S01', 'AND'),
-('R82', 'S52', 'AND'),
-('R83', 'S52', 'AND'),
-('R83', 'S48', 'AND'),
-('R84', 'S01', 'AND'),
-('R84', 'S47', 'AND'),
-('R84', 'S48', 'AND'),
-('R85', 'S01', 'AND'),
-('R85', 'S03', 'AND'),
-('R85', 'S63', 'AND'),
-('R86', 'S01', 'AND'),
-('R86', 'S47', 'AND'),
-('R86', 'S63', 'AND'),
-('R87', 'S01', 'AND'),
-('R87', 'S03', 'AND'),
-('R87', 'S13', 'AND'),
-('R88', 'S01', 'AND'),
-('R88', 'S03', 'AND'),
-('R88', 'S45', 'AND'),
-('R89', 'S121', 'AND'),
-('R89', 'S01', 'AND'),
-('R90', 'S121', 'AND'),
-('R90', 'S45', 'AND'),
-('R91', 'S121', 'AND'),
-('R92', 'S102', 'AND'),
-('R93', 'S102', 'AND'),
-('R93', 'S98', 'AND'),
-('R94', 'S102', 'AND'),
-('R94', 'S99', 'AND'),
-('R94', 'S07', 'AND'),
-('R95', 'S98', 'AND'),
-('R95', 'S100', 'AND'),
-('R95', 'S101', 'AND'),
-('R96', 'S103', 'AND'),
-('R97', 'S103', 'AND'),
-('R97', 'S101', 'AND'),
-('R98', 'S103', 'AND'),
-('R98', 'S98', 'AND'),
-('R99', 'S98', 'AND'),
-('R99', 'S100', 'AND'),
-('R99', 'S101', 'AND'),
-('R100', 'S109', 'AND'),
-('R100', 'S108', 'AND'),
-('R100', 'S34', 'AND'),
-('R101', 'S107', 'AND'),
-('R101', 'S34', 'AND'),
-('R101', 'S101', 'AND'),
-('R102', 'S29', 'AND'),
-('R102', 'S109', 'AND'),
-('R102', 'S101', 'AND'),
-('R103', 'S107', 'AND'),
-('R103', 'S108', 'AND'),
-('R104', 'S104', 'AND'),
-('R104', 'S99', 'AND'),
-('R105', 'S104', 'AND'),
-('R105', 'S99', 'AND'),
-('R105', 'S98', 'AND'),
-('R106', 'S104', 'AND'),
-('R106', 'S15', 'AND'),
-('R106', 'S07', 'AND'),
-('R107', 'S105', 'AND'),
-('R107', 'S99', 'AND'),
-('R108', 'S105', 'AND'),
-('R108', 'S99', 'AND'),
-('R108', 'S01', 'AND'),
-('R109', 'S105', 'AND'),
-('R109', 'S15', 'AND'),
-('R109', 'S34', 'AND'),
-('R110', 'S01', 'AND'),
-('R110', 'S122', 'AND'),
-('R110', 'S123', 'AND'),
-('R111', 'S01', 'AND'),
-('R111', 'S37', 'AND'),
-('R111', 'S123', 'AND'),
-('R112', 'S122', 'AND'),
-('R112', 'S123', 'AND'),
-('R113', 'S56', 'AND'),
-('R114', 'S55', 'AND'),
-('R114', 'S56', 'AND'),
-('R115', 'S55', 'AND'),
-('R115', 'S34', 'AND'),
-('R116', 'S55', 'AND'),
-('R116', 'S07', 'AND'),
-('R117', 'S53', 'AND'),
-('R118', 'S53', 'AND'),
-('R118', 'S54', 'AND'),
-('R119', 'S53', 'AND'),
-('R119', 'S57', 'AND'),
-('R120', 'S49', 'AND'),
-('R120', 'S50', 'AND'),
-('R121', 'S49', 'AND'),
-('R121', 'S47', 'AND'),
-('R122', 'S51', 'AND'),
-('R122', 'S47', 'AND'),
-('R122', 'S14', 'AND'),
-('R123', 'S49', 'AND'),
-('R123', 'S53', 'AND'),
-('R124', 'S50', 'AND'),
-('R124', 'S53', 'AND'),
-('R125', 'S58', 'AND'),
-('R125', 'S57', 'AND'),
-('R125', 'S59', 'AND'),
-('R126', 'S59', 'AND'),
-('R126', 'S60', 'AND'),
-('R127', 'S58', 'AND'),
-('R127', 'S57', 'AND'),
-('R127', 'S34', 'AND'),
-('R128', 'S60', 'AND'),
-('R128', 'S58', 'AND'),
-('R129', 'S61', 'AND'),
-('R129', 'S62', 'AND'),
-('R130', 'S61', 'AND'),
-('R130', 'S59', 'AND'),
-('R131', 'S62', 'AND'),
-('R131', 'S07', 'AND'),
-('R131', 'S61', 'AND'),
-('R132', 'S62', 'AND'),
-('R132', 'S59', 'AND'),
-('R133', 'S90', 'AND'),
-('R133', 'S91', 'AND'),
-('R134', 'S90', 'AND'),
-('R134', 'S13', 'AND'),
-('R134', 'S91', 'AND'),
-('R135', 'S90', 'AND'),
-('R135', 'S119', 'AND'),
-('R136', 'S90', 'AND'),
-('R136', 'S13', 'AND'),
-('R137', 'S92', 'AND'),
-('R137', 'S93', 'AND'),
-('R137', 'S32', 'AND'),
-('R138', 'S92', 'AND'),
-('R138', 'S93', 'AND'),
-('R138', 'S09', 'AND'),
-('R139', 'S92', 'AND'),
-('R139', 'S93', 'AND'),
-('R139', 'S90', 'AND'),
-('R140', 'S93', 'AND'),
-('R140', 'S09', 'AND'),
-('R140', 'S32', 'AND'),
-('R141', 'S94', 'AND'),
-('R141', 'S32', 'AND'),
-('R142', 'S94', 'AND'),
-('R142', 'S35', 'AND'),
-('R143', 'S94', 'AND'),
-('R143', 'S37', 'AND'),
-('R144', 'S95', 'AND'),
-('R144', 'S36', 'AND'),
-('R145', 'S95', 'AND'),
-('R145', 'S13', 'AND'),
-('R146', 'S95', 'AND'),
-('R147', 'S95', 'AND'),
-('R147', 'S01', 'AND'),
-('R147', 'S36', 'AND'),
-('R148', 'S65', 'AND'),
-('R149', 'S65', 'AND'),
-('R149', 'S67', 'AND'),
-('R150', 'S66', 'AND'),
-('R151', 'S66', 'AND'),
-('R151', 'S67', 'AND'),
-('R152', 'S68', 'AND'),
-('R152', 'S69', 'AND'),
-('R153', 'S69', 'AND'),
-('R154', 'S68', 'AND'),
-('R154', 'S69', 'AND'),
-('R154', 'S07', 'AND'),
-('R155', 'S70', 'AND'),
-('R155', 'S71', 'AND'),
-('R156', 'S70', 'AND'),
-('R156', 'S72', 'AND'),
-('R157', 'S70', 'AND'),
-('R157', 'S71', 'AND'),
-('R157', 'S72', 'AND'),
-('R158', 'S73', 'AND'),
-('R158', 'S72', 'AND'),
-('R159', 'S73', 'AND'),
-('R160', 'S73', 'AND'),
-('R160', 'S74', 'AND'),
-('R161', 'S74', 'AND'),
-('R161', 'S72', 'AND'),
-('R162', 'S110', 'AND'),
-('R162', 'S111', 'AND'),
-('R163', 'S110', 'AND'),
-('R164', 'S112', 'AND'),
-('R164', 'S113', 'AND'),
-('R165', 'S112', 'AND'),
-('R165', 'S114', 'AND'),
-('R166', 'S113', 'AND'),
-('R166', 'S114', 'AND'),
-('R167', 'S112', 'AND'),
-('R167', 'S113', 'AND'),
-('R167', 'S114', 'AND'),
-('R168', 'S115', 'AND'),
-('R169', 'S115', 'AND'),
-('R169', 'S02', 'AND'),
-('R170', 'S116', 'AND'),
-('R171', 'S116', 'AND'),
-('R171', 'S117', 'AND'),
-('R172', 'S116', 'AND'),
-('R172', 'S112', 'AND'),
-('R173', 'S118', 'AND'),
-('R173', 'S119', 'AND'),
-('R174', 'S118', 'AND'),
-('R175', 'S120', 'AND'),
-('R176', 'S120', 'AND'),
-('R176', 'S68', 'AND'),
-('R177', 'S01', 'AND'),
-('R177', 'S76', 'AND'),
-('R177', 'S75', 'AND'),
-('R178', 'S03', 'AND'),
-('R178', 'S76', 'AND'),
-('R178', 'S77', 'AND'),
-('R179', 'S01', 'AND'),
-('R179', 'S03', 'AND'),
-('R179', 'S76', 'AND'),
-('R180', 'S75', 'AND'),
-('R180', 'S77', 'AND'),
-('R181', 'S78', 'AND'),
-('R181', 'S79', 'AND'),
-('R182', 'S78', 'AND'),
-('R182', 'S79', 'AND'),
-('R182', 'S80', 'AND'),
-('R183', 'S78', 'AND'),
-('R183', 'S80', 'AND'),
-('R184', 'S79', 'AND'),
-('R185', 'S21', 'AND'),
-('R185', 'S81', 'AND'),
-('R186', 'S21', 'AND'),
-('R186', 'S82', 'AND'),
-('R187', 'S21', 'AND'),
-('R187', 'S81', 'AND'),
-('R187', 'S11', 'AND'),
-('R188', 'S83', 'AND'),
-('R188', 'S84', 'AND'),
-('R189', 'S83', 'AND'),
-('R189', 'S14', 'AND'),
-('R189', 'S04', 'AND'),
-('R190', 'S83', 'AND'),
-('R190', 'S21', 'AND'),
-('R191', 'S84', 'AND'),
-('R191', 'S14', 'AND'),
-('R192', 'S87', 'AND'),
-('R192', 'S11', 'AND'),
-('R193', 'S87', 'AND'),
-('R193', 'S02', 'AND'),
-('R193', 'S11', 'AND'),
-('R194', 'S85', 'AND'),
-('R194', 'S01', 'AND'),
-('R195', 'S86', 'AND'),
-('R195', 'S85', 'AND'),
-('R196', 'S85', 'AND'),
-('R196', 'S11', 'AND'),
-('R196', 'S02', 'AND'),
-('R197', 'S86', 'AND'),
-('R198', 'S88', 'AND'),
-('R198', 'S10', 'AND'),
-('R199', 'S89', 'AND'),
-('R199', 'S88', 'AND'),
-('R200', 'S89', 'AND'),
-('R200', 'S01', 'AND'),
-('R200', 'S11', 'AND'),
-('R201', 'S96', 'AND'),
-('R201', 'S90', 'AND'),
-('R201', 'S11', 'AND'),
-('R202', 'S96', 'AND'),
-('R202', 'S90', 'AND'),
-('R202', 'S97', 'AND'),
-('R203', 'S96', 'AND'),
-('R203', 'S13', 'AND'),
-('R203', 'S08', 'AND'),
-('R204', 'S124', 'AND'),
-('R204', 'S16', 'AND'),
-('R204', 'S14', 'AND'),
-('R205', 'S124', 'AND'),
-('R205', 'S16', 'AND'),
-('R205', 'S26', 'AND'),
-('R206', 'S124', 'AND'),
-('R206', 'S16', 'AND'),
-('R206', 'S02', 'AND'),
-('R207', 'S106', 'AND'),
-('R208', 'S106', 'AND'),
-('R208', 'S124', 'AND');
-
-INSERT INTO nhat_ky_csdl (loai_thao_tac, ten_bang, chi_tiet) VALUES ('BỔ_SUNG', 'tri_thuc', 'Mở rộng đợt 2: 40 bệnh, 81 triệu chứng, 161 luật có căn cứ Quyết định Bộ Y tế');
+INSERT INTO nhat_ky_csdl (loai_thao_tac, ten_bang, chi_tiet) VALUES ('KHỞI_TẠO', 'toan_bo_csdl', 'Khởi tạo CSDL từ bộ tri thức v2.0.0');

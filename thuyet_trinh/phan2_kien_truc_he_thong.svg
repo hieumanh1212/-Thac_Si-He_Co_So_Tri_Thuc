@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <!-- Thiết kế cho máy chiếu cũ: không khối nền tối, viền đậm, chữ tương phản cao -->
+  <defs>
+    <filter id="bong" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="mui" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="muiXanhDuong" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/>
+    </marker>
+    <marker id="muiTim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- ===== TIÊU ĐỀ ===== -->
+  <text x="80" y="134" font-size="52" font-weight="800" fill="#0F172A">Kiến trúc hệ thống</text>
+  <text x="80" y="178" font-size="26" fill="#475569">Bài toán đặt ra và cách hệ cơ sở tri thức hoạt động</text>
+
+  <!-- ===== BÀI TOÁN (TRÁI) ===== -->
+  <g filter="url(#bong)">
+    <rect x="80" y="240" width="560" height="680" rx="24" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  </g>
+  <text x="114" y="292" font-size="26" font-weight="800" fill="#1D4ED8" letter-spacing="3">BÀI TOÁN</text>
+  <line x1="114" y1="310" x2="606" y2="310" stroke="#BFDBFE" stroke-width="2.5"/>
+
+  <rect x="114" y="334" width="140" height="38" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="184" y="361" text-anchor="middle" font-size="21" font-weight="800" fill="#1D4ED8">ĐẦU VÀO</text>
+  <text x="114" y="412" font-size="24" fill="#0F172A">Tập <tspan font-weight="700">triệu chứng</tspan> quan sát được,</text>
+  <text x="114" y="446" font-size="24" fill="#0F172A">mỗi triệu chứng có <tspan font-weight="700">mức độ chắc chắn</tspan></text>
+
+  <rect x="114" y="486" width="124" height="38" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+  <text x="176" y="513" text-anchor="middle" font-size="21" font-weight="800" fill="#047857">ĐẦU RA</text>
+  <text x="114" y="564" font-size="24" fill="#0F172A">Các <tspan font-weight="700">bệnh có khả năng</tspan> xảy ra,</text>
+  <text x="114" y="598" font-size="24" fill="#0F172A">xếp hạng theo <tspan font-weight="700">độ tin cậy</tspan></text>
+
+  <rect x="114" y="638" width="138" height="38" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+  <text x="183" y="665" text-anchor="middle" font-size="21" font-weight="800" fill="#B45309">YÊU CẦU</text>
+  <g font-size="23" fill="#334155">
+    <text x="114" y="716">• Giải thích được <tspan font-weight="700">vì sao</tspan> ra kết luận</text>
+    <text x="114" y="756">• Biết <tspan font-weight="700">cần hỏi thêm</tspan> triệu chứng nào</text>
+    <text x="114" y="796">• Xử lý được thông tin <tspan font-weight="700">không chắc chắn</tspan></text>
+    <text x="114" y="836">• Tri thức có <tspan font-weight="700">nguồn gốc rõ ràng</tspan></text>
+    <text x="114" y="876">• Dễ cập nhật, mở rộng tri thức</text>
+  </g>
+
+  <!-- ===== SƠ ĐỒ (PHẢI) ===== -->
+  <text x="720" y="232" font-size="22" font-weight="800" fill="#64748B" letter-spacing="3">HƯỚNG GIẢI QUYẾT: HỆ HOẠT ĐỘNG NHƯ THẾ NÀO?</text>
+
+  <g filter="url(#bong)">
+    <rect x="720" y="255" width="280" height="190" rx="20" fill="#FFFFFF" stroke="#64748B" stroke-width="3"/>
+    <rect x="1110" y="255" width="730" height="190" rx="20" fill="#EFF6FF" stroke="#2563EB" stroke-width="3"/>
+    <rect x="720" y="560" width="280" height="210" rx="20" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <rect x="1110" y="560" width="400" height="210" rx="20" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <rect x="1590" y="560" width="250" height="210" rx="20" fill="#ECFDF5" stroke="#059669" stroke-width="3"/>
+  </g>
+
+  <!-- Nguồn tri thức (biểu tượng tài liệu) -->
+  <path d="M748,280 h36 l14,14 v48 h-50 z" fill="#F1F5F9" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M784,280 v14 h14" fill="none" stroke="#475569" stroke-width="2.5"/>
+  <line x1="756" y1="308" x2="788" y2="308" stroke="#475569" stroke-width="2"/>
+  <line x1="756" y1="318" x2="788" y2="318" stroke="#475569" stroke-width="2"/>
+  <line x1="756" y1="328" x2="780" y2="328" stroke="#475569" stroke-width="2"/>
+  <text x="814" y="306" font-size="25" font-weight="800" fill="#0F172A">Nguồn</text>
+  <text x="814" y="336" font-size="25" font-weight="800" fill="#0F172A">tri thức</text>
+  <text x="748" y="386" font-size="20" fill="#475569">Hướng dẫn chẩn đoán,</text>
+  <text x="748" y="414" font-size="20" fill="#475569">điều trị của Bộ Y tế</text>
+
+  <line x1="1004" y1="350" x2="1102" y2="350" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <text x="1054" y="334" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">chuyển</text>
+  <text x="1054" y="378" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">thành luật</text>
+
+  <!-- Cơ sở tri thức (biểu tượng CSDL) -->
+  <ellipse cx="1162" cy="290" rx="28" ry="9" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+  <path d="M1134,290 v44 a28,9 0 0 0 56,0 v-44" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+  <path d="M1134,312 a28,9 0 0 0 56,0" fill="none" stroke="#2563EB" stroke-width="2"/>
+  <text x="1206" y="306" font-size="26" font-weight="800" fill="#1D4ED8">Cơ sở</text>
+  <text x="1206" y="338" font-size="26" font-weight="800" fill="#1D4ED8">tri thức</text>
+  <text x="1138" y="388" font-size="20" fill="#1E3A8A">Lưu triệu chứng, bệnh</text>
+  <text x="1138" y="416" font-size="20" fill="#1E3A8A">và các luật NẾU… THÌ…</text>
+  <!-- luật mẫu -->
+  <rect x="1400" y="276" width="420" height="150" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.5"/>
+  <text x="1420" y="306" font-size="18" font-weight="800" fill="#64748B" letter-spacing="1">VÍ DỤ MỘT LUẬT</text>
+  <text x="1420" y="342" font-size="21" fill="#0F172A"><tspan font-weight="800" fill="#2563EB">NẾU</tspan> sốt cao, đau đầu, đau hốc mắt</text>
+  <text x="1420" y="376" font-size="21" fill="#0F172A"><tspan font-weight="800" fill="#059669">THÌ</tspan> nghĩ tới sốt xuất huyết</text>
+  <text x="1420" y="408" font-size="19" fill="#475569">với độ tin cậy của luật: 85%</text>
+
+  <!-- KB → Động cơ -->
+  <line x1="1310" y1="452" x2="1310" y2="550" stroke="#2563EB" stroke-width="4" marker-end="url(#muiXanhDuong)"/>
+  <text x="1326" y="508" font-size="19" font-weight="700" fill="#1D4ED8">cung cấp luật</text>
+
+  <!-- Đầu vào: triệu chứng (biểu tượng người) -->
+  <circle cx="766" cy="604" r="18" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+  <path d="M740,650 C740,628 792,628 792,650" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="808" y="612" font-size="25" font-weight="800" fill="#0F172A">Triệu chứng</text>
+  <text x="808" y="642" font-size="19" fill="#475569">người dùng chọn</text>
+  <g font-size="19" fill="#0F172A">
+    <rect x="744" y="670" width="232" height="38" rx="19" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="760" y="696">Sốt cao</text><text x="960" y="696" text-anchor="end" font-weight="800" fill="#1D4ED8">100%</text>
+    <rect x="744" y="716" width="232" height="38" rx="19" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+    <text x="760" y="742">Đau hốc mắt</text><text x="960" y="742" text-anchor="end" font-weight="800" fill="#1D4ED8">70%</text>
+  </g>
+
+  <line x1="1004" y1="665" x2="1102" y2="665" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+  <text x="1054" y="650" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">nhập</text>
+
+  <!-- Động cơ suy diễn (biểu tượng bánh răng) -->
+  <g stroke="#2563EB" stroke-width="5" stroke-linecap="round">
+    <line x1="1162" y1="580" x2="1162" y2="590"/><line x1="1162" y1="626" x2="1162" y2="636"/>
+    <line x1="1134" y1="608" x2="1144" y2="608"/><line x1="1180" y1="608" x2="1190" y2="608"/>
+    <line x1="1142" y1="588" x2="1149" y2="595"/><line x1="1175" y1="621" x2="1182" y2="628"/>
+    <line x1="1182" y1="588" x2="1175" y2="595"/><line x1="1149" y1="621" x2="1142" y2="628"/>
+  </g>
+  <circle cx="1162" cy="608" r="17" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+  <circle cx="1162" cy="608" r="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="1206" y="602" font-size="26" font-weight="800" fill="#1D4ED8">Động cơ</text>
+  <text x="1206" y="632" font-size="26" font-weight="800" fill="#1D4ED8">suy diễn</text>
+  <g font-size="21" fill="#334155">
+    <text x="1138" y="680">• Đối chiếu triệu chứng với luật</text>
+    <text x="1138" y="714">• Tính độ tin cậy (mô hình MYCIN)</text>
+    <text x="1138" y="748">• Hỏi thêm khi còn thiếu dữ kiện</text>
+  </g>
+
+  <line x1="1514" y1="665" x2="1582" y2="665" stroke="#475569" stroke-width="4" marker-end="url(#mui)"/>
+
+  <!-- Kết quả (biểu tượng dấu tích) -->
+  <circle cx="1636" cy="606" r="22" fill="#D1FAE5" stroke="#059669" stroke-width="3"/>
+  <path d="M1625,606 L1633,615 L1648,598" fill="none" stroke="#047857" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1672" y="616" font-size="26" font-weight="800" fill="#047857">Kết quả</text>
+  <g font-size="20" fill="#064E3B">
+    <text x="1614" y="672">Bệnh có khả năng,</text>
+    <text x="1614" y="702">xếp theo độ tin cậy</text>
+    <text x="1614" y="740" font-weight="800">+ Giải thích vì sao</text>
+  </g>
+
+  <!-- Trợ lý AI (tùy chọn) -->
+  <rect x="720" y="830" width="280" height="90" rx="18" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <text x="744" y="866" font-size="22" font-weight="800" fill="#6D28D9">Trợ lý AI (hỗ trợ)</text>
+  <text x="744" y="898" font-size="19" fill="#4C1D95">Đọc lời kể → triệu chứng</text>
+  <line x1="860" y1="826" x2="860" y2="778" stroke="#7C3AED" stroke-width="4" marker-end="url(#muiTim)"/>
+
+  <text x="1040" y="864" font-size="21" fill="#475569"><tspan font-weight="700" fill="#6D28D9">AI chỉ giúp đọc hiểu lời kể tự nhiên;</tspan></text>
+  <text x="1040" y="898" font-size="21" fill="#475569"><tspan font-weight="700" fill="#1D4ED8">kết luận do luật và động cơ suy diễn quyết định.</tspan></text>
+
+  <!-- ===== PHẠM VI ===== -->
+  <rect x="80" y="952" width="1760" height="76" rx="16" fill="#F1F5F9" stroke="#64748B" stroke-width="2.5"/>
+  <circle cx="128" cy="990" r="20" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
+  <text x="128" y="999" text-anchor="middle" font-size="24" font-weight="800" fill="#334155">i</text>
+  <text x="166" y="999" font-size="24" fill="#1E293B"><tspan font-weight="800">Phạm vi:</tspan> đề tài học thuật – minh họa kỹ thuật hệ cơ sở tri thức trên miền y tế; không dùng cho chẩn đoán lâm sàng.</text>
+</svg>

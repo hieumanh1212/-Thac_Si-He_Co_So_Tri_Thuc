@@ -1,0 +1,5408 @@
+{
+  "nhom_trieu_chung": [
+    {
+      "ma_nhom": "G01",
+      "ten_nhom": "Hội chứng Sốt & Toàn thân",
+      "bieu_tuong": "fa-temperature-high",
+      "mo_ta": "Các triệu chứng sốt và biểu hiện toàn thân"
+    },
+    {
+      "ma_nhom": "G02",
+      "ten_nhom": "Hệ Hô hấp & Tai Mũi Họng",
+      "bieu_tuong": "fa-lungs",
+      "mo_ta": "Các biểu hiện tại đường hô hấp trên và dưới"
+    },
+    {
+      "ma_nhom": "G03",
+      "ten_nhom": "Hệ Tiêu hóa",
+      "bieu_tuong": "fa-viruses",
+      "mo_ta": "Rối loạn đường tiêu hóa và đau bụng"
+    },
+    {
+      "ma_nhom": "G04",
+      "ten_nhom": "Dấu hiệu Ngoài da & Xuất huyết",
+      "bieu_tuong": "fa-hand-dots",
+      "mo_ta": "Ban da, dát đỏ, ban bọng nước, xuất huyết dưới da"
+    },
+    {
+      "ma_nhom": "group_fever",
+      "ten_nhom": "Triệu chứng Sốt & Thân nhiệt",
+      "bieu_tuong": "fas fa-thermometer-half",
+      "mo_ta": ""
+    },
+    {
+      "ma_nhom": "group_respiratory",
+      "ten_nhom": "Triệu chứng Đường hô hấp",
+      "bieu_tuong": "fas fa-lungs",
+      "mo_ta": ""
+    },
+    {
+      "ma_nhom": "group_skin",
+      "ten_nhom": "Triệu chứng Da & Niêm mạc",
+      "bieu_tuong": "fas fa-allergies",
+      "mo_ta": ""
+    },
+    {
+      "ma_nhom": "group_pain",
+      "ten_nhom": "Triệu chứng Cơ - Xương - Đau nhức",
+      "bieu_tuong": "fas fa-bone",
+      "mo_ta": ""
+    },
+    {
+      "ma_nhom": "group_digestive",
+      "ten_nhom": "Triệu chứng Tiêu hóa & Khác",
+      "bieu_tuong": "fas fa-stethoscope",
+      "mo_ta": ""
+    },
+    {
+      "ma_nhom": "group_syndrome",
+      "ten_nhom": "Hội chứng Lâm sàng (Sự kiện Trung gian)",
+      "bieu_tuong": "fas fa-network-wired",
+      "mo_ta": ""
+    },
+    {
+      "ma_nhom": "G05",
+      "ten_nhom": "Yếu tố dịch tễ & Tiền sử tiếp xúc",
+      "bieu_tuong": "fa-map-location-dot",
+      "mo_ta": "Yếu tố dịch tễ dùng trong định nghĩa ca bệnh nghi ngờ của các hướng dẫn Bộ Y tế (vùng dịch, tiếp xúc, nghề nghiệp)"
+    },
+    {
+      "ma_nhom": "G06",
+      "ten_nhom": "Thần kinh & Tri giác",
+      "bieu_tuong": "fa-brain",
+      "mo_ta": "Dấu hiệu thần kinh: ý thức, co giật, liệt, dấu hiệu màng não"
+    },
+    {
+      "ma_nhom": "G07",
+      "ten_nhom": "Tim mạch - Nội tiết - Chuyển hóa",
+      "bieu_tuong": "fa-heart-pulse",
+      "mo_ta": "Huyết áp, tuần hoàn, tuyến giáp, đường huyết"
+    },
+    {
+      "ma_nhom": "G08",
+      "ten_nhom": "Cơ - Xương - Khớp",
+      "bieu_tuong": "fa-bone",
+      "mo_ta": "Đau, sưng, biến dạng khớp và xương"
+    },
+    {
+      "ma_nhom": "G09",
+      "ten_nhom": "Thận - Tiết niệu",
+      "bieu_tuong": "fa-droplet",
+      "mo_ta": "Rối loạn tiểu tiện, phù, đau hông lưng"
+    },
+    {
+      "ma_nhom": "G10",
+      "ten_nhom": "Mắt - Tai",
+      "bieu_tuong": "fa-eye",
+      "mo_ta": "Triệu chứng tại mắt và tai"
+    },
+    {
+      "ma_nhom": "G11",
+      "ten_nhom": "Kết quả xét nghiệm & Đo lường",
+      "bieu_tuong": "fa-flask",
+      "mo_ta": "Chỉ số đo hoặc xét nghiệm dùng làm tiêu chuẩn chẩn đoán trong các hướng dẫn"
+    }
+  ],
+  "trieu_chung": [
+    {
+      "ma_trieu_chung": "S01",
+      "ma_nhom": "group_fever",
+      "ten_trieu_chung": "Sốt cao đột ngột (39 - 40°C), liên tục 2-7 ngày",
+      "cau_hoi_suy_dien_lui": "Bạn có bị sốt cao đột ngột, uống hạ sốt khó hạ không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S02",
+      "ma_nhom": "group_fever",
+      "ten_trieu_chung": "Sốt nhẹ đến sốt vừa (37.5 - 38.5°C)",
+      "cau_hoi_suy_dien_lui": "Bạn có bị sốt nhẹ hoặc sốt vừa âm ỉ không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S03",
+      "ma_nhom": "group_fever",
+      "ten_trieu_chung": "Ớn lạnh, rét run từng cơn",
+      "cau_hoi_suy_dien_lui": "Bạn có cảm giác ớn lạnh, gai rét hoặc rét run không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S04",
+      "ma_nhom": "group_pain",
+      "ten_trieu_chung": "Đau đầu dữ dội, đặc biệt vùng trán",
+      "cau_hoi_suy_dien_lui": "Bạn có bị đau nhức đầu nhiều, nặng vùng trán hoặc thái dương không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S05",
+      "ma_nhom": "group_pain",
+      "ten_trieu_chung": "Đau nhức hai hốc mắt (tăng khi liếc mắt)",
+      "cau_hoi_suy_dien_lui": "Bạn có cảm giác đau nhức sâu phía sau hai hốc mắt không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S06",
+      "ma_nhom": "group_pain",
+      "ten_trieu_chung": "Đau mỏi cơ bắp, đau nhức toàn thân",
+      "cau_hoi_suy_dien_lui": "Cơ thể bạn có bị ê ẩm, đau nhức các bắp cơ toàn thân không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S07",
+      "ma_nhom": "group_pain",
+      "ten_trieu_chung": "Đau nhức khớp xương",
+      "cau_hoi_suy_dien_lui": "Bạn có bị đau nhức tại các khớp tay chân không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S08",
+      "ma_nhom": "group_respiratory",
+      "ten_trieu_chung": "Ho khan hoặc ho có đờm",
+      "cau_hoi_suy_dien_lui": "Bạn có bị ho (ho khan hoặc ho có đờm) không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S09",
+      "ma_nhom": "group_respiratory",
+      "ten_trieu_chung": "Hắt hơi, chảy nước mũi trong hoặc nghẹt mũi",
+      "cau_hoi_suy_dien_lui": "Bạn có bị hắt hơi, sổ mũi hoặc nghẹt mũi liên tục không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S10",
+      "ma_nhom": "group_respiratory",
+      "ten_trieu_chung": "Đau rát họng, nuốt đau",
+      "cau_hoi_suy_dien_lui": "Cổ họng bạn có bị đau rát, khó chịu khi nuốt không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S11",
+      "ma_nhom": "group_respiratory",
+      "ten_trieu_chung": "Khó thở, hụt hơi, tức ngực",
+      "cau_hoi_suy_dien_lui": "Bạn có cảm thấy khó thở, hụt hơi khi vận động nhẹ hoặc tức ngực không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S12",
+      "ma_nhom": "group_respiratory",
+      "ten_trieu_chung": "Mất hoặc giảm khứu giác / vị giác",
+      "cau_hoi_suy_dien_lui": "Bạn có bị mất cảm giác ngửi mùi hoặc nếm vị thức ăn không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S13",
+      "ma_nhom": "group_skin",
+      "ten_trieu_chung": "Chấm xuất huyết dưới da / chảy máu cam / chân răng",
+      "cau_hoi_suy_dien_lui": "Trên da có xuất hiện các chấm đỏ li ti không mất khi căng da, hoặc chảy máu cam/chân răng không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S14",
+      "ma_nhom": "group_skin",
+      "ten_trieu_chung": "Phát ban dạng dát sẩn đỏ (bắt đầu từ mặt lan xuống thân)",
+      "cau_hoi_suy_dien_lui": "Bạn có phát ban đỏ mịn từ sau tai, mặt rồi lan dần xuống ngực, lưng, tay chân không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S15",
+      "ma_nhom": "group_skin",
+      "ten_trieu_chung": "Nốt phỏng nước trên nền da đỏ (nhiều lứa tuổi, giọt sương trên lá sen)",
+      "cau_hoi_suy_dien_lui": "Trên người có mọc các nốt mụn nước trong veo, ngứa, mọc rải rác toàn thân không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S16",
+      "ma_nhom": "group_skin",
+      "ten_trieu_chung": "Phỏng nước / vết loét ở lòng bàn tay, bàn chân, mông, miệng",
+      "cau_hoi_suy_dien_lui": "Trong miệng có vết loét và ở lòng bàn tay/chân/mông có nổi bóng nước nhỏ không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S17",
+      "ma_nhom": "group_skin",
+      "ten_trieu_chung": "Mắt đỏ, viêm kết mạc, chảy nước mắt, sợ ánh sáng",
+      "cau_hoi_suy_dien_lui": "Mắt bạn có bị đỏ, cộm, chảy nước mắt nhiều hoặc sợ nhìn ánh sáng không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S18",
+      "ma_nhom": "group_digestive",
+      "ten_trieu_chung": "Buồn nôn, nôn mửa hoặc đau bụng vùng gan",
+      "cau_hoi_suy_dien_lui": "Bạn có cảm giác buồn nôn, nôn hoặc đau tức vùng bụng không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S19",
+      "ma_nhom": "group_digestive",
+      "ten_trieu_chung": "Tiêu chảy, phân lỏng nhiều lần",
+      "cau_hoi_suy_dien_lui": "Bạn có bị đi ngoài phân lỏng nhiều lần trong ngày không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S20",
+      "ma_nhom": "group_digestive",
+      "ten_trieu_chung": "Mệt mỏi li bì, kiệt sức",
+      "cau_hoi_suy_dien_lui": "Bạn có cảm thấy mệt lả, kiệt sức, không muốn ngồi dậy không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S21",
+      "ma_nhom": "group_digestive",
+      "ten_trieu_chung": "Giật mình chới với khi ngủ",
+      "cau_hoi_suy_dien_lui": "Khi nằm ngủ bạn (hoặc trẻ) có xuất hiện cơn giật mình chới với không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "HC01",
+      "ma_nhom": "group_syndrome",
+      "ten_trieu_chung": "Hội chứng sốt nhiễm virus cấp tính",
+      "cau_hoi_suy_dien_lui": "Hội chứng sốt virus cấp tính (sốt cao, đau hốc mắt, đau đầu trán, đau mỏi cơ toàn thân)?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "HC02",
+      "ma_nhom": "group_syndrome",
+      "ten_trieu_chung": "Tam chứng viêm long đường hô hấp",
+      "cau_hoi_suy_dien_lui": "Tam chứng viêm long hô hấp (ho, chảy nước mũi/nghẹt mũi, mắt đỏ sợ sáng)?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "HC03",
+      "ma_nhom": "group_syndrome",
+      "ten_trieu_chung": "Hội chứng viêm đường hô hấp trên",
+      "cau_hoi_suy_dien_lui": "Hội chứng viêm hô hấp trên (ho, sổ mũi, đau rát họng khi nuốt)?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "HC04",
+      "ma_nhom": "group_syndrome",
+      "ten_trieu_chung": "Hội chứng bóng nước ngoại ban da - niêm mạc",
+      "cau_hoi_suy_dien_lui": "Hội chứng bóng nước ngoại ban (phỏng nước lòng bàn tay/chân/miệng)?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S22",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Ban phỏng nước nhiều lứa tuổi (da đầu, mặt, thân)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có nổi các nốt phỏng nước rải rác ở da đầu, mặt, thân, mọc thành nhiều đợt (nốt mới, nốt đã đóng vảy cùng lúc) không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S23",
+      "ma_nhom": "G01",
+      "ten_trieu_chung": "Sốt tăng dần, kéo dài trên 7 ngày",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sốt tăng dần từng ngày và kéo dài trên 1 tuần không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S24",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Lưỡi bẩn, bụng chướng, óc ách hố chậu phải",
+      "cau_hoi_suy_dien_lui": "Khám thấy lưỡi bẩn, bụng chướng hơi, ấn hố chậu phải óc ách không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S25",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Tiêu chảy ồ ạt phân toàn nước như nước vo gạo",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đi ngoài rất nhiều lần, phân toàn nước trắng đục như nước vo gạo, không nhầy máu không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S26",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Dấu hiệu mất nước (khát, mắt trũng, da nhăn, tiểu ít)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có khát nước, mắt trũng, véo da mất chậm, tiểu ít không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S27",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Giả mạc trắng xám ở họng/amidan, dính, bóc dễ chảy máu",
+      "cau_hoi_suy_dien_lui": "Khám họng có thấy màng trắng xám bám chắc trên amidan/thành họng, bóc ra dễ chảy máu không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S28",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Sưng hạch và phù nề vùng cổ (cổ bạnh)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sưng to vùng cổ do hạch và phù nề quanh hạch không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S29",
+      "ma_nhom": "G01",
+      "ten_trieu_chung": "Nổi hạch ngoại vi (cổ, nách, bẹn)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có nổi hạch to ở cổ, nách hoặc bẹn không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S30",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Ban tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy (mặt, lòng bàn tay/chân, sinh dục)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ban da tiến triển từ dát, sẩn sang mụn nước, mụn mủ rồi đóng vảy, tập trung ở mặt, lòng bàn tay, bàn chân hoặc vùng sinh dục không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S31",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Tiếp xúc gần với người nghi mắc mpox trong 21 ngày",
+      "cau_hoi_suy_dien_lui": "Trong 21 ngày qua bệnh nhân có tiếp xúc da kề da, quan hệ tình dục hoặc dùng chung đồ với người nghi mắc đậu mùa khỉ (mpox) không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S32",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Ho kéo dài từ 2 tuần trở lên",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ho kéo dài liên tục từ 2 tuần trở lên không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S33",
+      "ma_nhom": "G01",
+      "ten_trieu_chung": "Sốt nhẹ về chiều, ra mồ hôi trộm ban đêm",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sốt nhẹ về chiều và ra mồ hôi trộm vào ban đêm không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S34",
+      "ma_nhom": "G01",
+      "ten_trieu_chung": "Sụt cân, chán ăn kéo dài",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sụt cân không rõ nguyên nhân, chán ăn kéo dài không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S35",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Ho ra máu",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ho khạc ra máu hoặc đờm lẫn máu không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S36",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Đau ngực kiểu màng phổi (tăng khi hít sâu, khi ho)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau ngực tăng lên khi hít sâu hoặc khi ho không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S37",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Ran nổ / hội chứng đông đặc khi nghe phổi",
+      "cau_hoi_suy_dien_lui": "Thầy thuốc nghe phổi có thấy ran nổ hoặc hội chứng đông đặc không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S38",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Vết loét/nốt hoại tử đóng vảy đen, không đau (nách, bẹn, thắt lưng)",
+      "cau_hoi_suy_dien_lui": "Trên da (nách, bẹn, thắt lưng, nếp gấp) có vết loét tròn đóng vảy đen, không đau, không ngứa không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S39",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Đau quặn bụng, mót rặn",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau quặn bụng từng cơn, mót rặn, đi ngoài không hết phân không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S40",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Phân nhầy máu",
+      "cau_hoi_suy_dien_lui": "Phân của bệnh nhân có lẫn nhầy và máu không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S41",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Đi rừng, làm nương rẫy, tiếp xúc bụi cây cỏ",
+      "cau_hoi_suy_dien_lui": "Trong 3 tuần qua bệnh nhân có đi rừng, làm nương rẫy, cắt cỏ hoặc nằm ngồi ở bãi cỏ, bụi cây không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S42",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Ở/đến vùng có dịch tả hoặc ăn hải sản, mắm tôm sống",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ở hoặc đến vùng đang có dịch tả, tiếp xúc người bệnh tả, ăn hải sản hoặc mắm tôm sống không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S43",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Cứng hàm, khó há miệng",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có bị cứng hàm, khó há miệng, khó nhai nuốt không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S44",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Co cứng cơ toàn thân, cơn co giật khi bị kích thích",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có co cứng cơ toàn thân, lên cơn giật khi có tiếng động, ánh sáng hoặc va chạm không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S45",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Có vết thương/ổ nhiễm trùng da gần đây (vết đâm, dập, rốn trẻ sơ sinh)",
+      "cau_hoi_suy_dien_lui": "Trong vài tuần gần đây bệnh nhân có vết thương bẩn, vết đâm, vết dập hoặc ổ nhiễm trùng ngoài da không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S46",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Cổ cứng (dấu hiệu màng não)",
+      "cau_hoi_suy_dien_lui": "Khám thấy cổ cứng, gập cổ khó khăn hoặc dấu hiệu Kernig dương tính không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S47",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Rối loạn ý thức (lú lẫn, li bì, hôn mê)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có lú lẫn, li bì, gọi hỏi không đáp ứng đúng hoặc hôn mê không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S48",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Co giật",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có lên cơn co giật không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S49",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Yếu hoặc liệt nửa người đột ngột",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đột ngột yếu, tê hoặc liệt tay chân một bên không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S50",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Méo miệng, nói khó hoặc nói ngọng đột ngột",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đột ngột méo miệng, nói khó, nói ngọng không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S51",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Đau đầu dữ dội đột ngột",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có cơn đau đầu dữ dội xuất hiện đột ngột chưa từng có không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S52",
+      "ma_nhom": "G06",
+      "ten_trieu_chung": "Thay đổi hành vi, ảo giác, rối loạn ngôn ngữ",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có thay đổi tính tình, hành vi bất thường, ảo giác hoặc rối loạn ngôn ngữ không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S53",
+      "ma_nhom": "G11",
+      "ten_trieu_chung": "Huyết áp ≥ 140/90 mmHg qua nhiều lần đo",
+      "cau_hoi_suy_dien_lui": "Đo huyết áp nhiều lần (đúng quy trình) có ≥ 140/90 mmHg không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S54",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Đau đầu vùng chẩm, chóng mặt, ù tai",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau đầu vùng gáy, chóng mặt, ù tai không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S55",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Uống nhiều, tiểu nhiều, khát nhiều",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có khát nhiều, uống nhiều và tiểu nhiều không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S56",
+      "ma_nhom": "G11",
+      "ten_trieu_chung": "Glucose huyết tương lúc đói ≥ 7,0 mmol/L hoặc HbA1c ≥ 6,5%",
+      "cau_hoi_suy_dien_lui": "Xét nghiệm glucose máu lúc đói ≥ 7,0 mmol/L hoặc HbA1c ≥ 6,5% không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S57",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Tim đập nhanh, hồi hộp",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có cảm giác tim đập nhanh, hồi hộp, đánh trống ngực không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S58",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Run tay, sợ nóng, ra nhiều mồ hôi",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có run tay, sợ nóng, ra nhiều mồ hôi không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S59",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Bướu cổ (tuyến giáp to)",
+      "cau_hoi_suy_dien_lui": "Khám vùng cổ có thấy tuyến giáp to (bướu cổ) không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S60",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Lồi mắt",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có lồi mắt một hoặc hai bên không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S61",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Sợ lạnh, da khô, táo bón, chậm chạp",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sợ lạnh, da khô, táo bón, nói và cử động chậm chạp không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S62",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Phù niêm (mặt nặng, mi mắt phù), tăng cân",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có mặt nặng, mi mắt phù (phù không ấn lõm), tăng cân không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S63",
+      "ma_nhom": "G07",
+      "ten_trieu_chung": "Mạch nhanh, huyết áp tụt, chân tay lạnh (sốc)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có mạch nhanh, huyết áp tụt, chân tay lạnh ẩm, tiểu ít không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S65",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Sưng nóng đỏ đau dữ dội một khớp, khởi phát đột ngột (hay gặp ngón chân cái)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có cơn sưng nóng đỏ đau dữ dội một khớp (thường ngón chân cái), khởi phát đột ngột, hay về đêm không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S66",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Hạt tophi quanh khớp, vành tai",
+      "cau_hoi_suy_dien_lui": "Có các hạt cục cứng (tophi) quanh khớp hoặc ở vành tai không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S67",
+      "ma_nhom": "G11",
+      "ten_trieu_chung": "Acid uric máu tăng",
+      "cau_hoi_suy_dien_lui": "Xét nghiệm acid uric máu có tăng không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S68",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Cứng khớp buổi sáng kéo dài trên 1 giờ",
+      "cau_hoi_suy_dien_lui": "Buổi sáng thức dậy bệnh nhân có cứng khớp kéo dài trên 1 giờ không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S69",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Sưng đau nhiều khớp nhỏ đối xứng (cổ tay, bàn ngón tay) trên 6 tuần",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sưng đau nhiều khớp nhỏ hai bên đối xứng (cổ tay, bàn ngón tay) kéo dài trên 6 tuần không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S70",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Đau khớp gối kiểu cơ học (tăng khi vận động, đỡ khi nghỉ)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau khớp gối tăng khi đi lại, lên xuống cầu thang và đỡ khi nghỉ không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S71",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Lục khục khi cử động khớp gối",
+      "cau_hoi_suy_dien_lui": "Khi co duỗi gối có tiếng lục khục không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S72",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Tuổi trên 50 hoặc phụ nữ mãn kinh",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân trên 50 tuổi hoặc là phụ nữ đã mãn kinh không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S73",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Gù lưng, giảm chiều cao, gãy xương sau chấn thương nhẹ",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có gù lưng, giảm chiều cao hoặc từng gãy xương sau chấn thương nhẹ không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S74",
+      "ma_nhom": "G08",
+      "ten_trieu_chung": "Đau lưng mạn tính",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau lưng âm ỉ kéo dài không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S75",
+      "ma_nhom": "G09",
+      "ten_trieu_chung": "Tiểu buốt, tiểu rắt",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có tiểu buốt, tiểu rắt, tiểu nhiều lần không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S76",
+      "ma_nhom": "G09",
+      "ten_trieu_chung": "Đau hông lưng một bên, vỗ hông lưng đau",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau vùng hông lưng một bên, vỗ vào đau tăng không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S77",
+      "ma_nhom": "G09",
+      "ten_trieu_chung": "Nước tiểu đục hoặc có mủ",
+      "cau_hoi_suy_dien_lui": "Nước tiểu của bệnh nhân có đục hoặc có mủ không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S78",
+      "ma_nhom": "G09",
+      "ten_trieu_chung": "Phù toàn thân (mi mắt, chân, cổ trướng)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có phù mi mắt, phù chân hoặc phù toàn thân, bụng to (cổ trướng) không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S79",
+      "ma_nhom": "G11",
+      "ten_trieu_chung": "Protein niệu nhiều (≥ 3,5 g/24 giờ)",
+      "cau_hoi_suy_dien_lui": "Xét nghiệm protein niệu 24 giờ có ≥ 3,5 g không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S80",
+      "ma_nhom": "G09",
+      "ten_trieu_chung": "Tiểu ít",
+      "cau_hoi_suy_dien_lui": "Lượng nước tiểu trong ngày của bệnh nhân có giảm rõ không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S81",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Ghèn (dử) mắt nhiều",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có nhiều ghèn (dử) mắt, sáng dậy dính mi không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S82",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Cộm mắt như có cát, chảy nước mắt",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có cảm giác cộm như có cát trong mắt, chảy nước mắt không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S83",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Đau nhức mắt dữ dội, nhìn mờ đột ngột",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau nhức mắt dữ dội lan lên nửa đầu và nhìn mờ đột ngột không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S84",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Nhìn đèn thấy quầng xanh đỏ",
+      "cau_hoi_suy_dien_lui": "Khi nhìn bóng đèn bệnh nhân có thấy quầng xanh đỏ không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S85",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Đau tai",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân (hoặc trẻ quấy khóc, kéo tai) có đau tai không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S86",
+      "ma_nhom": "G10",
+      "ten_trieu_chung": "Chảy dịch hoặc mủ tai",
+      "cau_hoi_suy_dien_lui": "Có dịch hoặc mủ chảy ra từ tai không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S87",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Đau vùng mặt (gò má, trán), chảy mũi đặc/mủ",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau nhức vùng gò má, trán và chảy mũi đặc, mủ không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S88",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Khàn tiếng, mất tiếng",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có khàn tiếng hoặc mất tiếng không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S89",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Ho ông ổng, thở rít thanh quản",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ho ông ổng, thở rít khi hít vào không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S90",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Khò khè, thở rít từng cơn",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có khò khè, thở rít từng cơn không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S91",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Triệu chứng nặng về đêm/gần sáng hoặc khi tiếp xúc yếu tố khởi phát",
+      "cau_hoi_suy_dien_lui": "Các cơn khó thở, ho, khò khè có nặng hơn về đêm, gần sáng, khi gắng sức, thay đổi thời tiết hoặc tiếp xúc dị nguyên không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S92",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Tiền sử hút thuốc lá/thuốc lào hoặc phơi nhiễm khói bụi lâu năm",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có hút thuốc lá, thuốc lào hoặc tiếp xúc khói bếp, bụi nghề nghiệp nhiều năm không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S93",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Khó thở mạn tính, tăng dần khi gắng sức",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có khó thở kéo dài, tăng dần theo thời gian, nặng hơn khi gắng sức không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S94",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Khạc đờm mủ nhiều, kéo dài (nhiều nhất buổi sáng)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có khạc nhiều đờm mủ kéo dài, nhiều nhất vào buổi sáng không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S95",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Hội chứng 3 giảm khi khám phổi (gõ đục, rung thanh giảm, rì rào phế nang giảm)",
+      "cau_hoi_suy_dien_lui": "Khám phổi có hội chứng 3 giảm (gõ đục, rung thanh giảm, rì rào phế nang giảm) không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S96",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Trẻ dưới 2 tuổi",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân là trẻ dưới 2 tuổi không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S97",
+      "ma_nhom": "G02",
+      "ten_trieu_chung": "Rút lõm lồng ngực",
+      "cau_hoi_suy_dien_lui": "Khi thở lồng ngực dưới của trẻ có bị rút lõm vào không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S98",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Vàng da, vàng mắt",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có vàng da, vàng kết mạc mắt không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S99",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Đau tức hạ sườn phải",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau tức vùng hạ sườn phải (vùng gan) không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S100",
+      "ma_nhom": "G09",
+      "ten_trieu_chung": "Nước tiểu sẫm màu",
+      "cau_hoi_suy_dien_lui": "Nước tiểu của bệnh nhân có sẫm màu như nước chè đặc không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S101",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Có nguy cơ lây qua đường máu/tình dục (truyền máu, tiêm chích, QHTD không an toàn, mẹ nhiễm bệnh)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có tiền sử truyền máu, tiêm chích, xăm, quan hệ tình dục không an toàn hoặc mẹ mang vi rút không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S102",
+      "ma_nhom": "G11",
+      "ten_trieu_chung": "HBsAg dương tính",
+      "cau_hoi_suy_dien_lui": "Xét nghiệm HBsAg có dương tính không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S103",
+      "ma_nhom": "G11",
+      "ten_trieu_chung": "Anti-HCV dương tính",
+      "cau_hoi_suy_dien_lui": "Xét nghiệm Anti-HCV có dương tính không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S104",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Ăn gỏi cá, cá sống hoặc cá chưa nấu chín",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có thói quen ăn gỏi cá, cá sống hoặc cá chưa nấu chín không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S105",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Ăn rau sống mọc dưới nước (rau ngổ, cải xoong, rau muống...)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ăn rau sống mọc dưới nước như rau ngổ, cải xoong không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S106",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Nôn trớ sau ăn/bú, quấy khóc khi bú (trẻ nhỏ)",
+      "cau_hoi_suy_dien_lui": "Trẻ có hay nôn trớ sau khi ăn, bú và quấy khóc, ưỡn người khi bú không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S107",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Nấm miệng (mảng trắng trong miệng, họng)",
+      "cau_hoi_suy_dien_lui": "Trong miệng, họng bệnh nhân có các mảng trắng như nấm không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S108",
+      "ma_nhom": "G03",
+      "ten_trieu_chung": "Tiêu chảy kéo dài trên 1 tháng",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có tiêu chảy kéo dài trên 1 tháng không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S109",
+      "ma_nhom": "G01",
+      "ten_trieu_chung": "Sốt kéo dài trên 1 tháng",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sốt kéo dài liên tục hoặc từng đợt trên 1 tháng không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S110",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Mụn nước thành chùm trên nền da đỏ, phân bố thành dải một bên cơ thể",
+      "cau_hoi_suy_dien_lui": "Có các mụn nước mọc thành chùm trên nền da đỏ, xếp thành dải ở một bên cơ thể không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S111",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Đau rát, bỏng buốt vùng da theo đường thần kinh",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có đau rát, bỏng buốt ở một vùng da (thường trước khi nổi mụn nước) không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S112",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Ngứa dữ dội, tăng về đêm",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ngứa nhiều, ngứa tăng về đêm không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S113",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Mụn nước, đường hang ở kẽ ngón tay, cổ tay, nếp gấp",
+      "cau_hoi_suy_dien_lui": "Có mụn nước hoặc đường hang ở kẽ ngón tay, cổ tay, nếp gấp, thắt lưng không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S114",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Nhiều người trong gia đình/tập thể cùng bị ngứa",
+      "cau_hoi_suy_dien_lui": "Trong gia đình hoặc tập thể có nhiều người cùng bị ngứa tương tự không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S115",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Bọng nước nông dễ vỡ, đóng vảy tiết màu vàng mật ong",
+      "cau_hoi_suy_dien_lui": "Có bọng nước nông dễ vỡ, sau đó đóng vảy màu vàng như mật ong không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S116",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Sẩn phù ngứa, xuất hiện và mất đi nhanh trong vài giờ",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có nổi các mảng sẩn phù ngứa, tự mất đi trong vài giờ rồi lại nổi chỗ khác không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S117",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Phù môi, mi mắt (phù mạch)",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có sưng phù môi, mi mắt hoặc mặt không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S118",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Da khô, mảng chàm ngứa tái phát ở nếp gấp",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có da khô, các mảng chàm ngứa tái đi tái lại ở nếp gấp (khuỷu, khoeo, cổ) không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S119",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Tiền sử dị ứng bản thân/gia đình (hen, viêm mũi dị ứng, chàm)",
+      "cau_hoi_suy_dien_lui": "Bản thân hoặc gia đình bệnh nhân có người bị hen, viêm mũi dị ứng hoặc chàm không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S120",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Mảng đỏ ranh giới rõ, phủ vảy trắng dày dễ bong",
+      "cau_hoi_suy_dien_lui": "Có các mảng da đỏ ranh giới rõ, phủ vảy trắng dày như xà cừ, cạo dễ bong không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S121",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Vùng da sưng nóng đỏ đau lan tỏa, ranh giới không rõ",
+      "cau_hoi_suy_dien_lui": "Có vùng da sưng nóng đỏ đau lan rộng, ranh giới không rõ không?",
+      "muc_do_canh_bao": "Cảnh báo"
+    },
+    {
+      "ma_trieu_chung": "S122",
+      "ma_nhom": "G04",
+      "ten_trieu_chung": "Ổ áp xe (da, cơ, gan, phổi...) ở nhiều nơi",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có ổ áp xe ở da, cơ hoặc phát hiện áp xe nội tạng ở nhiều nơi không?",
+      "muc_do_canh_bao": "Nguy hiểm"
+    },
+    {
+      "ma_trieu_chung": "S123",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Tiếp xúc đất, nước bùn thường xuyên hoặc có đái tháo đường",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân có thường xuyên tiếp xúc đất, nước bùn (làm nông) hoặc mắc đái tháo đường không?",
+      "muc_do_canh_bao": "Bình thường"
+    },
+    {
+      "ma_trieu_chung": "S124",
+      "ma_nhom": "G05",
+      "ten_trieu_chung": "Trẻ em dưới 5 tuổi",
+      "cau_hoi_suy_dien_lui": "Bệnh nhân là trẻ em dưới 5 tuổi không?",
+      "muc_do_canh_bao": "Bình thường"
+    }
+  ],
+  "danh_muc_benh": [
+    {
+      "ma_benh": "D01",
+      "ten_benh": "Sốt xuất huyết Dengue",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Nguy hiểm (Cần theo dõi sát tiểu cầu & dấu hiệu cảnh báo)",
+      "huong_xu_tri": "Tuyệt đối không dùng Aspirin/Ibuprofen hạ sốt (dùng Paracetamol đúng liều). Uống nhiều Oresol bù nước. Đi xét nghiệm công thức máu (NS1Ag, Tiểu cầu) tại cơ sở y tế.",
+      "trieu_chung_canh_bao": "Đau bụng nhiều ở hạ sườn phải, nôn liên tục, chảy máu niêm mạc tự nhiên, li bì vật vã, tiểu ít.",
+      "mo_ta": "Bệnh truyền nhiễm cấp tính do virus Dengue gây ra, lây truyền qua muỗi Aedes. Bệnh có thể diễn tiến nặng vào ngày thứ 3-7 với nguy cơ sốc giảm thể tích và xuất huyết nội tạng.",
+      "nguon_tham_khao": "Quyết định 2760/QĐ-BYT Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D02",
+      "ten_benh": "Cúm mùa / Cúm A (Influenza)",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Trung bình (Có thể diễn tiến nặng ở người suy giảm miễn dịch)",
+      "huong_xu_tri": "Nghỉ ngơi, cách ly giọt bắn, súc họng nước muối, hạ sốt bằng Paracetamol. Uống đủ nước, bổ sung vitamin C. Nếu thuộc nhóm nguy cơ cao hoặc khó thở cần đi khám để chỉ định Tamiflu sớm.",
+      "trieu_chung_canh_bao": "Khó thở tăng dần, sốt cao kéo dài trên 5 ngày không hạ, đau tức ngực dữ dội.",
+      "mo_ta": "Bệnh nhiễm trùng đường hô hấp cấp do virus Cúm (Influenza A/B) gây ra, lây lan mạnh qua đường giọt bắn.",
+      "nguon_tham_khao": "Quyết định 2078/QĐ-BYT Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D03",
+      "ten_benh": "Bệnh Sởi (Measles)",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Cao (Dễ lây lan mạnh & biến chứng viêm phổi, viêm não)",
+      "huong_xu_tri": "Cách ly tối thiểu 4 ngày sau khi phát ban. Bổ sung Vitamin A liều cao theo phác đồ của Bộ Y Tế để chống biến chứng loét giác mạc. Vệ sinh mắt, mũi, họng bằng nước muối sinh lý.",
+      "trieu_chung_canh_bao": "Sốt cao không hạ sau khi ban mọc hết, thở nhanh, thở rút lõm lồng ngực, li bì co giật.",
+      "mo_ta": "Bệnh truyền nhiễm cấp tính do virus Morbillivirus, đặc trưng bởi tam chứng hô hấp (sốt, ho, mắt đỏ) và ban dát sẩn từ đầu mặt lan xuống chân, khi bay để lại vết thâm 'vằn da hổ'.",
+      "nguon_tham_khao": "Quyết định 1327/QĐ-BYT Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D04",
+      "ten_benh": "COVID-19",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Trung bình đến Nặng (Tùy thuộc biến thể và bệnh nền)",
+      "huong_xu_tri": "Thực hiện test nhanh kháng nguyên SARS-CoV-2. Theo dõi chỉ số SpO2 và nhịp thở thường xuyên. Đeo khẩu trang, cách ly phòng lây nhiễm cho người xung quanh.",
+      "trieu_chung_canh_bao": "Chỉ số SpO2 dưới 95%, thở dốc trên 20 lần/phút khi nghỉ, tím tái môi đầu chi, đau tức ngực liên tục.",
+      "mo_ta": "Bệnh nhiễm trùng đường hô hấp do virus SARS-CoV-2 gây ra. Biểu hiện đa dạng từ nhẹ không triệu chứng đến viêm phổi cấp tính ARDS.",
+      "nguon_tham_khao": "Quyết định 250/QĐ-BYT Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D05",
+      "ten_benh": "Bệnh Tay Chân Miệng (HFMD)",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Nguy hiểm ở trẻ em (Nguy cơ biến chứng thần kinh, tim mạch do EV71)",
+      "huong_xu_tri": "Đưa ngay đến bệnh viện nếu có dấu hiệu giật mình. Cho ăn thức ăn lỏng, nguội, mềm. Rửa tay thường xuyên bằng xà phòng sát khuẩn.",
+      "trieu_chung_canh_bao": "Giật mình chới với lúc thiu thiu ngủ (trên 2 lần/30 phút), sốt cao trên 39 độ không hạ, run chi, đi loạng choạng, nôn ói nhiều.",
+      "mo_ta": "Bệnh truyền nhiễm do virus đường ruột (Coxsackievirus A16 và Enterovirus 71) gây ra, phổ biến ở trẻ dưới 5 tuổi với các bọng nước điển hình.",
+      "nguon_tham_khao": "Quyết định 1003/QĐ-BYT Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D06",
+      "ten_benh": "Bệnh Thủy đậu (Varicella / Chickenpox)",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Trung bình (Nguy cơ bội nhiễm da và sẹo)",
+      "huong_xu_tri": "Chấm dung dịch Xanh Methylen hoặc Castellani lên nốt phỏng đã vỡ. Không gãi làm vỡ bọng nước tránh bội nhiễm và sẹo lõm. Dùng thuốc kháng virus Acyclovir nếu có chỉ định sớm của bác sĩ.",
+      "trieu_chung_canh_bao": "Nốt phỏng hóa mủ đục kèm sưng tấy đỏ xung quanh da (bội nhiễm vi khuẩn), sốt cao li bì, ho nhiều.",
+      "mo_ta": "Bệnh truyền nhiễm cấp tính do virus Varicella Zoster gây ra, đặc trưng bởi ban phỏng nước dạng bọng nước trong suốt nhiều lứa tuổi rải rác toàn thân.",
+      "nguon_tham_khao": "Quyết định 3409/QĐ-BYT Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D07",
+      "ten_benh": "Viêm họng / Viêm amidan cấp",
+      "ten_khoa_hoc": "",
+      "nhom_benh": "",
+      "muc_do_nguy_hiem": "Nhẹ đến Trung bình",
+      "huong_xu_tri": "Súc họng bằng nước muối sinh lý ấm 3-4 lần/ngày. Uống nước ấm, hạ sốt giảm đau. Đi khám nếu nghi ngờ nhiễm liên cầu khuẩn để chỉ định kháng sinh phù hợp.",
+      "trieu_chung_canh_bao": "Khó nuốt hoàn toàn, không nuốt được nước bọt, sốt cao kèm hạch cổ sưng to và đau dữ dội.",
+      "mo_ta": "Tình trạng viêm nhiễm cấp tính ở niêm mạc họng do virus thông thường hoặc vi khuẩn Streptococcus.",
+      "nguon_tham_khao": "Phác đồ Tai Mũi Họng - Bộ Y Tế"
+    },
+    {
+      "ma_benh": "D08",
+      "ten_benh": "Thủy đậu",
+      "ten_khoa_hoc": "Varicella (Varicella-zoster virus)",
+      "nhom_benh": "Bệnh truyền nhiễm do virus lây qua đường hô hấp và tiếp xúc",
+      "muc_do_nguy_hiem": "Thường lành tính ở trẻ khỏe; nặng ở người lớn, phụ nữ có thai, trẻ sơ sinh và người suy giảm miễn dịch",
+      "huong_xu_tri": "Điều trị hỗ trợ: hạ sốt bằng paracetamol (không dùng aspirin vì nguy cơ hội chứng Reye), vệ sinh da, tránh gãi. Thuốc kháng virus acyclovir theo chỉ định của thầy thuốc cho người lớn và nhóm nguy cơ; ca suy giảm miễn dịch nặng hoặc viêm não dùng đường tĩnh mạch.",
+      "trieu_chung_canh_bao": "Khó thở, ho nhiều (viêm phổi thủy đậu); li bì, co giật, đi loạng choạng (viêm não); nốt phỏng sưng đỏ, có mủ (bội nhiễm); phụ nữ có thai mắc thủy đậu.",
+      "mo_ta": "Ủ bệnh khoảng 10-21 ngày; tiền triệu 1-2 ngày; ban phỏng nước mọc thành nhiều đợt nên cùng lúc có nhiều lứa tổn thương. Chẩn đoán chủ yếu dựa vào lâm sàng.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh thủy đậu)"
+    },
+    {
+      "ma_benh": "D09",
+      "ten_benh": "Thương hàn",
+      "ten_khoa_hoc": "Typhoid fever (Salmonella Typhi)",
+      "nhom_benh": "Bệnh truyền nhiễm qua đường tiêu hóa",
+      "muc_do_nguy_hiem": "Nguy hiểm do biến chứng xuất huyết tiêu hóa, thủng ruột",
+      "huong_xu_tri": "Kháng sinh theo chỉ định (nhóm fluoroquinolon, cephalosporin thế hệ III hoặc azithromycin) kết hợp điều trị hỗ trợ, bù nước, dinh dưỡng mềm dễ tiêu; điều trị biến chứng tại bệnh viện.",
+      "trieu_chung_canh_bao": "Đi ngoài phân đen/ra máu, đau bụng dữ dội, bụng cứng (thủng ruột), li bì, mê sảng, tụt huyết áp.",
+      "mo_ta": "Ủ bệnh 7-14 ngày. Tuần 1 sốt tăng dần, đau đầu, mệt; tuần 2 sốt cao liên tục, lưỡi bẩn, bụng chướng, tiêu chảy, có thể đào ban, li bì. Chẩn đoán xác định khi phân lập được Salmonella Typhi (máu, tủy, phân...).",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh thương hàn)"
+    },
+    {
+      "ma_benh": "D10",
+      "ten_benh": "Bệnh tả",
+      "ten_khoa_hoc": "Cholera (Vibrio cholerae)",
+      "nhom_benh": "Bệnh truyền nhiễm cấp tính qua đường tiêu hóa",
+      "muc_do_nguy_hiem": "Rất nguy hiểm: mất nước nặng có thể trụy mạch, tử vong nhanh",
+      "huong_xu_tri": "Cách ly người bệnh; bồi phụ nước và điện giải nhanh chóng, đầy đủ (ORS hoặc truyền dịch theo mức độ mất nước); dùng kháng sinh theo hướng dẫn; không dùng thuốc làm giảm nhu động ruột (morphin, atropin, loperamid).",
+      "trieu_chung_canh_bao": "Mắt trũng, da nhăn, khát nhiều, tiểu ít hoặc vô niệu, mạch nhanh khó bắt, chân tay lạnh (trụy mạch).",
+      "mo_ta": "Ủ bệnh vài giờ đến 5 ngày. Tiêu chảy nhiều lần, phân toàn nước trắng lờ đục như nước vo gạo, không nhầy máu, nôn dễ, thường không sốt. Trong vụ dịch, chẩn đoán chủ yếu dựa vào lâm sàng; xác định bằng soi/cấy phân hoặc PCR.",
+      "nguon_tham_khao": "Quyết định 4178/QĐ-BYT ngày 31/10/2007 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh tả"
+    },
+    {
+      "ma_benh": "D11",
+      "ten_benh": "Bạch hầu",
+      "ten_khoa_hoc": "Diphtheria (Corynebacterium diphtheriae)",
+      "nhom_benh": "Bệnh truyền nhiễm cấp tính do vi khuẩn lây qua đường hô hấp",
+      "muc_do_nguy_hiem": "Rất nguy hiểm: tắc nghẽn đường thở, viêm cơ tim, tử vong",
+      "huong_xu_tri": "Cách ly; nghi bạch hầu cần hội chẩn tuyến trên để sử dụng sớm huyết thanh kháng độc tố bạch hầu (SAD); kháng sinh theo chỉ định; theo dõi tim mạch và hô hấp; xử lý ổ dịch và người tiếp xúc.",
+      "trieu_chung_canh_bao": "Khó thở, thở rít, khàn tiếng; cổ bạnh; mạch nhanh, loạn nhịp; nói giọng mũi, sặc khi uống (liệt màn hầu).",
+      "mo_ta": "Bệnh nhiễm trùng - nhiễm độc; tổn thương đặc trưng là giả mạc ở họng, amidan, thanh quản, mũi. Độc tố có thể gây viêm cơ tim, liệt thần kinh.",
+      "nguon_tham_khao": "Quyết định 2957/QĐ-BYT ngày 10/07/2020 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh bạch hầu"
+    },
+    {
+      "ma_benh": "D12",
+      "ten_benh": "Đậu mùa khỉ (Mpox)",
+      "ten_khoa_hoc": "Mpox (Monkeypox virus)",
+      "nhom_benh": "Bệnh truyền nhiễm do virus lây qua tiếp xúc gần",
+      "muc_do_nguy_hiem": "Phần lớn tự khỏi sau 2-4 tuần; nặng ở phụ nữ có thai, trẻ em, người cao tuổi, người suy giảm miễn dịch",
+      "huong_xu_tri": "Cách ly; điều trị triệu chứng (hạ sốt, giảm đau, chăm sóc da - mắt - miệng, dinh dưỡng, cân bằng nước điện giải); thuốc đặc hiệu chỉ dùng cho ca nặng hoặc cơ địa đặc biệt theo chỉ định.",
+      "trieu_chung_canh_bao": "Giảm thị lực, giảm ý thức, co giật, suy hô hấp, chảy máu, tiểu ít, dấu hiệu sốc nhiễm khuẩn.",
+      "mo_ta": "Ủ bệnh thường 6-13 ngày (5-21 ngày). Khởi phát sốt, nổi hạch, đau đầu, đau cơ; ban xuất hiện sau sốt 1-3 ngày, phân bố ly tâm, tiến triển dát - sẩn - mụn nước - mụn mủ - đóng vảy. Chẩn đoán xác định bằng xét nghiệm sinh học phân tử (PCR) dương tính.",
+      "nguon_tham_khao": "Quyết định 465/QĐ-BYT ngày 29/02/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh mpox ở người"
+    },
+    {
+      "ma_benh": "D13",
+      "ten_benh": "Lao phổi",
+      "ten_khoa_hoc": "Pulmonary tuberculosis (Mycobacterium tuberculosis)",
+      "nhom_benh": "Bệnh truyền nhiễm mạn tính lây qua đường hô hấp",
+      "muc_do_nguy_hiem": "Nguy hiểm, lây nhiễm cộng đồng; có thể kháng thuốc",
+      "huong_xu_tri": "Điều trị theo phác đồ chống lao chuẩn của Chương trình Chống lao Quốc gia, dùng thuốc đủ liều, đủ thời gian, có giám sát; sàng lọc người tiếp xúc.",
+      "trieu_chung_canh_bao": "Ho ra máu nhiều, khó thở, đau ngực dữ dội, sốt cao kéo dài, suy kiệt.",
+      "mo_ta": "Gợi ý khi ho kéo dài từ 2 tuần, sốt nhẹ về chiều, ra mồ hôi đêm, sụt cân, có thể ho ra máu. Chẩn đoán xác định bằng xét nghiệm đờm (Xpert MTB/RIF, soi AFB, nuôi cấy) và X-quang phổi.",
+      "nguon_tham_khao": "Quyết định 162/QĐ-BYT ngày 19/01/2024 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao (thay thế Quyết định 1314/QĐ-BYT năm 2020)"
+    },
+    {
+      "ma_benh": "D14",
+      "ten_benh": "Viêm phổi mắc phải cộng đồng (người lớn)",
+      "ten_khoa_hoc": "Community-acquired pneumonia",
+      "nhom_benh": "Nhiễm khuẩn đường hô hấp dưới",
+      "muc_do_nguy_hiem": "Trung bình đến nặng (có thể suy hô hấp, nhiễm khuẩn huyết)",
+      "huong_xu_tri": "Kháng sinh kinh nghiệm theo mức độ nặng và yếu tố nguy cơ, điều trị hỗ trợ (oxy, bù dịch, hạ sốt); nhập viện khi có dấu hiệu nặng.",
+      "trieu_chung_canh_bao": "Lú lẫn, thở nhanh từ 30 lần/phút, SpO2 giảm, tụt huyết áp, người cao tuổi từ 65 tuổi.",
+      "mo_ta": "Sốt, ho khạc đờm, đau ngực, khó thở; khám phổi có ran nổ hoặc hội chứng đông đặc; X-quang phổi có tổn thương mới. Đánh giá mức độ nặng bằng thang điểm (như CURB-65) để quyết định nơi điều trị.",
+      "nguon_tham_khao": "Quyết định 4815/QĐ-BYT ngày 20/11/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn"
+    },
+    {
+      "ma_benh": "D15",
+      "ten_benh": "Sốt mò",
+      "ten_khoa_hoc": "Scrub typhus (Orientia tsutsugamushi)",
+      "nhom_benh": "Bệnh truyền nhiễm do ấu trùng mò truyền",
+      "muc_do_nguy_hiem": "Có thể nặng: viêm phổi, viêm cơ tim, viêm não - màng não, suy đa tạng",
+      "huong_xu_tri": "Kháng sinh đặc hiệu theo chỉ định của thầy thuốc (nhóm tetracyclin như doxycyclin là lựa chọn thường dùng), điều trị hỗ trợ và theo dõi biến chứng.",
+      "trieu_chung_canh_bao": "Khó thở, ho, li bì, co giật, tiểu ít, vàng da, tụt huyết áp.",
+      "mo_ta": "Sốt cao, đau đầu, đau cơ; vết loét đặc trưng đóng vảy đen không đau ở nơi kín (nách, bẹn, thắt lưng); hạch gần vết loét; có thể ban dát sẩn. Yếu tố dịch tễ: đi rừng, làm rẫy, tiếp xúc bụi cỏ.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh sốt mò)"
+    },
+    {
+      "ma_benh": "D16",
+      "ten_benh": "Lỵ trực khuẩn",
+      "ten_khoa_hoc": "Shigellosis (Shigella spp.)",
+      "nhom_benh": "Bệnh truyền nhiễm qua đường tiêu hóa",
+      "muc_do_nguy_hiem": "Trung bình; nặng ở trẻ nhỏ, người già (mất nước, nhiễm độc)",
+      "huong_xu_tri": "Bù nước và điện giải, kháng sinh theo chỉ định, dinh dưỡng; không dùng thuốc làm giảm nhu động ruột.",
+      "trieu_chung_canh_bao": "Sốt cao, co giật, li bì, mất nước, đi ngoài ra máu nhiều, bụng chướng.",
+      "mo_ta": "Sốt, đau quặn bụng, mót rặn, đi ngoài nhiều lần phân ít, có nhầy máu. Xác định bằng cấy phân phân lập Shigella.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh lỵ trực khuẩn)"
+    },
+    {
+      "ma_benh": "D17",
+      "ten_benh": "Uốn ván",
+      "ten_khoa_hoc": "Tetanus (Clostridium tetani)",
+      "nhom_benh": "Bệnh nhiễm trùng - nhiễm độc do vi khuẩn",
+      "muc_do_nguy_hiem": "Rất nguy hiểm (co thắt thanh quản, suy hô hấp, rối loạn thần kinh thực vật)",
+      "huong_xu_tri": "Nhập viện ngay; xử lý ổ vết thương, dùng huyết thanh/globulin kháng độc tố, kháng sinh, thuốc chống co giật và an thần, hỗ trợ hô hấp, tiêm vắc xin uốn ván.",
+      "trieu_chung_canh_bao": "Khó thở, co thắt thanh quản, cơn giật liên tục, sốt cao, mạch huyết áp dao động.",
+      "mo_ta": "Ngoại độc tố của vi khuẩn uốn ván gây cứng hàm, co cứng cơ toàn thân và các cơn co giật khi bị kích thích; thường có ổ vào là vết thương.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh uốn ván)"
+    },
+    {
+      "ma_benh": "D18",
+      "ten_benh": "Viêm màng não nhiễm khuẩn",
+      "ten_khoa_hoc": "Bacterial meningitis",
+      "nhom_benh": "Bệnh nhiễm trùng hệ thần kinh trung ương",
+      "muc_do_nguy_hiem": "Cấp cứu nội khoa, tử vong và di chứng cao nếu chậm điều trị",
+      "huong_xu_tri": "Nhập viện cấp cứu; kháng sinh tĩnh mạch sớm theo kinh nghiệm rồi theo kháng sinh đồ; chống phù não, chống co giật, hồi sức.",
+      "trieu_chung_canh_bao": "Li bì, hôn mê, co giật, tử ban lan nhanh, tụt huyết áp.",
+      "mo_ta": "Hội chứng nhiễm trùng (sốt) kèm hội chứng màng não (đau đầu, nôn, cổ cứng), có thể rối loạn ý thức; chẩn đoán xác định bằng chọc dịch não tủy.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh viêm màng não nhiễm khuẩn)"
+    },
+    {
+      "ma_benh": "D19",
+      "ten_benh": "Viêm não do vi rút Herpes simplex",
+      "ten_khoa_hoc": "Herpes simplex encephalitis",
+      "nhom_benh": "Bệnh nhiễm vi rút hệ thần kinh trung ương",
+      "muc_do_nguy_hiem": "Rất nguy hiểm, tử vong và di chứng cao nếu không điều trị sớm",
+      "huong_xu_tri": "Nhập viện; dùng acyclovir tĩnh mạch sớm khi nghi ngờ, chống phù não, chống co giật, hồi sức.",
+      "trieu_chung_canh_bao": "Hôn mê, co giật liên tục, suy hô hấp.",
+      "mo_ta": "Sốt kèm thay đổi hành vi, rối loạn ngôn ngữ, co giật, rối loạn ý thức; chẩn đoán xác định bằng PCR HSV dịch não tủy.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh viêm não do vi rút Herpes simplex)"
+    },
+    {
+      "ma_benh": "D20",
+      "ten_benh": "Nhiễm khuẩn huyết",
+      "ten_khoa_hoc": "Sepsis",
+      "nhom_benh": "Bệnh nhiễm trùng toàn thân",
+      "muc_do_nguy_hiem": "Rất nguy hiểm (sốc nhiễm khuẩn, suy đa tạng)",
+      "huong_xu_tri": "Cấp cứu: cấy máu, kháng sinh tĩnh mạch sớm, bù dịch, vận mạch khi sốc, kiểm soát ổ nhiễm khuẩn.",
+      "trieu_chung_canh_bao": "Tụt huyết áp, lú lẫn, thở nhanh, tiểu ít, da nổi vân tím.",
+      "mo_ta": "Đáp ứng viêm toàn thân do nhiễm khuẩn: sốt cao rét run, mạch nhanh, thở nhanh, có thể rối loạn ý thức và sốc; xác định bằng cấy máu.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Nhiễm khuẩn huyết)"
+    },
+    {
+      "ma_benh": "D21",
+      "ten_benh": "Viêm mô tế bào (nhiễm trùng da và mô mềm)",
+      "ten_khoa_hoc": "Cellulitis",
+      "nhom_benh": "Nhiễm khuẩn da và mô mềm",
+      "muc_do_nguy_hiem": "Trung bình; nặng khi lan rộng, hoại tử hoặc nhiễm khuẩn huyết",
+      "huong_xu_tri": "Kháng sinh theo chỉ định, nâng cao chi, chăm sóc vết thương; dẫn lưu nếu có ổ mủ; nhập viện khi có dấu hiệu toàn thân.",
+      "trieu_chung_canh_bao": "Sốt cao rét run, da tím đen hoặc bọng nước xuất huyết, đau dữ dội, tụt huyết áp.",
+      "mo_ta": "Vùng da sưng nóng đỏ đau lan tỏa, ranh giới không rõ, có thể kèm sốt; thường xuất phát từ vết thương hoặc tổn thương da.",
+      "nguon_tham_khao": "Quyết định 5642/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh truyền nhiễm (Bài: Bệnh nhiễm trùng ở da và mô mềm)"
+    },
+    {
+      "ma_benh": "D22",
+      "ten_benh": "Viêm gan vi rút B",
+      "ten_khoa_hoc": "Hepatitis B virus infection",
+      "nhom_benh": "Bệnh truyền nhiễm lây qua đường máu, tình dục, mẹ - con",
+      "muc_do_nguy_hiem": "Trung bình đến nặng (xơ gan, ung thư gan)",
+      "huong_xu_tri": "Viêm gan B cấp chủ yếu điều trị hỗ trợ; viêm gan B mạn điều trị thuốc kháng vi rút khi có chỉ định và theo dõi định kỳ.",
+      "trieu_chung_canh_bao": "Vàng da tăng nhanh, rối loạn ý thức, xuất huyết, cổ trướng.",
+      "mo_ta": "Có thể không triệu chứng hoặc mệt mỏi, chán ăn, vàng da, đau hạ sườn phải; chẩn đoán dựa vào HBsAg và các dấu ấn vi rút, đánh giá chức năng gan và mức độ xơ hóa.",
+      "nguon_tham_khao": "Quyết định 3310/QĐ-BYT ngày 29/07/2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh viêm gan vi rút B (lưu ý: Bộ Y tế đã ban hành bản cập nhật kèm Quyết định 1740/QĐ-BYT ngày 16/06/2026)"
+    },
+    {
+      "ma_benh": "D23",
+      "ten_benh": "Viêm gan vi rút C",
+      "ten_khoa_hoc": "Hepatitis C virus infection",
+      "nhom_benh": "Bệnh truyền nhiễm lây qua đường máu",
+      "muc_do_nguy_hiem": "Trung bình đến nặng (xơ gan, ung thư gan)",
+      "huong_xu_tri": "Điều trị bằng thuốc kháng vi rút tác dụng trực tiếp (DAA) theo phác đồ; theo dõi đáp ứng vi rút bền vững.",
+      "trieu_chung_canh_bao": "Vàng da, cổ trướng, xuất huyết tiêu hóa, rối loạn ý thức.",
+      "mo_ta": "Đa số không triệu chứng, phát hiện khi xét nghiệm Anti-HCV dương tính và khẳng định bằng HCV RNA hoặc kháng nguyên lõi.",
+      "nguon_tham_khao": "Quyết định 2855/QĐ-BYT ngày 25/09/2024 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh viêm gan vi rút C"
+    },
+    {
+      "ma_benh": "D24",
+      "ten_benh": "Nhiễm HIV/AIDS (cần xét nghiệm khẳng định)",
+      "ten_khoa_hoc": "HIV infection / AIDS",
+      "nhom_benh": "Bệnh truyền nhiễm lây qua đường máu, tình dục, mẹ - con",
+      "muc_do_nguy_hiem": "Nặng nếu không điều trị (nhiễm trùng cơ hội)",
+      "huong_xu_tri": "Tư vấn xét nghiệm HIV; điều trị ARV càng sớm càng tốt sau chẩn đoán, dự phòng và điều trị nhiễm trùng cơ hội.",
+      "trieu_chung_canh_bao": "Khó thở, sốt cao, đau đầu dữ dội, rối loạn ý thức, tiêu chảy mất nước.",
+      "mo_ta": "Gợi ý khi có hành vi nguy cơ kèm sụt cân, sốt kéo dài, tiêu chảy kéo dài, nấm miệng, nổi hạch; CHẨN ĐOÁN CHỈ KHẲNG ĐỊNH BẰNG XÉT NGHIỆM HIV theo quy định.",
+      "nguon_tham_khao": "Quyết định 5968/QĐ-BYT ngày 31/12/2021 của Bộ Y tế - Hướng dẫn điều trị và chăm sóc HIV/AIDS"
+    },
+    {
+      "ma_benh": "D25",
+      "ten_benh": "Bệnh sán lá gan nhỏ",
+      "ten_khoa_hoc": "Clonorchiasis / Opisthorchiasis",
+      "nhom_benh": "Bệnh ký sinh trùng",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình (biến chứng đường mật, ung thư đường mật)",
+      "huong_xu_tri": "Điều trị thuốc đặc hiệu theo hướng dẫn (praziquantel), không ăn gỏi cá, xử lý phân hợp vệ sinh.",
+      "trieu_chung_canh_bao": "Vàng da tăng, sốt, đau hạ sườn phải dữ dội.",
+      "mo_ta": "Liên quan thói quen ăn gỏi cá; biểu hiện đau tức hạ sườn phải, rối loạn tiêu hóa, có thể vàng da; xác định bằng xét nghiệm phân tìm trứng sán.",
+      "nguon_tham_khao": "Quyết định 1172/QĐ-BYT ngày 13/05/2022 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh sán lá gan nhỏ"
+    },
+    {
+      "ma_benh": "D26",
+      "ten_benh": "Bệnh Whitmore (Melioidosis)",
+      "ten_khoa_hoc": "Melioidosis (Burkholderia pseudomallei)",
+      "nhom_benh": "Bệnh nhiễm khuẩn do vi khuẩn trong đất, nước",
+      "muc_do_nguy_hiem": "Rất nguy hiểm, tỷ lệ tử vong cao",
+      "huong_xu_tri": "Nhập viện; cấy bệnh phẩm, kháng sinh tĩnh mạch đặc hiệu giai đoạn tấn công rồi duy trì đường uống dài ngày theo hướng dẫn.",
+      "trieu_chung_canh_bao": "Sốc nhiễm khuẩn, suy hô hấp, áp xe lan rộng.",
+      "mo_ta": "Hay gặp ở người tiếp xúc đất, nước bùn, người đái tháo đường; biểu hiện đa dạng: sốt, viêm phổi, áp xe nhiều nơi, nhiễm khuẩn huyết.",
+      "nguon_tham_khao": "Quyết định 6101/QĐ-BYT năm 2019 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị bệnh Whitmore"
+    },
+    {
+      "ma_benh": "D27",
+      "ten_benh": "Đái tháo đường típ 2",
+      "ten_khoa_hoc": "Type 2 diabetes mellitus",
+      "nhom_benh": "Bệnh nội tiết - chuyển hóa mạn tính",
+      "muc_do_nguy_hiem": "Mạn tính; biến chứng tim mạch, thận, mắt, thần kinh",
+      "huong_xu_tri": "Thay đổi lối sống (dinh dưỡng, vận động), thuốc hạ glucose máu theo hướng dẫn, kiểm soát huyết áp, lipid máu, theo dõi biến chứng.",
+      "trieu_chung_canh_bao": "Lơ mơ, hôn mê, mất nước nặng, vết loét bàn chân, đường huyết rất cao hoặc hạ đường huyết.",
+      "mo_ta": "Chẩn đoán dựa vào glucose huyết tương lúc đói ≥ 7,0 mmol/L, HbA1c ≥ 6,5%, nghiệm pháp dung nạp glucose hoặc glucose bất kỳ ≥ 11,1 mmol/L kèm triệu chứng tăng đường huyết.",
+      "nguon_tham_khao": "Quyết định 5481/QĐ-BYT ngày 30/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 (sửa đổi bởi Quyết định 1353/QĐ-BYT ngày 23/02/2021)"
+    },
+    {
+      "ma_benh": "D28",
+      "ten_benh": "Tăng huyết áp",
+      "ten_khoa_hoc": "Hypertension",
+      "nhom_benh": "Bệnh tim mạch mạn tính",
+      "muc_do_nguy_hiem": "Mạn tính; biến chứng đột quỵ, nhồi máu cơ tim, suy tim, suy thận",
+      "huong_xu_tri": "Thay đổi lối sống (giảm muối, giảm cân, bỏ thuốc lá, vận động) và thuốc hạ áp theo hướng dẫn, điều trị lâu dài.",
+      "trieu_chung_canh_bao": "Đau đầu dữ dội, nhìn mờ, đau ngực, khó thở, yếu liệt chi.",
+      "mo_ta": "Chẩn đoán khi huyết áp ≥ 140/90 mmHg qua đo đúng quy trình nhiều lần; nhiều người không có triệu chứng.",
+      "nguon_tham_khao": "Quyết định 3192/QĐ-BYT ngày 31/08/2010 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị tăng huyết áp"
+    },
+    {
+      "ma_benh": "D29",
+      "ten_benh": "Đột quỵ não",
+      "ten_khoa_hoc": "Stroke",
+      "nhom_benh": "Bệnh lý mạch máu não cấp tính",
+      "muc_do_nguy_hiem": "Cấp cứu, tử vong và tàn phế cao",
+      "huong_xu_tri": "Gọi cấp cứu, đưa ngay đến cơ sở có khả năng điều trị đột quỵ trong 'thời gian vàng'; không tự ý cho ăn uống, dùng thuốc.",
+      "trieu_chung_canh_bao": "Hôn mê, co giật, thở bất thường, nôn nhiều.",
+      "mo_ta": "Khởi phát đột ngột: yếu liệt nửa người, méo miệng, nói khó, rối loạn ý thức, đau đầu dữ dội; cần chụp CT/MRI sọ não để phân biệt nhồi máu và xuất huyết.",
+      "nguon_tham_khao": "Quyết định 5331/QĐ-BYT ngày 23/12/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và xử trí đột quỵ não"
+    },
+    {
+      "ma_benh": "D30",
+      "ten_benh": "Hen phế quản",
+      "ten_khoa_hoc": "Asthma",
+      "nhom_benh": "Bệnh hô hấp mạn tính",
+      "muc_do_nguy_hiem": "Mạn tính; cơn hen nặng có thể đe dọa tính mạng",
+      "huong_xu_tri": "Tránh yếu tố khởi phát, dùng thuốc kiểm soát (corticoid dạng hít) và thuốc cắt cơn theo bậc điều trị, có kế hoạch xử trí cơn hen.",
+      "trieu_chung_canh_bao": "Khó thở khi nghỉ, nói từng từ, tím tái, lơ mơ, đáp ứng kém với thuốc cắt cơn.",
+      "mo_ta": "Các triệu chứng khò khè, khó thở, nặng ngực, ho thay đổi theo thời gian, hay xuất hiện về đêm/gần sáng hoặc khi gặp yếu tố khởi phát; xác định bằng đo chức năng hô hấp.",
+      "nguon_tham_khao": "Quyết định 1851/QĐ-BYT ngày 24/04/2020 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị hen phế quản người lớn và trẻ em từ 12 tuổi trở lên"
+    },
+    {
+      "ma_benh": "D31",
+      "ten_benh": "Bệnh phổi tắc nghẽn mạn tính (COPD)",
+      "ten_khoa_hoc": "Chronic obstructive pulmonary disease",
+      "nhom_benh": "Bệnh hô hấp mạn tính",
+      "muc_do_nguy_hiem": "Mạn tính, tiến triển; đợt cấp có thể suy hô hấp",
+      "huong_xu_tri": "Bỏ thuốc lá, thuốc giãn phế quản, phục hồi chức năng hô hấp, tiêm phòng; xử trí đợt cấp theo mức độ.",
+      "trieu_chung_canh_bao": "Khó thở tăng nhiều, tím tái, lơ mơ, đờm mủ tăng, sốt.",
+      "mo_ta": "Nghĩ đến ở người có ho, khạc đờm, khó thở mạn tính và có tiếp xúc yếu tố nguy cơ (khói thuốc, khói bụi); xác định b���ng đo chức năng hô hấp (tắc nghẽn không hồi phục hoàn toàn).",
+      "nguon_tham_khao": "Quyết định 2767/QĐ-BYT ngày 04/07/2023 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh phổi tắc nghẽn mạn tính"
+    },
+    {
+      "ma_benh": "D32",
+      "ten_benh": "Giãn phế quản",
+      "ten_khoa_hoc": "Bronchiectasis",
+      "nhom_benh": "Bệnh hô hấp mạn tính",
+      "muc_do_nguy_hiem": "Trung bình; ho ra máu nặng có thể nguy hiểm",
+      "huong_xu_tri": "Dẫn lưu tư thế, vật lý trị liệu hô hấp, kháng sinh khi có đợt nhiễm khuẩn, xử trí ho ra máu.",
+      "trieu_chung_canh_bao": "Ho ra máu nhiều, khó thở, sốt cao.",
+      "mo_ta": "Ho khạc đờm mủ nhiều kéo dài, có thể ho ra máu, nghe phổi có ran; chẩn đoán xác định bằng chụp cắt lớp vi tính ngực.",
+      "nguon_tham_khao": "Quyết định 4235/QĐ-BYT ngày 31/12/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh hô hấp (Bài: Giãn phế quản)"
+    },
+    {
+      "ma_benh": "D33",
+      "ten_benh": "Tràn dịch màng phổi",
+      "ten_khoa_hoc": "Pleural effusion",
+      "nhom_benh": "Bệnh màng phổi",
+      "muc_do_nguy_hiem": "Trung bình đến nặng tùy nguyên nhân và lượng dịch",
+      "huong_xu_tri": "Chọc tháo/dẫn lưu dịch khi cần, điều trị nguyên nhân (lao, nhiễm khuẩn, ung thư, suy tim...).",
+      "trieu_chung_canh_bao": "Khó thở tăng nhanh, tím tái, đau ngực dữ dội.",
+      "mo_ta": "Đau ngực, khó thở, khám có hội chứng 3 giảm; xác định bằng X-quang/siêu âm và chọc hút dịch màng phổi để tìm nguyên nhân.",
+      "nguon_tham_khao": "Quyết định 4235/QĐ-BYT ngày 31/12/2012 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh hô hấp (Bài: Tràn dịch màng phổi)"
+    },
+    {
+      "ma_benh": "D34",
+      "ten_benh": "Bệnh Basedow (cường giáp)",
+      "ten_khoa_hoc": "Graves' disease",
+      "nhom_benh": "Bệnh nội tiết",
+      "muc_do_nguy_hiem": "Trung bình; cơn bão giáp nguy hiểm",
+      "huong_xu_tri": "Thuốc kháng giáp tổng hợp, thuốc chẹn beta giảm triệu chứng; iod phóng xạ hoặc phẫu thuật theo chỉ định.",
+      "trieu_chung_canh_bao": "Sốt cao, tim đập rất nhanh, lú lẫn, nôn và tiêu chảy nhiều (cơn bão giáp).",
+      "mo_ta": "Hội chứng cường giáp (hồi hộp, run tay, sợ nóng, ra mồ hôi, sụt cân) kèm bướu giáp lan tỏa và có thể lồi mắt; xác định bằng xét nghiệm hormon giáp (FT4 tăng, TSH giảm).",
+      "nguon_tham_khao": "Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh nội tiết - chuyển hóa (Bài: Bệnh Basedow)"
+    },
+    {
+      "ma_benh": "D35",
+      "ten_benh": "Suy giáp",
+      "ten_khoa_hoc": "Hypothyroidism",
+      "nhom_benh": "Bệnh nội tiết",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình; hôn mê do suy giáp rất nặng",
+      "huong_xu_tri": "Bổ sung hormon giáp (levothyroxin) liều tăng dần, theo dõi TSH định kỳ.",
+      "trieu_chung_canh_bao": "Lơ mơ, hạ thân nhiệt, nhịp tim chậm (dọa hôn mê do suy giáp).",
+      "mo_ta": "Mệt mỏi, sợ lạnh, da khô, táo bón, chậm chạp, phù niêm, tăng cân; xác định bằng xét nghiệm TSH tăng, FT4 giảm.",
+      "nguon_tham_khao": "Quyết định 3879/QĐ-BYT ngày 30/09/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị bệnh nội tiết - chuyển hóa (Bài: Suy giáp)"
+    },
+    {
+      "ma_benh": "D36",
+      "ten_benh": "Bệnh gút (Gout)",
+      "ten_khoa_hoc": "Gout",
+      "nhom_benh": "Bệnh khớp do rối loạn chuyển hóa",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình; gút mạn gây biến dạng khớp, sỏi thận",
+      "huong_xu_tri": "Điều trị cơn cấp (colchicin, thuốc chống viêm), thuốc hạ acid uric lâu dài, chế độ ăn hạn chế đạm nhân purin, rượu bia.",
+      "trieu_chung_canh_bao": "Sốt cao, sưng nhiều khớp, tiểu ít, đau hông lưng (sỏi thận).",
+      "mo_ta": "Viêm khớp cấp: sưng nóng đỏ đau dữ dội một khớp (hay gặp ngón chân cái), khởi phát đột ngột; có thể có hạt tophi; acid uric máu thường tăng.",
+      "nguon_tham_khao": "Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Bệnh gút)"
+    },
+    {
+      "ma_benh": "D37",
+      "ten_benh": "Viêm khớp dạng thấp",
+      "ten_khoa_hoc": "Rheumatoid arthritis",
+      "nhom_benh": "Bệnh khớp tự miễn mạn tính",
+      "muc_do_nguy_hiem": "Mạn tính; dính, biến dạng khớp nếu không điều trị sớm",
+      "huong_xu_tri": "Thuốc chống thấp khớp làm thay đổi tiến triển bệnh (methotrexat...) theo hướng dẫn, kết hợp giảm đau chống viêm và phục hồi chức năng.",
+      "trieu_chung_canh_bao": "Sốt, sụt cân, khó thở, viêm nhiều khớp tăng nhanh.",
+      "mo_ta": "Viêm nhiều khớp nhỏ đối xứng (cổ tay, bàn ngón tay) kéo dài, cứng khớp buổi sáng trên 1 giờ; xét nghiệm RF, anti-CCP, tốc độ máu lắng/CRP hỗ trợ chẩn đoán.",
+      "nguon_tham_khao": "Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Viêm khớp dạng thấp)"
+    },
+    {
+      "ma_benh": "D38",
+      "ten_benh": "Thoái hóa khớp gối",
+      "ten_khoa_hoc": "Knee osteoarthritis",
+      "nhom_benh": "Bệnh khớp thoái hóa",
+      "muc_do_nguy_hiem": "Mạn tính; ảnh hưởng vận động",
+      "huong_xu_tri": "Giảm cân, tập luyện, vật lý trị liệu, thuốc giảm đau chống viêm theo chỉ định; phẫu thuật thay khớp ở giai đoạn muộn.",
+      "trieu_chung_canh_bao": "Khớp sưng nóng đỏ, sốt (cần loại trừ viêm khớp nhiễm khuẩn).",
+      "mo_ta": "Đau khớp gối kiểu cơ học, lục khục khi cử động, cứng khớp buổi sáng dưới 30 phút, hay gặp ở người lớn tuổi; X-quang có hẹp khe khớp, gai xương.",
+      "nguon_tham_khao": "Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Thoái hóa khớp gối)"
+    },
+    {
+      "ma_benh": "D39",
+      "ten_benh": "Zona (Herpes zoster)",
+      "ten_khoa_hoc": "Herpes zoster",
+      "nhom_benh": "Bệnh da do vi rút",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình; nặng ở người già, suy giảm miễn dịch, zona mắt",
+      "huong_xu_tri": "Thuốc kháng vi rút (acyclovir/valacyclovir) sớm theo chỉ định, giảm đau, chăm sóc tổn thương da.",
+      "trieu_chung_canh_bao": "Tổn thương ở mắt, lan toàn thân, đau dữ dội kéo dài, sốt cao.",
+      "mo_ta": "Đau rát vùng da theo khoanh thần kinh rồi xuất hiện mụn nước thành chùm trên nền da đỏ, phân bố thành dải một bên cơ thể.",
+      "nguon_tham_khao": "Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Zona)"
+    },
+    {
+      "ma_benh": "D40",
+      "ten_benh": "Bệnh ghẻ",
+      "ten_khoa_hoc": "Scabies (Sarcoptes scabiei)",
+      "nhom_benh": "Bệnh da do ký sinh trùng",
+      "muc_do_nguy_hiem": "Nhẹ; dễ bội nhiễm",
+      "huong_xu_tri": "Thuốc diệt ghẻ bôi theo hướng dẫn, điều trị đồng thời người tiếp xúc, giặt luộc quần áo chăn màn.",
+      "trieu_chung_canh_bao": "Mụn mủ lan rộng, sốt (bội nhiễm), phù, tiểu ít (biến chứng thận).",
+      "mo_ta": "Ngứa dữ dội tăng về đêm, mụn nước và đường hang ở kẽ ngón tay, cổ tay, nếp gấp; thường nhiều người trong gia đình cùng mắc.",
+      "nguon_tham_khao": "Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Bệnh ghẻ)"
+    },
+    {
+      "ma_benh": "D41",
+      "ten_benh": "Chốc",
+      "ten_khoa_hoc": "Impetigo",
+      "nhom_benh": "Bệnh da nhiễm khuẩn",
+      "muc_do_nguy_hiem": "Nhẹ; có thể biến chứng viêm cầu thận",
+      "huong_xu_tri": "Vệ sinh, bôi dung dịch sát khuẩn và kháng sinh tại chỗ; kháng sinh toàn thân khi tổn thương lan rộng.",
+      "trieu_chung_canh_bao": "Sốt, tổn thương lan nhanh, phù, tiểu ít, nước tiểu đỏ.",
+      "mo_ta": "Bọng nước nông dễ vỡ, đóng vảy tiết màu vàng mật ong, hay gặp ở trẻ em, vùng mặt và chi.",
+      "nguon_tham_khao": "Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Chốc)"
+    },
+    {
+      "ma_benh": "D42",
+      "ten_benh": "Mày đay",
+      "ten_khoa_hoc": "Urticaria",
+      "nhom_benh": "Bệnh da dị ứng",
+      "muc_do_nguy_hiem": "Thường nhẹ; nguy hiểm khi kèm phản vệ",
+      "huong_xu_tri": "Tìm và tránh yếu tố gây bệnh, thuốc kháng histamin theo chỉ định; xử trí cấp cứu nếu có dấu hiệu phản vệ.",
+      "trieu_chung_canh_bao": "Khó thở, thở rít, khàn tiếng, tụt huyết áp, đau bụng nôn nhiều (phản vệ) - cần cấp cứu ngay.",
+      "mo_ta": "Sẩn phù ngứa xuất hiện và mất đi nhanh trong vài giờ, có thể kèm phù mạch ở môi, mi mắt.",
+      "nguon_tham_khao": "Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Mày đay)"
+    },
+    {
+      "ma_benh": "D43",
+      "ten_benh": "Viêm da cơ địa",
+      "ten_khoa_hoc": "Atopic dermatitis",
+      "nhom_benh": "Bệnh da mạn tính",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình, mạn tính",
+      "huong_xu_tri": "Dưỡng ẩm thường xuyên, tránh yếu tố kích thích, corticoid bôi theo chỉ định, thuốc kháng histamin giảm ngứa.",
+      "trieu_chung_canh_bao": "Tổn thương chảy dịch, mủ, sốt (bội nhiễm).",
+      "mo_ta": "Da khô, ngứa, mảng chàm tái phát ở nếp gấp hoặc mặt (trẻ nhỏ); thường có tiền sử dị ứng bản thân hoặc gia đình.",
+      "nguon_tham_khao": "Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Viêm da cơ địa)"
+    },
+    {
+      "ma_benh": "D44",
+      "ten_benh": "Viêm thận bể thận cấp",
+      "ten_khoa_hoc": "Acute pyelonephritis",
+      "nhom_benh": "Nhiễm khuẩn đường tiết niệu trên",
+      "muc_do_nguy_hiem": "Trung bình đến nặng (nhiễm khuẩn huyết, áp xe thận)",
+      "huong_xu_tri": "Kháng sinh theo kinh nghiệm rồi theo kháng sinh đồ, bù dịch, tìm và xử trí yếu tố tắc nghẽn (sỏi...).",
+      "trieu_chung_canh_bao": "Sốt cao li bì, tụt huyết áp, tiểu ít, đau dữ dội.",
+      "mo_ta": "Sốt cao rét run, đau hông lưng một bên, có thể kèm tiểu buốt, tiểu rắt, nước tiểu đục; xét nghiệm nước tiểu có bạch cầu, vi khuẩn.",
+      "nguon_tham_khao": "Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu (Bài: Viêm thận bể thận cấp)"
+    },
+    {
+      "ma_benh": "D45",
+      "ten_benh": "Hội chứng thận hư",
+      "ten_khoa_hoc": "Nephrotic syndrome",
+      "nhom_benh": "Bệnh cầu thận",
+      "muc_do_nguy_hiem": "Trung bình đến nặng (tắc mạch, nhiễm khuẩn, suy thận)",
+      "huong_xu_tri": "Điều trị theo nguyên nhân (corticoid... theo chỉ định), lợi tiểu, chế độ ăn hạn chế muối, phòng biến chứng.",
+      "trieu_chung_canh_bao": "Tiểu rất ít, khó thở, đau bụng, sốt, đau sưng một chân (tắc mạch).",
+      "mo_ta": "Phù toàn thân, protein niệu ≥ 3,5 g/24 giờ, protein và albumin máu giảm, có thể tăng lipid máu.",
+      "nguon_tham_khao": "Quyết định 3931/QĐ-BYT ngày 21/09/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về thận - tiết niệu (Bài: Hội chứng thận hư nguyên phát ở người trưởng thành)"
+    },
+    {
+      "ma_benh": "D46",
+      "ten_benh": "Viêm kết mạc cấp",
+      "ten_khoa_hoc": "Acute conjunctivitis",
+      "nhom_benh": "Bệnh mắt",
+      "muc_do_nguy_hiem": "Nhẹ; cần phân biệt với bệnh mắt nặng",
+      "huong_xu_tri": "Vệ sinh mắt, thuốc tra mắt theo chỉ định (không tự ý dùng thuốc có corticoid), tránh lây lan.",
+      "trieu_chung_canh_bao": "Đau nhức mắt nhiều, nhìn mờ, sợ ánh sáng (cần khám chuyên khoa ngay).",
+      "mo_ta": "Mắt đỏ, cộm như có cát, chảy nước mắt, nhiều ghèn; dễ lây thành dịch (nhất là do vi rút).",
+      "nguon_tham_khao": "Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về mắt (Bài: Viêm kết mạc)"
+    },
+    {
+      "ma_benh": "D47",
+      "ten_benh": "Glôcôm góc đóng cơn cấp",
+      "ten_khoa_hoc": "Acute angle-closure glaucoma",
+      "nhom_benh": "Bệnh mắt cấp cứu",
+      "muc_do_nguy_hiem": "Cấp cứu nhãn khoa, nguy cơ mù vĩnh viễn",
+      "huong_xu_tri": "Chuyển ngay chuyên khoa mắt để hạ nhãn áp cấp cứu, sau đó laser/phẫu thuật theo chỉ định.",
+      "trieu_chung_canh_bao": "Mất thị lực, đau không giảm.",
+      "mo_ta": "Đau nhức mắt dữ dội lan lên nửa đầu, nhìn mờ đột ngột, nhìn đèn thấy quầng xanh đỏ, mắt đỏ, có thể buồn nôn, nôn.",
+      "nguon_tham_khao": "Quyết định 40/QĐ-BYT ngày 12/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh về mắt (Bài: Glôcôm)"
+    },
+    {
+      "ma_benh": "D48",
+      "ten_benh": "Viêm mũi xoang cấp",
+      "ten_khoa_hoc": "Acute rhinosinusitis",
+      "nhom_benh": "Bệnh tai mũi họng",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình",
+      "huong_xu_tri": "Rửa mũi, thuốc giảm triệu chứng; kháng sinh khi có dấu hiệu nhiễm khuẩn theo chỉ định.",
+      "trieu_chung_canh_bao": "Sưng nề quanh mắt, nhìn mờ, đau đầu dữ dội, cổ cứng (biến chứng mắt, nội sọ).",
+      "mo_ta": "Nghẹt mũi, chảy mũi đặc/mủ, đau nhức vùng mặt (gò má, trán), có thể sốt, giảm ngửi.",
+      "nguon_tham_khao": "Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng (Bài: Viêm mũi xoang)"
+    },
+    {
+      "ma_benh": "D49",
+      "ten_benh": "Viêm tai giữa cấp",
+      "ten_khoa_hoc": "Acute otitis media",
+      "nhom_benh": "Bệnh tai mũi họng",
+      "muc_do_nguy_hiem": "Nhẹ đến trung bình",
+      "huong_xu_tri": "Giảm đau, hạ sốt, kháng sinh theo chỉ định, làm sạch tai; khám chuyên khoa khi chảy mủ.",
+      "trieu_chung_canh_bao": "Sưng đau sau tai, liệt mặt, đau đầu, cổ cứng, li bì.",
+      "mo_ta": "Đau tai, sốt, nghe kém, có thể chảy mủ tai; hay gặp ở trẻ nhỏ sau viêm mũi họng.",
+      "nguon_tham_khao": "Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng (Bài: Viêm tai giữa)"
+    },
+    {
+      "ma_benh": "D50",
+      "ten_benh": "Viêm thanh quản cấp",
+      "ten_khoa_hoc": "Acute laryngitis",
+      "nhom_benh": "Bệnh tai mũi họng",
+      "muc_do_nguy_hiem": "Nhẹ ở người lớn; trẻ nhỏ có thể khó thở nguy hiểm",
+      "huong_xu_tri": "Nghỉ nói, giữ ấm, giảm triệu chứng; trẻ có khó thở thanh quản cần đến cơ sở y tế ngay.",
+      "trieu_chung_canh_bao": "Thở rít khi nằm yên, rút lõm lồng ngực, tím tái.",
+      "mo_ta": "Khàn tiếng, ho; ở trẻ nhỏ có thể ho ông ổng, thở rít, khó thở thanh quản.",
+      "nguon_tham_khao": "Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh về Tai Mũi Họng (Bài: Viêm thanh quản)"
+    },
+    {
+      "ma_benh": "D51",
+      "ten_benh": "Viêm tiểu phế quản cấp",
+      "ten_khoa_hoc": "Acute bronchiolitis",
+      "nhom_benh": "Bệnh hô hấp trẻ em",
+      "muc_do_nguy_hiem": "Trung bình; nặng ở trẻ nhỏ dưới 3 tháng, sinh non, bệnh tim phổi",
+      "huong_xu_tri": "Thông thoáng mũi, đảm bảo dinh dưỡng và nước; thở oxy, nhập viện khi có dấu hiệu nặng.",
+      "trieu_chung_canh_bao": "Rút lõm lồng ngực, tím tái, cơn ngừng thở, bỏ bú.",
+      "mo_ta": "Gặp ở trẻ dưới 2 tuổi: khởi đầu viêm long đường hô hấp trên, sau đó ho, khò khè, thở nhanh, có thể rút lõm lồng ngực.",
+      "nguon_tham_khao": "Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em (Bài: Viêm tiểu phế quản)"
+    },
+    {
+      "ma_benh": "D52",
+      "ten_benh": "Tiêu chảy cấp ở trẻ em",
+      "ten_khoa_hoc": "Acute diarrhea in children",
+      "nhom_benh": "Bệnh tiêu hóa trẻ em",
+      "muc_do_nguy_hiem": "Nhẹ đến nặng tùy mức độ mất nước",
+      "huong_xu_tri": "Bù nước bằng ORS theo phác đồ mất nước, tiếp tục cho ăn/bú, bổ sung kẽm; đưa đến cơ sở y tế khi có dấu hiệu nặng.",
+      "trieu_chung_canh_bao": "Li bì, mắt trũng, uống kém hoặc không uống được, nôn tất cả, phân có máu.",
+      "mo_ta": "Đi ngoài phân lỏng từ 3 lần/ngày trở lên, kéo dài dưới 14 ngày; cần đánh giá mức độ mất nước.",
+      "nguon_tham_khao": "Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em (Bài: Tiêu chảy cấp)"
+    },
+    {
+      "ma_benh": "D53",
+      "ten_benh": "Trào ngược dạ dày thực quản ở trẻ em",
+      "ten_khoa_hoc": "Gastroesophageal reflux in children",
+      "nhom_benh": "Bệnh tiêu hóa trẻ em",
+      "muc_do_nguy_hiem": "Nhẹ; cần phân biệt với bệnh lý gây nôn khác",
+      "huong_xu_tri": "Điều chỉnh cách cho ăn, tư thế sau bú; dùng thuốc khi có chỉ định của bác sĩ.",
+      "trieu_chung_canh_bao": "Nôn ra máu hoặc dịch xanh, chậm tăng cân, khó thở, sặc.",
+      "mo_ta": "Trẻ hay nôn trớ sau ăn/bú, quấy khóc, ưỡn người khi bú; phần lớn là sinh lý và tự cải thiện theo tuổi.",
+      "nguon_tham_khao": "Quyết định 3312/QĐ-BYT ngày 07/08/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị một số bệnh thường gặp ở trẻ em (Bài: Trào ngược dạ dày thực quản)"
+    },
+    {
+      "ma_benh": "D54",
+      "ten_benh": "Bệnh sán lá gan lớn",
+      "ten_khoa_hoc": "Fascioliasis",
+      "nhom_benh": "Bệnh ký sinh trùng",
+      "muc_do_nguy_hiem": "Trung bình (áp xe gan, tổn thương đường mật)",
+      "huong_xu_tri": "Điều trị thuốc đặc hiệu theo hướng dẫn (triclabendazol), không ăn rau sống mọc dưới nước.",
+      "trieu_chung_canh_bao": "Sốt cao, đau hạ sườn phải dữ dội, vàng da tăng.",
+      "mo_ta": "Liên quan ăn rau sống mọc dưới nước; đau hạ sườn phải, sốt, rối loạn tiêu hóa, có thể vàng da; bạch cầu ái toan tăng, chẩn đoán huyết thanh, siêu âm gan.",
+      "nguon_tham_khao": "Quyết định 1203/QĐ-BYT năm 2022 của Bộ Y tế - Hướng dẫn chẩn đoán, điều trị và phòng bệnh sán lá gan lớn"
+    },
+    {
+      "ma_benh": "D55",
+      "ten_benh": "Vảy nến",
+      "ten_khoa_hoc": "Psoriasis",
+      "nhom_benh": "Bệnh da mạn tính",
+      "muc_do_nguy_hiem": "Mạn tính, tái phát",
+      "huong_xu_tri": "Thuốc bôi tại chỗ, quang trị liệu, thuốc toàn thân/sinh học theo mức độ và chỉ định.",
+      "trieu_chung_canh_bao": "Đỏ da toàn thân, mụn mủ lan rộng, sốt.",
+      "mo_ta": "Mảng đỏ ranh giới rõ, phủ vảy trắng dày dễ bong, hay ở khuỷu, gối, da đầu; có thể kèm viêm khớp vảy nến.",
+      "nguon_tham_khao": "Quyết định 75/QĐ-BYT ngày 13/01/2015 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh da liễu (Bài: Vảy nến)"
+    },
+    {
+      "ma_benh": "D56",
+      "ten_benh": "Loãng xương",
+      "ten_khoa_hoc": "Osteoporosis",
+      "nhom_benh": "Bệnh xương chuyển hóa",
+      "muc_do_nguy_hiem": "Mạn tính; gãy xương gây tàn phế",
+      "huong_xu_tri": "Bổ sung calci, vitamin D, vận động, phòng ngã; thuốc chống hủy xương theo chỉ định.",
+      "trieu_chung_canh_bao": "Đau lưng dữ dội đột ngột (lún xẹp đốt sống), gãy xương.",
+      "mo_ta": "Thường không triệu chứng đến khi gãy xương; gù lưng, giảm chiều cao, gãy xương sau chấn thương nhẹ; xác định bằng đo mật độ xương.",
+      "nguon_tham_khao": "Quyết định 361/QĐ-BYT ngày 25/01/2014 của Bộ Y tế - Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp (Bài: Loãng xương)"
+    }
+  ],
+  "tap_luat": [
+    {
+      "ma_luat": "R25",
+      "ten_luat": "Luật chẩn đoán Tay Chân Miệng có biến chứng từ Hội chứng bóng nước",
+      "ma_benh_ket_luan": "D05",
+      "he_so_tin_cay_luat": 0.96,
+      "mo_ta": "IF Hội chứng bóng nước ngoại ban (HC04) AND Giật mình chới với khi ngủ (S21) THEN Bệnh Tay Chân Miệng độ 2A có biến chứng (D05) [CF = 0.96]"
+    },
+    {
+      "ma_luat": "R26",
+      "ten_luat": "Luật chẩn đoán Sởi từ Hội chứng sốt virus & Ban dát sẩn",
+      "ma_benh_ket_luan": "D03",
+      "he_so_tin_cay_luat": 0.94,
+      "mo_ta": "IF Hội chứng sốt virus cấp tính (HC01) AND Phát ban dát sẩn từ mặt lan thân (S14) THEN Chẩn đoán xác định Bệnh Sởi (D03) [CF = 0.94]"
+    },
+    {
+      "ma_luat": "R29",
+      "ten_luat": "Luật chẩn đoán Cúm mùa từ Hội tụ Hội chứng sốt virus & Viêm hô hấp trên",
+      "ma_benh_ket_luan": "D02",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "IF Hội chứng sốt virus cấp tính (HC01) AND Hội chứng viêm đường hô hấp trên (HC03) THEN Chẩn đoán xác định Cúm mùa / Cúm A (D02) [CF = 0.95]"
+    },
+    {
+      "ma_luat": "R30",
+      "ten_luat": "Luật nhận diện Thủy đậu qua ban phỏng nước nhiều lứa",
+      "ma_benh_ket_luan": "D08",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Ban phỏng nước nhiều lứa tuổi | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thủy đậu"
+    },
+    {
+      "ma_luat": "R31",
+      "ten_luat": "Luật Thủy đậu điển hình có sốt",
+      "ma_benh_ket_luan": "D08",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Sốt nhẹ/vừa + Ban phỏng nước nhiều lứa tuổi | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thủy đậu"
+    },
+    {
+      "ma_luat": "R32",
+      "ten_luat": "Luật nhận diện Thương hàn thể điển hình",
+      "ma_benh_ket_luan": "D09",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt tăng dần kéo dài + Lưỡi bẩn, bụng chướng | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thương hàn"
+    },
+    {
+      "ma_luat": "R33",
+      "ten_luat": "Luật nghi Thương hàn kèm rối loạn tiêu hóa",
+      "ma_benh_ket_luan": "D09",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Sốt kéo dài + Mệt mỏi + Tiêu chảy | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thương hàn"
+    },
+    {
+      "ma_luat": "R34",
+      "ten_luat": "Luật nhận diện Tả qua tính chất phân",
+      "ma_benh_ket_luan": "D10",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Tiêu chảy phân nước vo gạo + Nôn | Căn cứ: QĐ 4178/QĐ-BYT (31/10/2007) - Bệnh tả"
+    },
+    {
+      "ma_luat": "R35",
+      "ten_luat": "Luật Tả có mất nước và yếu tố dịch tễ",
+      "ma_benh_ket_luan": "D10",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Phân nước vo gạo + Dấu hiệu mất nước + Yếu tố dịch tễ tả | Căn cứ: QĐ 4178/QĐ-BYT (31/10/2007) - Bệnh tả"
+    },
+    {
+      "ma_luat": "R36",
+      "ten_luat": "Luật nhận diện Bạch hầu họng",
+      "ma_benh_ket_luan": "D11",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Giả mạc trắng xám ở họng + Đau họng | Căn cứ: QĐ 2957/QĐ-BYT (10/07/2020) - Bạch hầu"
+    },
+    {
+      "ma_luat": "R37",
+      "ten_luat": "Luật Bạch hầu thể nặng (cổ bạnh)",
+      "ma_benh_ket_luan": "D11",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Giả mạc trắng xám + Sưng hạch phù nề vùng cổ | Căn cứ: QĐ 2957/QĐ-BYT (10/07/2020) - Bạch hầu"
+    },
+    {
+      "ma_luat": "R38",
+      "ten_luat": "Luật nhận diện Mpox qua ban và hạch",
+      "ma_benh_ket_luan": "D12",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Ban tiến triển dát-sẩn-mụn nước-mụn mủ + Nổi hạch + Sốt | Căn cứ: QĐ 465/QĐ-BYT (29/02/2024) - Mpox"
+    },
+    {
+      "ma_luat": "R39",
+      "ten_luat": "Luật Mpox có yếu tố dịch tễ",
+      "ma_benh_ket_luan": "D12",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Ban đặc trưng + Tiếp xúc gần với người nghi mắc mpox | Căn cứ: QĐ 465/QĐ-BYT (29/02/2024) - Mpox"
+    },
+    {
+      "ma_luat": "R40",
+      "ten_luat": "Luật nghi Lao phổi (triệu chứng toàn thân)",
+      "ma_benh_ket_luan": "D13",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Ho từ 2 tuần + Sốt nhẹ về chiều, mồ hôi đêm + Sụt cân | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024) - Bệnh lao"
+    },
+    {
+      "ma_luat": "R41",
+      "ten_luat": "Luật nghi Lao phổi có ho ra máu",
+      "ma_benh_ket_luan": "D13",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Ho từ 2 tuần + Ho ra máu | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024) - Bệnh lao"
+    },
+    {
+      "ma_luat": "R42",
+      "ten_luat": "Luật nhận diện Viêm phổi cộng đồng",
+      "ma_benh_ket_luan": "D14",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Ho có đờm + Ran nổ/hội chứng đông đặc + Sốt | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)"
+    },
+    {
+      "ma_luat": "R43",
+      "ten_luat": "Luật Viêm phổi cộng đồng có khó thở, đau ngực",
+      "ma_benh_ket_luan": "D14",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Ho có đờm + Khó thở + Đau ngực kiểu màng phổi | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)"
+    },
+    {
+      "ma_luat": "R44",
+      "ten_luat": "Luật nhận diện Sốt mò qua vết loét đặc trưng",
+      "ma_benh_ket_luan": "D15",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Sốt cao + Vết loét đóng vảy đen không đau | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò"
+    },
+    {
+      "ma_luat": "R45",
+      "ten_luat": "Luật nghi Sốt mò theo dịch tễ",
+      "ma_benh_ket_luan": "D15",
+      "he_so_tin_cay_luat": 0.65,
+      "mo_ta": "Sốt cao + Nổi hạch + Đi rừng/làm rẫy | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò"
+    },
+    {
+      "ma_luat": "R46",
+      "ten_luat": "Luật nhận diện Lỵ trực khuẩn (hội chứng lỵ)",
+      "ma_benh_ket_luan": "D16",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Đau quặn bụng, mót rặn + Phân nhầy máu | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn"
+    },
+    {
+      "ma_luat": "R47",
+      "ten_luat": "Luật Lỵ trực khuẩn có sốt",
+      "ma_benh_ket_luan": "D16",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Phân nhầy máu + Tiêu chảy + Sốt | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn"
+    },
+    {
+      "ma_luat": "R48",
+      "ten_luat": "Sốt xuất huyết có dấu hiệu cảnh báo (đau bụng, nôn)",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Sốt cao + Đau bụng + Nôn nhiều | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R49",
+      "ten_luat": "Sốt xuất huyết có xuất huyết dưới da",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt cao + Xuất huyết dưới da | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R50",
+      "ten_luat": "Sốt xuất huyết có xuất huyết niêm mạc",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt cao + Chảy máu chân răng/mũi | Căn cứ: QĐ 2760/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R51",
+      "ten_luat": "Cúm mùa với sốt, đau cơ, ho",
+      "ma_benh_ket_luan": "D02",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Sốt cao + Đau mỏi cơ + Ho khan | Căn cứ: QĐ 1840/QĐ-BYT (03/06/2025)"
+    },
+    {
+      "ma_luat": "R52",
+      "ten_luat": "Cúm mùa với đau đầu, đau cơ, đau họng",
+      "ma_benh_ket_luan": "D02",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Sốt cao + Đau đầu + Đau cơ + Đau họng | Căn cứ: QĐ 1840/QĐ-BYT (03/06/2025)"
+    },
+    {
+      "ma_luat": "R53",
+      "ten_luat": "COVID-19 với mất khứu giác và đau họng",
+      "ma_benh_ket_luan": "D03",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Mất khứu giác/vị giác + Đau họng | Căn cứ: QĐ 2671/QĐ-BYT (26/06/2023)"
+    },
+    {
+      "ma_luat": "R54",
+      "ten_luat": "Sởi giai đoạn toàn phát (ban + viêm kết mạc)",
+      "ma_benh_ket_luan": "D04",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Phát ban dạng sởi + Viêm kết mạc | Căn cứ: QĐ 1019/QĐ-BYT (26/03/2025)"
+    },
+    {
+      "ma_luat": "R55",
+      "ten_luat": "Sởi giai đoạn viêm long",
+      "ma_benh_ket_luan": "D04",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Sốt + Ho + Chảy mũi + Viêm kết mạc | Căn cứ: QĐ 1019/QĐ-BYT (26/03/2025)"
+    },
+    {
+      "ma_luat": "R56",
+      "ten_luat": "Tay chân miệng qua ban bọng nước đặc trưng",
+      "ma_benh_ket_luan": "D05",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Ban bọng nước tay - chân - miệng | Căn cứ: QĐ 292/QĐ-BYT (2024)"
+    },
+    {
+      "ma_luat": "R57",
+      "ten_luat": "Tay chân miệng có dấu hiệu thần kinh",
+      "ma_benh_ket_luan": "D05",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Ban bọng nước + Rối loạn ý thức | Căn cứ: QĐ 292/QĐ-BYT (2024)"
+    },
+    {
+      "ma_luat": "R58",
+      "ten_luat": "Sốt rét có vàng da",
+      "ma_benh_ket_luan": "D06",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt + Rét run + Vàng da | Căn cứ: QĐ 3377/QĐ-BYT (30/08/2023)"
+    },
+    {
+      "ma_luat": "R59",
+      "ten_luat": "Sốt rét có rối loạn ý thức (nghi ác tính)",
+      "ma_benh_ket_luan": "D06",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt + Rét run + Rối loạn ý thức | Căn cứ: QĐ 3377/QĐ-BYT (30/08/2023)"
+    },
+    {
+      "ma_luat": "R60",
+      "ten_luat": "Viêm họng cấp đơn thuần",
+      "ma_benh_ket_luan": "D07",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Đau họng + Sốt nhẹ/vừa | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015)"
+    },
+    {
+      "ma_luat": "R61",
+      "ten_luat": "Viêm họng - amidan có hạch góc hàm",
+      "ma_benh_ket_luan": "D07",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Đau họng + Nổi hạch | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015)"
+    },
+    {
+      "ma_luat": "R62",
+      "ten_luat": "Thương hàn có đau bụng",
+      "ma_benh_ket_luan": "D09",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Sốt kéo dài + Mệt + Đau bụng | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh thương hàn"
+    },
+    {
+      "ma_luat": "R63",
+      "ten_luat": "Tả có mất nước",
+      "ma_benh_ket_luan": "D10",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Phân nước vo gạo + Mất nước | Căn cứ: QĐ 4178/QĐ-BYT (31/10/2007)"
+    },
+    {
+      "ma_luat": "R64",
+      "ten_luat": "Nghi bạch hầu qua giả mạc",
+      "ma_benh_ket_luan": "D11",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Giả mạc trắng xám ở họng | Căn cứ: QĐ 2957/QĐ-BYT (10/07/2020)"
+    },
+    {
+      "ma_luat": "R65",
+      "ten_luat": "Nghi mpox qua ban đặc trưng",
+      "ma_benh_ket_luan": "D12",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Ban tiến triển dát - sẩn - mụn nước - mụn mủ - vảy | Căn cứ: QĐ 465/QĐ-BYT (29/02/2024)"
+    },
+    {
+      "ma_luat": "R66",
+      "ten_luat": "Nghi lao: ho kéo dài và sụt cân",
+      "ma_benh_ket_luan": "D13",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Ho từ 2 tuần + Sụt cân | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024)"
+    },
+    {
+      "ma_luat": "R67",
+      "ten_luat": "Nghi lao: ho ra máu và sốt về chiều",
+      "ma_benh_ket_luan": "D13",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Ho ra máu + Sốt nhẹ về chiều | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024)"
+    },
+    {
+      "ma_luat": "R68",
+      "ten_luat": "Nghi lao: ho kéo dài và sốt về chiều",
+      "ma_benh_ket_luan": "D13",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Ho từ 2 tuần + Sốt nhẹ về chiều, mồ hôi đêm | Căn cứ: QĐ 162/QĐ-BYT (19/01/2024)"
+    },
+    {
+      "ma_luat": "R69",
+      "ten_luat": "Viêm phổi cộng đồng có sốt cao, đau ngực",
+      "ma_benh_ket_luan": "D14",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Sốt cao + Ho đờm + Đau ngực | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)"
+    },
+    {
+      "ma_luat": "R70",
+      "ten_luat": "Viêm phổi cộng đồng có khó thở và ran phổi",
+      "ma_benh_ket_luan": "D14",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Ho đờm + Ran nổ + Khó thở | Căn cứ: QĐ 4815/QĐ-BYT (20/11/2020)"
+    },
+    {
+      "ma_luat": "R71",
+      "ten_luat": "Sốt mò qua vết loét đặc trưng",
+      "ma_benh_ket_luan": "D15",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Vết loét đóng vảy đen | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò"
+    },
+    {
+      "ma_luat": "R72",
+      "ten_luat": "Sốt mò có vết loét và hạch",
+      "ma_benh_ket_luan": "D15",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Vết loét + Hạch gần vết loét | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh sốt mò"
+    },
+    {
+      "ma_luat": "R73",
+      "ten_luat": "Lỵ trực khuẩn có sốt",
+      "ma_benh_ket_luan": "D16",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Phân nhầy máu + Sốt cao | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn"
+    },
+    {
+      "ma_luat": "R74",
+      "ten_luat": "Hội chứng lỵ đầy đủ kèm sốt",
+      "ma_benh_ket_luan": "D16",
+      "he_so_tin_cay_luat": 0.92,
+      "mo_ta": "Đau quặn, mót rặn + Phân nhầy máu + Sốt | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bệnh lỵ trực khuẩn"
+    },
+    {
+      "ma_luat": "R75",
+      "ten_luat": "Uốn ván: cứng hàm sau vết thương",
+      "ma_benh_ket_luan": "D17",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Cứng hàm + Có vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh uốn ván"
+    },
+    {
+      "ma_luat": "R76",
+      "ten_luat": "Uốn ván toàn thân",
+      "ma_benh_ket_luan": "D17",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Cứng hàm + Co cứng, co giật khi kích thích | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh uốn ván"
+    },
+    {
+      "ma_luat": "R77",
+      "ten_luat": "Uốn ván: co cứng cơ sau vết thương",
+      "ma_benh_ket_luan": "D17",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Co cứng toàn thân + Có vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh uốn ván"
+    },
+    {
+      "ma_luat": "R78",
+      "ten_luat": "Viêm màng não: hội chứng màng não điển hình",
+      "ma_benh_ket_luan": "D18",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Sốt + Đau đầu + Cổ cứng | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn"
+    },
+    {
+      "ma_luat": "R79",
+      "ten_luat": "Viêm màng não có rối loạn ý thức",
+      "ma_benh_ket_luan": "D18",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Sốt + Cổ cứng + Rối loạn ý thức | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn"
+    },
+    {
+      "ma_luat": "R80",
+      "ten_luat": "Viêm màng não có co giật",
+      "ma_benh_ket_luan": "D18",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Cổ cứng + Co giật | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn"
+    },
+    {
+      "ma_luat": "R81",
+      "ten_luat": "Nghi nhiễm trùng thần kinh (sốt, đau đầu, nôn, li bì)",
+      "ma_benh_ket_luan": "D18",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Sốt + Đau đầu + Nôn + Rối loạn ý thức | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm màng não nhiễm khuẩn"
+    },
+    {
+      "ma_luat": "R82",
+      "ten_luat": "Viêm não HSV: sốt và thay đổi hành vi",
+      "ma_benh_ket_luan": "D19",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Sốt + Thay đổi hành vi, rối loạn ngôn ngữ | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm não do vi rút Herpes simplex"
+    },
+    {
+      "ma_luat": "R83",
+      "ten_luat": "Viêm não HSV: rối loạn hành vi kèm co giật",
+      "ma_benh_ket_luan": "D19",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Thay đổi hành vi + Co giật | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm não do vi rút Herpes simplex"
+    },
+    {
+      "ma_luat": "R84",
+      "ten_luat": "Viêm não: sốt, co giật, rối loạn ý thức",
+      "ma_benh_ket_luan": "D19",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Sốt + Rối loạn ý thức + Co giật | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh viêm não do vi rút Herpes simplex"
+    },
+    {
+      "ma_luat": "R85",
+      "ten_luat": "Nhiễm khuẩn huyết có sốc",
+      "ma_benh_ket_luan": "D20",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt cao + Rét run + Dấu hiệu sốc | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết"
+    },
+    {
+      "ma_luat": "R86",
+      "ten_luat": "Nhiễm khuẩn huyết có rối loạn ý thức",
+      "ma_benh_ket_luan": "D20",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt + Rối loạn ý thức + Sốc | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết"
+    },
+    {
+      "ma_luat": "R87",
+      "ten_luat": "Nghi nhiễm khuẩn huyết (sốt, rét run, thở nhanh)",
+      "ma_benh_ket_luan": "D20",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Sốt cao + Rét run + Thở nhanh | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết"
+    },
+    {
+      "ma_luat": "R88",
+      "ten_luat": "Nhiễm khuẩn huyết từ ổ nhiễm trùng da",
+      "ma_benh_ket_luan": "D20",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Sốt cao + Rét run + Có ổ nhiễm trùng/vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Nhiễm khuẩn huyết"
+    },
+    {
+      "ma_luat": "R89",
+      "ten_luat": "Viêm mô tế bào có sốt",
+      "ma_benh_ket_luan": "D21",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Da sưng nóng đỏ đau lan tỏa + Sốt | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh nhiễm trùng ở da và mô mềm"
+    },
+    {
+      "ma_luat": "R90",
+      "ten_luat": "Viêm mô tế bào sau vết thương",
+      "ma_benh_ket_luan": "D21",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Da sưng nóng đỏ đau + Có vết thương | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh nhiễm trùng ở da và mô mềm"
+    },
+    {
+      "ma_luat": "R91",
+      "ten_luat": "Nghi viêm mô tế bào",
+      "ma_benh_ket_luan": "D21",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Da sưng nóng đỏ đau lan tỏa | Căn cứ: QĐ 5642/QĐ-BYT (31/12/2015) - Bài: Bệnh nhiễm trùng ở da và mô mềm"
+    },
+    {
+      "ma_luat": "R92",
+      "ten_luat": "Nhiễm vi rút viêm gan B (HBsAg dương tính)",
+      "ma_benh_ket_luan": "D22",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "HBsAg dương tính | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)"
+    },
+    {
+      "ma_luat": "R93",
+      "ten_luat": "Viêm gan B có vàng da",
+      "ma_benh_ket_luan": "D22",
+      "he_so_tin_cay_luat": 0.97,
+      "mo_ta": "HBsAg dương tính + Vàng da | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)"
+    },
+    {
+      "ma_luat": "R94",
+      "ten_luat": "Viêm gan B có triệu chứng gan",
+      "ma_benh_ket_luan": "D22",
+      "he_so_tin_cay_luat": 0.97,
+      "mo_ta": "HBsAg dương tính + Đau hạ sườn phải + Mệt mỏi | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)"
+    },
+    {
+      "ma_luat": "R95",
+      "ten_luat": "Nghi viêm gan vi rút lây qua đường máu",
+      "ma_benh_ket_luan": "D22",
+      "he_so_tin_cay_luat": 0.5,
+      "mo_ta": "Vàng da + Nước tiểu sẫm + Có yếu tố nguy cơ | Căn cứ: QĐ 3310/QĐ-BYT (29/07/2019)"
+    },
+    {
+      "ma_luat": "R96",
+      "ten_luat": "Nhiễm vi rút viêm gan C (Anti-HCV dương tính)",
+      "ma_benh_ket_luan": "D23",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Anti-HCV dương tính | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)"
+    },
+    {
+      "ma_luat": "R97",
+      "ten_luat": "Viêm gan C có yếu tố nguy cơ",
+      "ma_benh_ket_luan": "D23",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Anti-HCV dương tính + Có yếu tố nguy cơ | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)"
+    },
+    {
+      "ma_luat": "R98",
+      "ten_luat": "Viêm gan C có vàng da",
+      "ma_benh_ket_luan": "D23",
+      "he_so_tin_cay_luat": 0.92,
+      "mo_ta": "Anti-HCV dương tính + Vàng da | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)"
+    },
+    {
+      "ma_luat": "R99",
+      "ten_luat": "Nghi viêm gan C (vàng da + nguy cơ đường máu)",
+      "ma_benh_ket_luan": "D23",
+      "he_so_tin_cay_luat": 0.45,
+      "mo_ta": "Vàng da + Nước tiểu sẫm + Có yếu tố nguy cơ | Căn cứ: QĐ 2855/QĐ-BYT (25/09/2024)"
+    },
+    {
+      "ma_luat": "R01",
+      "ten_luat": "Luật chẩn đoán Sốt xuất huyết thể điển hình",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "IF Sốt cao đột ngột (S01) AND Đau đầu vùng trán (S04) AND Đau hốc mắt (S05) AND Đau cơ toàn thân (S06) THEN Nghi ngờ Sốt xuất huyết (CF = 0.85)"
+    },
+    {
+      "ma_luat": "R02",
+      "ten_luat": "Luật chẩn đoán Sốt xuất huyết có dấu hiệu xuất huyết",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "IF Sốt cao đột ngột (S01) AND Chấm xuất huyết dưới da/chảy máu cam (S13) THEN Khả năng cao Sốt xuất huyết (CF = 0.90)"
+    },
+    {
+      "ma_luat": "R03",
+      "ten_luat": "Luật Sốt xuất huyết kèm rối loạn tiêu hóa / nôn ói",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "IF Sốt cao (S01) AND Đau mỏi cơ (S06) AND Buồn nôn/đau bụng (S18) AND Mệt li bì (S20) THEN Nghi ngờ Sốt xuất huyết (CF = 0.75)"
+    },
+    {
+      "ma_luat": "R04",
+      "ten_luat": "Luật chẩn đoán Cúm mùa thể hô hấp trên",
+      "ma_benh_ket_luan": "D02",
+      "he_so_tin_cay_luat": 0.88,
+      "mo_ta": "IF Sốt cao (S01) AND Ớn lạnh rét run (S03) AND Đau mỏi cơ (S06) AND Ho (S08) AND Sổ mũi nghẹt mũi (S09) THEN Nghi ngờ Cúm mùa / Cúm A (CF = 0.88)"
+    },
+    {
+      "ma_luat": "R05",
+      "ten_luat": "Luật Cúm có đau rát họng và mệt mỏi",
+      "ma_benh_ket_luan": "D02",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "IF Sốt cao (S01) AND Ho (S08) AND Đau rát họng (S10) AND Mệt mỏi (S20) THEN Nghi ngờ Cúm (CF = 0.80)"
+    },
+    {
+      "ma_luat": "R06",
+      "ten_luat": "Luật chẩn đoán Sởi giai đoạn phát ban",
+      "ma_benh_ket_luan": "D03",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "IF Sốt cao (S01) AND Tam chứng viêm long (Ho S08, Sổ mũi S09, Mắt đỏ S17) AND Ban dát sẩn mặt lan thân (S14) THEN Chắc chắn cao Bệnh Sởi (CF = 0.95)"
+    },
+    {
+      "ma_luat": "R07",
+      "ten_luat": "Luật Sởi giai đoạn khởi phát viêm long",
+      "ma_benh_ket_luan": "D03",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "IF Sốt cao (S01) AND Ho nhiều (S08) AND Viêm kết mạc mắt đỏ sợ ánh sáng (S17) THEN Nghi ngờ Sởi thời kỳ khởi phát (CF = 0.70)"
+    },
+    {
+      "ma_luat": "R08",
+      "ten_luat": "Luật chẩn đoán COVID-19 có mất khứu giác đặc trưng",
+      "ma_benh_ket_luan": "D04",
+      "he_so_tin_cay_luat": 0.92,
+      "mo_ta": "IF Ho (S08) AND Đau rát họng (S10) AND Mất/giảm khứu giác vị giác (S12) THEN Khả năng rất cao COVID-19 (CF = 0.92)"
+    },
+    {
+      "ma_luat": "R09",
+      "ten_luat": "Luật COVID-19 thể sốt vừa kèm khó thở",
+      "ma_benh_ket_luan": "D04",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "IF Sốt nhẹ/vừa (S02) AND Ho (S08) AND Khó thở hụt hơi (S11) AND Mệt mỏi (S20) THEN Nghi ngờ COVID-19 thể tiến triển (CF = 0.85)"
+    },
+    {
+      "ma_luat": "R10",
+      "ten_luat": "Luật COVID-19 kèm triệu chứng tiêu hóa",
+      "ma_benh_ket_luan": "D04",
+      "he_so_tin_cay_luat": 0.72,
+      "mo_ta": "IF Ho (S08) AND Rát họng (S10) AND Tiêu chảy (S19) AND Mệt mỏi (S20) THEN Nghi ngờ COVID-19 (CF = 0.72)"
+    },
+    {
+      "ma_luat": "R100",
+      "ten_luat": "Nghi AIDS: sốt và tiêu chảy kéo dài, sụt cân",
+      "ma_benh_ket_luan": "D24",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Sốt >1 tháng + Tiêu chảy >1 tháng + Sụt cân | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)"
+    },
+    {
+      "ma_luat": "R101",
+      "ten_luat": "Nghi nhiễm HIV: nấm miệng, sụt cân, có nguy cơ",
+      "ma_benh_ket_luan": "D24",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Nấm miệng + Sụt cân + Có hành vi nguy cơ | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)"
+    },
+    {
+      "ma_luat": "R102",
+      "ten_luat": "Nghi nhiễm HIV: hạch, sốt kéo dài, có nguy cơ",
+      "ma_benh_ket_luan": "D24",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Nổi hạch + Sốt kéo dài + Có hành vi nguy cơ | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)"
+    },
+    {
+      "ma_luat": "R103",
+      "ten_luat": "Nghi nhiễm HIV: nấm miệng và tiêu chảy kéo dài",
+      "ma_benh_ket_luan": "D24",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Nấm miệng + Tiêu chảy kéo dài | Căn cứ: QĐ 5968/QĐ-BYT (31/12/2021)"
+    },
+    {
+      "ma_luat": "R104",
+      "ten_luat": "Sán lá gan nhỏ: ăn gỏi cá + đau hạ sườn phải",
+      "ma_benh_ket_luan": "D25",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Ăn gỏi cá + Đau hạ sườn phải | Căn cứ: QĐ 1172/QĐ-BYT (13/05/2022)"
+    },
+    {
+      "ma_luat": "R105",
+      "ten_luat": "Sán lá gan nhỏ có vàng da",
+      "ma_benh_ket_luan": "D25",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Ăn gỏi cá + Đau hạ sườn phải + Vàng da | Căn cứ: QĐ 1172/QĐ-BYT (13/05/2022)"
+    },
+    {
+      "ma_luat": "R106",
+      "ten_luat": "Nghi sán lá gan nhỏ (rối loạn tiêu hóa)",
+      "ma_benh_ket_luan": "D25",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Ăn gỏi cá + Đau bụng + Mệt mỏi | Căn cứ: QĐ 1172/QĐ-BYT (13/05/2022)"
+    },
+    {
+      "ma_luat": "R107",
+      "ten_luat": "Sán lá gan lớn: ăn rau sống + đau hạ sườn phải",
+      "ma_benh_ket_luan": "D54",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Ăn rau sống mọc dưới nước + Đau hạ sườn phải | Căn cứ: QĐ 1203/QĐ-BYT (2022)"
+    },
+    {
+      "ma_luat": "R108",
+      "ten_luat": "Sán lá gan lớn có sốt",
+      "ma_benh_ket_luan": "D54",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Ăn rau sống + Đau hạ sườn phải + Sốt | Căn cứ: QĐ 1203/QĐ-BYT (2022)"
+    },
+    {
+      "ma_luat": "R109",
+      "ten_luat": "Nghi sán lá gan lớn (đau bụng, sụt cân)",
+      "ma_benh_ket_luan": "D54",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Ăn rau sống + Đau bụng + Sụt cân | Căn cứ: QĐ 1203/QĐ-BYT (2022)"
+    },
+    {
+      "ma_luat": "R11",
+      "ten_luat": "Luật chẩn đoán Tay Chân Miệng điển hình",
+      "ma_benh_ket_luan": "D05",
+      "he_so_tin_cay_luat": 0.94,
+      "mo_ta": "IF Sốt vừa (S02) AND Phỏng nước/loét lòng bàn tay, bàn chân, miệng (S16) THEN Khả năng rất cao Tay Chân Miệng (CF = 0.94)"
+    },
+    {
+      "ma_luat": "R110",
+      "ten_luat": "Whitmore: sốt + áp xe nhiều nơi ở người có nguy cơ",
+      "ma_benh_ket_luan": "D26",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt + Áp xe nhiều nơi + Tiếp xúc đất bùn/ĐTĐ | Căn cứ: QĐ 6101/QĐ-BYT (2019)"
+    },
+    {
+      "ma_luat": "R111",
+      "ten_luat": "Whitmore thể phổi ở người có nguy cơ",
+      "ma_benh_ket_luan": "D26",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Sốt + Ran phổi + Tiếp xúc đất bùn/ĐTĐ | Căn cứ: QĐ 6101/QĐ-BYT (2019)"
+    },
+    {
+      "ma_luat": "R112",
+      "ten_luat": "Nghi Whitmore: áp xe nhiều nơi",
+      "ma_benh_ket_luan": "D26",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Áp xe nhiều nơi + Có yếu tố nguy cơ | Căn cứ: QĐ 6101/QĐ-BYT (2019)"
+    },
+    {
+      "ma_luat": "R113",
+      "ten_luat": "Đái tháo đường: tiêu chuẩn xét nghiệm",
+      "ma_benh_ket_luan": "D27",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Glucose lúc đói ≥ 7,0 mmol/L hoặc HbA1c ≥ 6,5% | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)"
+    },
+    {
+      "ma_luat": "R114",
+      "ten_luat": "Đái tháo đường có triệu chứng tăng đường huyết",
+      "ma_benh_ket_luan": "D27",
+      "he_so_tin_cay_luat": 0.98,
+      "mo_ta": "Uống nhiều, tiểu nhiều + Xét nghiệm đạt ngưỡng | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)"
+    },
+    {
+      "ma_luat": "R115",
+      "ten_luat": "Nghi đái tháo đường (khát, tiểu nhiều, sụt cân)",
+      "ma_benh_ket_luan": "D27",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Uống nhiều, tiểu nhiều + Sụt cân | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)"
+    },
+    {
+      "ma_luat": "R116",
+      "ten_luat": "Nghi đái tháo đường (khát, tiểu nhiều, mệt mỏi)",
+      "ma_benh_ket_luan": "D27",
+      "he_so_tin_cay_luat": 0.65,
+      "mo_ta": "Uống nhiều, tiểu nhiều + Mệt mỏi | Căn cứ: QĐ 5481/QĐ-BYT (30/12/2020)"
+    },
+    {
+      "ma_luat": "R117",
+      "ten_luat": "Tăng huyết áp: tiêu chuẩn đo",
+      "ma_benh_ket_luan": "D28",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Huyết áp ≥ 140/90 mmHg qua nhiều lần đo | Căn cứ: QĐ 3192/QĐ-BYT (31/08/2010)"
+    },
+    {
+      "ma_luat": "R118",
+      "ten_luat": "Tăng huyết áp có triệu chứng",
+      "ma_benh_ket_luan": "D28",
+      "he_so_tin_cay_luat": 0.97,
+      "mo_ta": "Huyết áp ≥ 140/90 + Đau đầu chẩm, chóng mặt | Căn cứ: QĐ 3192/QĐ-BYT (31/08/2010)"
+    },
+    {
+      "ma_luat": "R119",
+      "ten_luat": "Tăng huyết áp kèm hồi hộp",
+      "ma_benh_ket_luan": "D28",
+      "he_so_tin_cay_luat": 0.96,
+      "mo_ta": "Huyết áp ≥ 140/90 + Tim đập nhanh | Căn cứ: QĐ 3192/QĐ-BYT (31/08/2010)"
+    },
+    {
+      "ma_luat": "R12",
+      "ten_luat": "Luật Tay Chân Miệng có dấu hiệu cảnh báo thần kinh",
+      "ma_benh_ket_luan": "D05",
+      "he_so_tin_cay_luat": 0.96,
+      "mo_ta": "IF Sốt cao (S01) AND Bọng nước tay chân miệng (S16) AND Giật mình chới với khi ngủ (S21) THEN Tay Chân Miệng độ 2A trở lên (CF = 0.96 - Nguy hiểm)"
+    },
+    {
+      "ma_luat": "R120",
+      "ten_luat": "Đột quỵ: liệt nửa người + méo miệng, nói khó",
+      "ma_benh_ket_luan": "D29",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Yếu liệt nửa người + Méo miệng, nói khó đột ngột | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)"
+    },
+    {
+      "ma_luat": "R121",
+      "ten_luat": "Đột quỵ: liệt nửa người + rối loạn ý thức",
+      "ma_benh_ket_luan": "D29",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Yếu liệt nửa người + Rối loạn ý thức | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)"
+    },
+    {
+      "ma_luat": "R122",
+      "ten_luat": "Nghi đột quỵ xuất huyết: đau đầu đột ngột, nôn, rối loạn ý thức",
+      "ma_benh_ket_luan": "D29",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Đau đầu dữ dội đột ngột + Rối loạn ý thức + Nôn | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)"
+    },
+    {
+      "ma_luat": "R123",
+      "ten_luat": "Đột quỵ ở người tăng huyết áp",
+      "ma_benh_ket_luan": "D29",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Yếu liệt nửa người + Tăng huyết áp | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)"
+    },
+    {
+      "ma_luat": "R124",
+      "ten_luat": "Nghi đột quỵ: méo miệng ở người tăng huyết áp",
+      "ma_benh_ket_luan": "D29",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Méo miệng, nói khó + Tăng huyết áp | Căn cứ: QĐ 5331/QĐ-BYT (23/12/2020)"
+    },
+    {
+      "ma_luat": "R125",
+      "ten_luat": "Basedow: cường giáp + bướu giáp",
+      "ma_benh_ket_luan": "D34",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Run tay, sợ nóng + Tim nhanh + Bướu giáp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow"
+    },
+    {
+      "ma_luat": "R126",
+      "ten_luat": "Basedow: bướu giáp + lồi mắt",
+      "ma_benh_ket_luan": "D34",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Bướu giáp + Lồi mắt | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow"
+    },
+    {
+      "ma_luat": "R127",
+      "ten_luat": "Nghi cường giáp: tim nhanh, run tay, sụt cân",
+      "ma_benh_ket_luan": "D34",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Run tay, ra mồ hôi + Tim nhanh + Sụt cân | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow"
+    },
+    {
+      "ma_luat": "R128",
+      "ten_luat": "Basedow: lồi mắt + triệu chứng cường giáp",
+      "ma_benh_ket_luan": "D34",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Lồi mắt + Run tay, sợ nóng | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Bệnh Basedow"
+    },
+    {
+      "ma_luat": "R129",
+      "ten_luat": "Suy giáp: chậm chạp + phù niêm",
+      "ma_benh_ket_luan": "D35",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sợ lạnh, da khô, chậm chạp + Phù niêm | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp"
+    },
+    {
+      "ma_luat": "R13",
+      "ten_luat": "Luật chẩn đoán Thủy đậu điển hình",
+      "ma_benh_ket_luan": "D06",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "IF Sốt nhẹ/vừa (S02) AND Đau mỏi người (S06) AND Nốt phỏng nước 'giọt sương' nhiều lứa tuổi rải rác (S15) THEN Khả năng rất cao Bệnh Thủy đậu (CF = 0.95)"
+    },
+    {
+      "ma_luat": "R130",
+      "ten_luat": "Suy giáp có bướu giáp",
+      "ma_benh_ket_luan": "D35",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Sợ lạnh, chậm chạp + Bướu giáp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp"
+    },
+    {
+      "ma_luat": "R131",
+      "ten_luat": "Suy giáp điển hình",
+      "ma_benh_ket_luan": "D35",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Phù niêm + Mệt mỏi + Sợ lạnh, chậm chạp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp"
+    },
+    {
+      "ma_luat": "R132",
+      "ten_luat": "Nghi suy giáp: phù niêm + bướu giáp",
+      "ma_benh_ket_luan": "D35",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Phù niêm + Bướu giáp | Căn cứ: QĐ 3879/QĐ-BYT (30/09/2014) - Bài: Suy giáp"
+    },
+    {
+      "ma_luat": "R133",
+      "ten_luat": "Hen phế quản: khò khè thay đổi theo thời điểm",
+      "ma_benh_ket_luan": "D30",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Khò khè từng cơn + Nặng về đêm/khi tiếp xúc yếu tố khởi phát | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)"
+    },
+    {
+      "ma_luat": "R134",
+      "ten_luat": "Cơn hen: khò khè, khó thở",
+      "ma_benh_ket_luan": "D30",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Khò khè + Khó thở + Thay đổi theo thời điểm | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)"
+    },
+    {
+      "ma_luat": "R135",
+      "ten_luat": "Hen phế quản ở người cơ địa dị ứng",
+      "ma_benh_ket_luan": "D30",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Khò khè + Tiền sử dị ứng | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)"
+    },
+    {
+      "ma_luat": "R136",
+      "ten_luat": "Nghi hen: khò khè và khó thở",
+      "ma_benh_ket_luan": "D30",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Khò khè + Khó thở | Căn cứ: QĐ 1851/QĐ-BYT (24/04/2020)"
+    },
+    {
+      "ma_luat": "R137",
+      "ten_luat": "COPD: khó thở mạn + ho kéo dài ở người hút thuốc",
+      "ma_benh_ket_luan": "D31",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Hút thuốc/khói bụi + Khó thở mạn + Ho kéo dài | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R138",
+      "ten_luat": "COPD: khó thở mạn + khạc đờm ở người hút thuốc",
+      "ma_benh_ket_luan": "D31",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Hút thuốc/khói bụi + Khó thở mạn + Ho đờm | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R139",
+      "ten_luat": "COPD: khó thở mạn + khò khè ở người hút thuốc",
+      "ma_benh_ket_luan": "D31",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Hút thuốc/khói bụi + Khó thở mạn + Khò khè | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R14",
+      "ten_luat": "Luật Thủy đậu giai đoạn phát ban rầm rộ",
+      "ma_benh_ket_luan": "D06",
+      "he_so_tin_cay_luat": 0.88,
+      "mo_ta": "IF Sốt cao (S01) AND Nốt phỏng nước bóng nước trên nền ban đỏ (S15) THEN Nghi ngờ Thủy đậu (CF = 0.88)"
+    },
+    {
+      "ma_luat": "R140",
+      "ten_luat": "Nghi COPD (không rõ yếu tố nguy cơ)",
+      "ma_benh_ket_luan": "D31",
+      "he_so_tin_cay_luat": 0.65,
+      "mo_ta": "Khó thở mạn + Ho đờm + Ho kéo dài | Căn cứ: QĐ 2767/QĐ-BYT (04/07/2023)"
+    },
+    {
+      "ma_luat": "R141",
+      "ten_luat": "Giãn phế quản: đờm mủ kéo dài",
+      "ma_benh_ket_luan": "D32",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Khạc đờm mủ nhiều + Ho kéo dài | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Giãn phế quản"
+    },
+    {
+      "ma_luat": "R142",
+      "ten_luat": "Giãn phế quản có ho ra máu",
+      "ma_benh_ket_luan": "D32",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Khạc đờm mủ + Ho ra máu | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Giãn phế quản"
+    },
+    {
+      "ma_luat": "R143",
+      "ten_luat": "Giãn phế quản có ran phổi",
+      "ma_benh_ket_luan": "D32",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Khạc đờm mủ + Ran phổi | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Giãn phế quản"
+    },
+    {
+      "ma_luat": "R144",
+      "ten_luat": "Tràn dịch màng phổi: 3 giảm + đau ngực",
+      "ma_benh_ket_luan": "D33",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Hội chứng 3 giảm + Đau ngực | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi"
+    },
+    {
+      "ma_luat": "R145",
+      "ten_luat": "Tràn dịch màng phổi: 3 giảm + khó thở",
+      "ma_benh_ket_luan": "D33",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Hội chứng 3 giảm + Khó thở | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi"
+    },
+    {
+      "ma_luat": "R146",
+      "ten_luat": "Nghi tràn dịch màng phổi",
+      "ma_benh_ket_luan": "D33",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Hội chứng 3 giảm khi khám phổi | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi"
+    },
+    {
+      "ma_luat": "R147",
+      "ten_luat": "Tràn dịch màng phổi có sốt (nghi nhiễm khuẩn)",
+      "ma_benh_ket_luan": "D33",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Hội chứng 3 giảm + Sốt + Đau ngực | Căn cứ: QĐ 4235/QĐ-BYT (31/12/2012) - Bài: Tràn dịch màng phổi"
+    },
+    {
+      "ma_luat": "R148",
+      "ten_luat": "Gút: cơn viêm khớp cấp điển hình",
+      "ma_benh_ket_luan": "D36",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Sưng nóng đỏ đau dữ dội một khớp, khởi phát đột ngột | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút"
+    },
+    {
+      "ma_luat": "R149",
+      "ten_luat": "Gút: viêm khớp cấp + acid uric tăng",
+      "ma_benh_ket_luan": "D36",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Viêm khớp cấp + Acid uric máu tăng | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút"
+    },
+    {
+      "ma_luat": "R15",
+      "ten_luat": "Luật chẩn đoán Viêm họng cấp thông thường",
+      "ma_benh_ket_luan": "D07",
+      "he_so_tin_cay_luat": 0.82,
+      "mo_ta": "IF Sốt nhẹ (S02) AND Ho (S08) AND Sổ mũi (S09) AND Đau rát họng khi nuốt (S10) THEN Khả năng cao Viêm họng cấp (CF = 0.82)"
+    },
+    {
+      "ma_luat": "R150",
+      "ten_luat": "Gút mạn có hạt tophi",
+      "ma_benh_ket_luan": "D36",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Hạt tophi | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút"
+    },
+    {
+      "ma_luat": "R151",
+      "ten_luat": "Gút: hạt tophi + acid uric tăng",
+      "ma_benh_ket_luan": "D36",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Hạt tophi + Acid uric máu tăng | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Bệnh gút"
+    },
+    {
+      "ma_luat": "R152",
+      "ten_luat": "Viêm khớp dạng thấp điển hình",
+      "ma_benh_ket_luan": "D37",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Cứng khớp buổi sáng > 1 giờ + Viêm nhiều khớp nhỏ đối xứng | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Viêm khớp dạng thấp"
+    },
+    {
+      "ma_luat": "R153",
+      "ten_luat": "Nghi viêm khớp dạng thấp",
+      "ma_benh_ket_luan": "D37",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Viêm nhiều khớp nhỏ đối xứng > 6 tuần | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Viêm khớp dạng thấp"
+    },
+    {
+      "ma_luat": "R154",
+      "ten_luat": "Viêm khớp dạng thấp có biểu hiện toàn thân",
+      "ma_benh_ket_luan": "D37",
+      "he_so_tin_cay_luat": 0.92,
+      "mo_ta": "Cứng khớp sáng + Viêm khớp nhỏ đối xứng + Mệt mỏi | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Viêm khớp dạng thấp"
+    },
+    {
+      "ma_luat": "R155",
+      "ten_luat": "Thoái hóa khớp gối: đau cơ học + lục khục",
+      "ma_benh_ket_luan": "D38",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Đau gối kiểu cơ học + Lục khục | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Thoái hóa khớp gối"
+    },
+    {
+      "ma_luat": "R156",
+      "ten_luat": "Thoái hóa khớp gối ở người lớn tuổi",
+      "ma_benh_ket_luan": "D38",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Đau gối kiểu cơ học + Tuổi > 50 | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Thoái hóa khớp gối"
+    },
+    {
+      "ma_luat": "R157",
+      "ten_luat": "Thoái hóa khớp gối điển hình",
+      "ma_benh_ket_luan": "D38",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Đau gối cơ học + Lục khục + Tuổi > 50 | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Thoái hóa khớp gối"
+    },
+    {
+      "ma_luat": "R158",
+      "ten_luat": "Loãng xương: gù lưng/gãy xương ở người lớn tuổi",
+      "ma_benh_ket_luan": "D56",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Gù lưng, gãy xương do chấn thương nhẹ + Tuổi > 50/mãn kinh | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương"
+    },
+    {
+      "ma_luat": "R159",
+      "ten_luat": "Nghi loãng xương",
+      "ma_benh_ket_luan": "D56",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Gù lưng, giảm chiều cao, gãy xương do chấn thương nhẹ | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương"
+    },
+    {
+      "ma_luat": "R16",
+      "ten_luat": "Luật Viêm họng cấp do virus đơn thuần",
+      "ma_benh_ket_luan": "D07",
+      "he_so_tin_cay_luat": 0.65,
+      "mo_ta": "IF Đau rát họng (S10) AND Chảy nước mũi/nghẹt mũi (S09) THEN Nghi ngờ Viêm họng cấp (CF = 0.65)"
+    },
+    {
+      "ma_luat": "R160",
+      "ten_luat": "Loãng xương có đau lưng",
+      "ma_benh_ket_luan": "D56",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Gù lưng/gãy xương + Đau lưng mạn | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương"
+    },
+    {
+      "ma_luat": "R161",
+      "ten_luat": "Gợi ý loãng xương: đau lưng mạn ở người lớn tuổi",
+      "ma_benh_ket_luan": "D56",
+      "he_so_tin_cay_luat": 0.4,
+      "mo_ta": "Đau lưng mạn + Tuổi > 50/mãn kinh | Căn cứ: QĐ 361/QĐ-BYT (25/01/2014) - Bài: Loãng xương"
+    },
+    {
+      "ma_luat": "R162",
+      "ten_luat": "Zona điển hình",
+      "ma_benh_ket_luan": "D39",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Mụn nước thành chùm theo dải + Đau rát theo thần kinh | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Zona"
+    },
+    {
+      "ma_luat": "R163",
+      "ten_luat": "Zona qua tổn thương da",
+      "ma_benh_ket_luan": "D39",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Mụn nước thành chùm phân bố thành dải một bên | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Zona"
+    },
+    {
+      "ma_luat": "R164",
+      "ten_luat": "Ghẻ: ngứa đêm + tổn thương đặc hiệu",
+      "ma_benh_ket_luan": "D40",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Ngứa về đêm + Mụn nước, đường hang ở kẽ | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ"
+    },
+    {
+      "ma_luat": "R165",
+      "ten_luat": "Ghẻ: ngứa đêm + yếu tố lây trong gia đình",
+      "ma_benh_ket_luan": "D40",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Ngứa về đêm + Nhiều người cùng ngứa | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ"
+    },
+    {
+      "ma_luat": "R166",
+      "ten_luat": "Ghẻ: tổn thương đặc hiệu + lây trong gia đình",
+      "ma_benh_ket_luan": "D40",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Mụn nước, đường hang + Nhiều người cùng ngứa | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ"
+    },
+    {
+      "ma_luat": "R167",
+      "ten_luat": "Ghẻ điển hình",
+      "ma_benh_ket_luan": "D40",
+      "he_so_tin_cay_luat": 0.97,
+      "mo_ta": "Ngứa đêm + Tổn thương đặc hiệu + Nhiều người cùng ngứa | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Bệnh ghẻ"
+    },
+    {
+      "ma_luat": "R168",
+      "ten_luat": "Chốc qua vảy tiết vàng mật ong",
+      "ma_benh_ket_luan": "D41",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Bọng nước nông, vảy tiết vàng mật ong | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Chốc"
+    },
+    {
+      "ma_luat": "R169",
+      "ten_luat": "Chốc có sốt",
+      "ma_benh_ket_luan": "D41",
+      "he_so_tin_cay_luat": 0.88,
+      "mo_ta": "Vảy tiết vàng mật ong + Sốt nhẹ | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Chốc"
+    },
+    {
+      "ma_luat": "R170",
+      "ten_luat": "Mày đay cấp",
+      "ma_benh_ket_luan": "D42",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Sẩn phù ngứa xuất hiện và mất nhanh | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Mày đay"
+    },
+    {
+      "ma_luat": "R171",
+      "ten_luat": "Mày đay kèm phù mạch",
+      "ma_benh_ket_luan": "D42",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Sẩn phù + Phù môi, mi mắt | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Mày đay"
+    },
+    {
+      "ma_luat": "R172",
+      "ten_luat": "Mày đay ngứa nhiều",
+      "ma_benh_ket_luan": "D42",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sẩn phù + Ngứa dữ dội | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Mày đay"
+    },
+    {
+      "ma_luat": "R173",
+      "ten_luat": "Viêm da cơ địa trên nền dị ứng",
+      "ma_benh_ket_luan": "D43",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Mảng chàm tái phát ở nếp gấp + Tiền sử dị ứng | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Viêm da cơ địa"
+    },
+    {
+      "ma_luat": "R174",
+      "ten_luat": "Nghi viêm da cơ địa",
+      "ma_benh_ket_luan": "D43",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Da khô, mảng chàm ngứa tái phát | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Viêm da cơ địa"
+    },
+    {
+      "ma_luat": "R175",
+      "ten_luat": "Vảy nến thể mảng",
+      "ma_benh_ket_luan": "D55",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Mảng đỏ ranh giới rõ phủ vảy trắng dày | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Vảy nến"
+    },
+    {
+      "ma_luat": "R176",
+      "ten_luat": "Vảy nến có tổn thương khớp",
+      "ma_benh_ket_luan": "D55",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Mảng vảy nến + Cứng khớp buổi sáng | Căn cứ: QĐ 75/QĐ-BYT (13/01/2015) - Bài: Vảy nến"
+    },
+    {
+      "ma_luat": "R177",
+      "ten_luat": "Viêm thận bể thận cấp điển hình",
+      "ma_benh_ket_luan": "D44",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Sốt cao + Đau hông lưng + Tiểu buốt rắt | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp"
+    },
+    {
+      "ma_luat": "R178",
+      "ten_luat": "Viêm thận bể thận: rét run, đau hông lưng, nước tiểu đục",
+      "ma_benh_ket_luan": "D44",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Rét run + Đau hông lưng + Nước tiểu đục | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp"
+    },
+    {
+      "ma_luat": "R179",
+      "ten_luat": "Viêm thận bể thận: sốt rét run + đau hông lưng",
+      "ma_benh_ket_luan": "D44",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Sốt cao + Rét run + Đau hông lưng | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp"
+    },
+    {
+      "ma_luat": "R18",
+      "ten_luat": "Luật chẩn đoán Sốt xuất huyết từ Hội chứng sốt virus & Dấu hiệu xuất huyết",
+      "ma_benh_ket_luan": "D01",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "IF Hội chứng sốt virus cấp tính (HC01) AND Chấm xuất huyết dưới da/chảy máu cam (S13) THEN Chắc chắn cao Sốt xuất huyết Dengue (D01) [CF = 0.95]"
+    },
+    {
+      "ma_luat": "R180",
+      "ten_luat": "Nghi nhiễm khuẩn tiết niệu",
+      "ma_benh_ket_luan": "D44",
+      "he_so_tin_cay_luat": 0.55,
+      "mo_ta": "Tiểu buốt rắt + Nước tiểu đục | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Viêm thận bể thận cấp"
+    },
+    {
+      "ma_luat": "R181",
+      "ten_luat": "Hội chứng thận hư: phù + protein niệu",
+      "ma_benh_ket_luan": "D45",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Phù toàn thân + Protein niệu ≥ 3,5 g/24 giờ | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành"
+    },
+    {
+      "ma_luat": "R182",
+      "ten_luat": "Hội chứng thận hư đầy đủ",
+      "ma_benh_ket_luan": "D45",
+      "he_so_tin_cay_luat": 0.97,
+      "mo_ta": "Phù + Protein niệu nhiều + Tiểu ít | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành"
+    },
+    {
+      "ma_luat": "R183",
+      "ten_luat": "Nghi hội chứng thận hư (phù, tiểu ít)",
+      "ma_benh_ket_luan": "D45",
+      "he_so_tin_cay_luat": 0.6,
+      "mo_ta": "Phù toàn thân + Tiểu ít | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành"
+    },
+    {
+      "ma_luat": "R184",
+      "ten_luat": "Protein niệu ngưỡng thận hư",
+      "ma_benh_ket_luan": "D45",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Protein niệu ≥ 3,5 g/24 giờ | Căn cứ: QĐ 3931/QĐ-BYT (21/09/2015) - Bài: Hội chứng thận hư nguyên phát ở người trưởng thành"
+    },
+    {
+      "ma_luat": "R185",
+      "ten_luat": "Viêm kết mạc: mắt đỏ + ghèn",
+      "ma_benh_ket_luan": "D46",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Mắt đỏ + Nhiều ghèn | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Viêm kết mạc"
+    },
+    {
+      "ma_luat": "R186",
+      "ten_luat": "Viêm kết mạc: mắt đỏ + cộm",
+      "ma_benh_ket_luan": "D46",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Mắt đỏ + Cộm như có cát | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Viêm kết mạc"
+    },
+    {
+      "ma_luat": "R187",
+      "ten_luat": "Viêm kết mạc do vi rút kèm viêm hô hấp",
+      "ma_benh_ket_luan": "D46",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Mắt đỏ + Ghèn + Chảy mũi | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Viêm kết mạc"
+    },
+    {
+      "ma_luat": "R188",
+      "ten_luat": "Glôcôm cấp điển hình",
+      "ma_benh_ket_luan": "D47",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "Đau nhức mắt, nhìn mờ đột ngột + Nhìn đèn có quầng | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm"
+    },
+    {
+      "ma_luat": "R189",
+      "ten_luat": "Glôcôm cấp với đau đầu, nôn",
+      "ma_benh_ket_luan": "D47",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Đau nhức mắt, nhìn mờ + Nôn + Đau đầu | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm"
+    },
+    {
+      "ma_luat": "R190",
+      "ten_luat": "Nghi glôcôm cấp: đau nhức mắt đỏ",
+      "ma_benh_ket_luan": "D47",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Đau nhức mắt, nhìn mờ + Mắt đỏ | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm"
+    },
+    {
+      "ma_luat": "R191",
+      "ten_luat": "Glôcôm cấp: quầng xanh đỏ + nôn",
+      "ma_benh_ket_luan": "D47",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Nhìn đèn có quầng + Nôn | Căn cứ: QĐ 40/QĐ-BYT (12/01/2015) - Bài: Glôcôm"
+    },
+    {
+      "ma_luat": "R192",
+      "ten_luat": "Viêm mũi xoang cấp",
+      "ma_benh_ket_luan": "D48",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Đau vùng mặt, mũi mủ + Nghẹt mũi | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm mũi xoang"
+    },
+    {
+      "ma_luat": "R193",
+      "ten_luat": "Viêm mũi xoang cấp có sốt",
+      "ma_benh_ket_luan": "D48",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Đau vùng mặt, mũi mủ + Sốt + Nghẹt mũi | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm mũi xoang"
+    },
+    {
+      "ma_luat": "R194",
+      "ten_luat": "Viêm tai giữa: đau tai + sốt",
+      "ma_benh_ket_luan": "D49",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Đau tai + Sốt | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa"
+    },
+    {
+      "ma_luat": "R195",
+      "ten_luat": "Viêm tai giữa có chảy mủ",
+      "ma_benh_ket_luan": "D49",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Chảy mủ tai + Đau tai | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa"
+    },
+    {
+      "ma_luat": "R196",
+      "ten_luat": "Viêm tai giữa sau viêm mũi họng",
+      "ma_benh_ket_luan": "D49",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Đau tai + Chảy mũi + Sốt | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa"
+    },
+    {
+      "ma_luat": "R197",
+      "ten_luat": "Nghi viêm tai giữa (chảy mủ tai)",
+      "ma_benh_ket_luan": "D49",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Chảy dịch/mủ tai | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm tai giữa"
+    },
+    {
+      "ma_luat": "R198",
+      "ten_luat": "Viêm thanh quản: khàn tiếng + đau họng",
+      "ma_benh_ket_luan": "D50",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Khàn tiếng + Đau họng | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm thanh quản"
+    },
+    {
+      "ma_luat": "R199",
+      "ten_luat": "Viêm thanh quản có khó thở thanh quản",
+      "ma_benh_ket_luan": "D50",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Ho ông ổng, thở rít + Khàn tiếng | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm thanh quản"
+    },
+    {
+      "ma_luat": "R20",
+      "ten_luat": "Luật chẩn đoán Sởi từ Tam chứng viêm long & Ban dát sẩn",
+      "ma_benh_ket_luan": "D03",
+      "he_so_tin_cay_luat": 0.98,
+      "mo_ta": "IF Tam chứng viêm long hô hấp (HC02) AND Sốt cao đột ngột (S01) AND Phát ban dát sẩn mặt lan thân (S14) THEN Chẩn đoán xác định Bệnh Sởi (D03) [CF = 0.98]"
+    },
+    {
+      "ma_luat": "R200",
+      "ten_luat": "Viêm thanh quản cấp ở trẻ (sau viêm mũi họng)",
+      "ma_benh_ket_luan": "D50",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Thở rít + Sốt + Chảy mũi | Căn cứ: QĐ 5643/QĐ-BYT (31/12/2015) - Bài: Viêm thanh quản"
+    },
+    {
+      "ma_luat": "R201",
+      "ten_luat": "Viêm tiểu phế quản điển hình",
+      "ma_benh_ket_luan": "D51",
+      "he_so_tin_cay_luat": 0.85,
+      "mo_ta": "Trẻ < 2 tuổi + Khò khè + Viêm long hô hấp trên | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Viêm tiểu phế quản"
+    },
+    {
+      "ma_luat": "R202",
+      "ten_luat": "Viêm tiểu phế quản có rút lõm lồng ngực (nặng)",
+      "ma_benh_ket_luan": "D51",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Trẻ < 2 tuổi + Khò khè + Rút lõm lồng ngực | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Viêm tiểu phế quản"
+    },
+    {
+      "ma_luat": "R203",
+      "ten_luat": "Nghi viêm tiểu phế quản",
+      "ma_benh_ket_luan": "D51",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Trẻ < 2 tuổi + Thở nhanh + Ho | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Viêm tiểu phế quản"
+    },
+    {
+      "ma_luat": "R204",
+      "ten_luat": "Tiêu chảy cấp ở trẻ kèm nôn",
+      "ma_benh_ket_luan": "D52",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Trẻ < 5 tuổi + Tiêu chảy + Nôn | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Tiêu chảy cấp"
+    },
+    {
+      "ma_luat": "R205",
+      "ten_luat": "Tiêu chảy cấp ở trẻ có mất nước",
+      "ma_benh_ket_luan": "D52",
+      "he_so_tin_cay_luat": 0.9,
+      "mo_ta": "Trẻ < 5 tuổi + Tiêu chảy + Dấu hiệu mất nước | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Tiêu chảy cấp"
+    },
+    {
+      "ma_luat": "R206",
+      "ten_luat": "Tiêu chảy cấp ở trẻ có sốt",
+      "ma_benh_ket_luan": "D52",
+      "he_so_tin_cay_luat": 0.7,
+      "mo_ta": "Trẻ < 5 tuổi + Tiêu chảy + Sốt | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Tiêu chảy cấp"
+    },
+    {
+      "ma_luat": "R207",
+      "ten_luat": "Trào ngược dạ dày thực quản ở trẻ",
+      "ma_benh_ket_luan": "D53",
+      "he_so_tin_cay_luat": 0.75,
+      "mo_ta": "Nôn trớ sau ăn/bú, quấy khóc khi bú | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Trào ngược dạ dày thực quản"
+    },
+    {
+      "ma_luat": "R208",
+      "ten_luat": "Trào ngược ở trẻ nhỏ",
+      "ma_benh_ket_luan": "D53",
+      "he_so_tin_cay_luat": 0.8,
+      "mo_ta": "Nôn trớ, quấy khóc khi bú + Trẻ < 5 tuổi | Căn cứ: QĐ 3312/QĐ-BYT (07/08/2015) - Bài: Trào ngược dạ dày thực quản"
+    },
+    {
+      "ma_luat": "R22",
+      "ten_luat": "Luật chẩn đoán Cúm mùa từ Hội chứng hô hấp trên & Sốt rét run",
+      "ma_benh_ket_luan": "D02",
+      "he_so_tin_cay_luat": 0.92,
+      "mo_ta": "IF Hội chứng viêm hô hấp trên (HC03) AND Sốt cao (S01) AND Rét run từng cơn (S03) AND Đau mỏi cơ (S06) THEN Khả năng cao Cúm mùa / Cúm A (D02) [CF = 0.92]"
+    },
+    {
+      "ma_luat": "R23",
+      "ten_luat": "Luật chẩn đoán COVID-19 từ Hội chứng hô hấp trên & Mất khứu giác",
+      "ma_benh_ket_luan": "D04",
+      "he_so_tin_cay_luat": 0.95,
+      "mo_ta": "IF Hội chứng viêm hô hấp trên (HC03) AND Mất hoặc giảm khứu giác/vị giác (S12) THEN Khả năng rất cao COVID-19 (D04) [CF = 0.95]"
+    }
+  ],
+  "tien_de_luat": [
+    {
+      "ma_luat": "R25",
+      "ma_trieu_chung": "HC04",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R25",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R26",
+      "ma_trieu_chung": "HC01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R26",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R29",
+      "ma_trieu_chung": "HC01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R29",
+      "ma_trieu_chung": "HC03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R30",
+      "ma_trieu_chung": "S22",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R31",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R31",
+      "ma_trieu_chung": "S22",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R32",
+      "ma_trieu_chung": "S23",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R32",
+      "ma_trieu_chung": "S24",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R33",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R33",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R33",
+      "ma_trieu_chung": "S23",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R34",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R34",
+      "ma_trieu_chung": "S25",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R35",
+      "ma_trieu_chung": "S25",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R35",
+      "ma_trieu_chung": "S26",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R35",
+      "ma_trieu_chung": "S42",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R36",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R36",
+      "ma_trieu_chung": "S27",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R37",
+      "ma_trieu_chung": "S27",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R37",
+      "ma_trieu_chung": "S28",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R38",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R38",
+      "ma_trieu_chung": "S29",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R38",
+      "ma_trieu_chung": "S30",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R39",
+      "ma_trieu_chung": "S30",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R39",
+      "ma_trieu_chung": "S31",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R40",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R40",
+      "ma_trieu_chung": "S33",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R40",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R41",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R41",
+      "ma_trieu_chung": "S35",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R42",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R42",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R42",
+      "ma_trieu_chung": "S37",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R43",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R43",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R43",
+      "ma_trieu_chung": "S36",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R44",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R44",
+      "ma_trieu_chung": "S38",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R45",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R45",
+      "ma_trieu_chung": "S29",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R45",
+      "ma_trieu_chung": "S41",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R46",
+      "ma_trieu_chung": "S39",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R46",
+      "ma_trieu_chung": "S40",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R47",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R47",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R47",
+      "ma_trieu_chung": "S40",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R48",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R48",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R48",
+      "ma_trieu_chung": "S15",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R49",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R49",
+      "ma_trieu_chung": "S17",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R50",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R50",
+      "ma_trieu_chung": "S18",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R51",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R51",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R51",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R52",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R52",
+      "ma_trieu_chung": "S04",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R52",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R52",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R53",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R53",
+      "ma_trieu_chung": "S12",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R54",
+      "ma_trieu_chung": "S19",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R54",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R55",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R55",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R55",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R55",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R56",
+      "ma_trieu_chung": "S20",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R57",
+      "ma_trieu_chung": "S20",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R57",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R58",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R58",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R58",
+      "ma_trieu_chung": "S98",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R59",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R59",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R59",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R60",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R60",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R61",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R61",
+      "ma_trieu_chung": "S29",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R62",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R62",
+      "ma_trieu_chung": "S15",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R62",
+      "ma_trieu_chung": "S23",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R63",
+      "ma_trieu_chung": "S25",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R63",
+      "ma_trieu_chung": "S26",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R64",
+      "ma_trieu_chung": "S27",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R65",
+      "ma_trieu_chung": "S30",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R66",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R66",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R67",
+      "ma_trieu_chung": "S33",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R67",
+      "ma_trieu_chung": "S35",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R68",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R68",
+      "ma_trieu_chung": "S33",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R69",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R69",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R69",
+      "ma_trieu_chung": "S36",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R70",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R70",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R70",
+      "ma_trieu_chung": "S37",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R71",
+      "ma_trieu_chung": "S38",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R72",
+      "ma_trieu_chung": "S29",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R72",
+      "ma_trieu_chung": "S38",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R73",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R73",
+      "ma_trieu_chung": "S40",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R74",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R74",
+      "ma_trieu_chung": "S39",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R74",
+      "ma_trieu_chung": "S40",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R75",
+      "ma_trieu_chung": "S43",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R75",
+      "ma_trieu_chung": "S45",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R76",
+      "ma_trieu_chung": "S43",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R76",
+      "ma_trieu_chung": "S44",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R77",
+      "ma_trieu_chung": "S44",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R77",
+      "ma_trieu_chung": "S45",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R78",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R78",
+      "ma_trieu_chung": "S04",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R78",
+      "ma_trieu_chung": "S46",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R79",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R79",
+      "ma_trieu_chung": "S46",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R79",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R80",
+      "ma_trieu_chung": "S46",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R80",
+      "ma_trieu_chung": "S48",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R81",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R81",
+      "ma_trieu_chung": "S04",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R81",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R81",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R82",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R82",
+      "ma_trieu_chung": "S52",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R83",
+      "ma_trieu_chung": "S48",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R83",
+      "ma_trieu_chung": "S52",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R84",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R84",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R84",
+      "ma_trieu_chung": "S48",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R85",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R85",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R85",
+      "ma_trieu_chung": "S63",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R86",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R86",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R86",
+      "ma_trieu_chung": "S63",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R87",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R87",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R87",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R88",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R88",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R88",
+      "ma_trieu_chung": "S45",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R89",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R89",
+      "ma_trieu_chung": "S121",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R90",
+      "ma_trieu_chung": "S121",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R90",
+      "ma_trieu_chung": "S45",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R91",
+      "ma_trieu_chung": "S121",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R92",
+      "ma_trieu_chung": "S102",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R93",
+      "ma_trieu_chung": "S102",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R93",
+      "ma_trieu_chung": "S98",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R94",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R94",
+      "ma_trieu_chung": "S102",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R94",
+      "ma_trieu_chung": "S99",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R95",
+      "ma_trieu_chung": "S100",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R95",
+      "ma_trieu_chung": "S101",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R95",
+      "ma_trieu_chung": "S98",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R96",
+      "ma_trieu_chung": "S103",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R97",
+      "ma_trieu_chung": "S101",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R97",
+      "ma_trieu_chung": "S103",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R98",
+      "ma_trieu_chung": "S103",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R98",
+      "ma_trieu_chung": "S98",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R99",
+      "ma_trieu_chung": "S100",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R99",
+      "ma_trieu_chung": "S101",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R99",
+      "ma_trieu_chung": "S98",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R01",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R01",
+      "ma_trieu_chung": "S04",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R01",
+      "ma_trieu_chung": "S05",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R01",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R02",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R02",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R03",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R03",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R03",
+      "ma_trieu_chung": "S18",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R03",
+      "ma_trieu_chung": "S20",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R04",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R04",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R04",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R04",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R04",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R05",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R05",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R05",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R05",
+      "ma_trieu_chung": "S20",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R06",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R06",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R06",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R06",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R06",
+      "ma_trieu_chung": "S17",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R07",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R07",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R07",
+      "ma_trieu_chung": "S17",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R08",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R08",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R08",
+      "ma_trieu_chung": "S12",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R09",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R09",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R09",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R09",
+      "ma_trieu_chung": "S20",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R10",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R10",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R10",
+      "ma_trieu_chung": "S19",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R10",
+      "ma_trieu_chung": "S20",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R100",
+      "ma_trieu_chung": "S108",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R100",
+      "ma_trieu_chung": "S109",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R100",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R101",
+      "ma_trieu_chung": "S101",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R101",
+      "ma_trieu_chung": "S107",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R101",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R102",
+      "ma_trieu_chung": "S101",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R102",
+      "ma_trieu_chung": "S109",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R102",
+      "ma_trieu_chung": "S29",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R103",
+      "ma_trieu_chung": "S107",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R103",
+      "ma_trieu_chung": "S108",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R104",
+      "ma_trieu_chung": "S104",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R104",
+      "ma_trieu_chung": "S99",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R105",
+      "ma_trieu_chung": "S104",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R105",
+      "ma_trieu_chung": "S98",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R105",
+      "ma_trieu_chung": "S99",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R106",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R106",
+      "ma_trieu_chung": "S104",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R106",
+      "ma_trieu_chung": "S15",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R107",
+      "ma_trieu_chung": "S105",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R107",
+      "ma_trieu_chung": "S99",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R108",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R108",
+      "ma_trieu_chung": "S105",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R108",
+      "ma_trieu_chung": "S99",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R109",
+      "ma_trieu_chung": "S105",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R109",
+      "ma_trieu_chung": "S15",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R109",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R11",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R11",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R110",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R110",
+      "ma_trieu_chung": "S122",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R110",
+      "ma_trieu_chung": "S123",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R111",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R111",
+      "ma_trieu_chung": "S123",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R111",
+      "ma_trieu_chung": "S37",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R112",
+      "ma_trieu_chung": "S122",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R112",
+      "ma_trieu_chung": "S123",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R113",
+      "ma_trieu_chung": "S56",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R114",
+      "ma_trieu_chung": "S55",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R114",
+      "ma_trieu_chung": "S56",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R115",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R115",
+      "ma_trieu_chung": "S55",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R116",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R116",
+      "ma_trieu_chung": "S55",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R117",
+      "ma_trieu_chung": "S53",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R118",
+      "ma_trieu_chung": "S53",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R118",
+      "ma_trieu_chung": "S54",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R119",
+      "ma_trieu_chung": "S53",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R119",
+      "ma_trieu_chung": "S57",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R12",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R12",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R12",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R120",
+      "ma_trieu_chung": "S49",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R120",
+      "ma_trieu_chung": "S50",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R121",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R121",
+      "ma_trieu_chung": "S49",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R122",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R122",
+      "ma_trieu_chung": "S47",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R122",
+      "ma_trieu_chung": "S51",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R123",
+      "ma_trieu_chung": "S49",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R123",
+      "ma_trieu_chung": "S53",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R124",
+      "ma_trieu_chung": "S50",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R124",
+      "ma_trieu_chung": "S53",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R125",
+      "ma_trieu_chung": "S57",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R125",
+      "ma_trieu_chung": "S58",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R125",
+      "ma_trieu_chung": "S59",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R126",
+      "ma_trieu_chung": "S59",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R126",
+      "ma_trieu_chung": "S60",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R127",
+      "ma_trieu_chung": "S34",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R127",
+      "ma_trieu_chung": "S57",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R127",
+      "ma_trieu_chung": "S58",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R128",
+      "ma_trieu_chung": "S58",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R128",
+      "ma_trieu_chung": "S60",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R129",
+      "ma_trieu_chung": "S61",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R129",
+      "ma_trieu_chung": "S62",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R13",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R13",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R13",
+      "ma_trieu_chung": "S15",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R130",
+      "ma_trieu_chung": "S59",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R130",
+      "ma_trieu_chung": "S61",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R131",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R131",
+      "ma_trieu_chung": "S61",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R131",
+      "ma_trieu_chung": "S62",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R132",
+      "ma_trieu_chung": "S59",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R132",
+      "ma_trieu_chung": "S62",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R133",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R133",
+      "ma_trieu_chung": "S91",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R134",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R134",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R134",
+      "ma_trieu_chung": "S91",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R135",
+      "ma_trieu_chung": "S119",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R135",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R136",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R136",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R137",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R137",
+      "ma_trieu_chung": "S92",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R137",
+      "ma_trieu_chung": "S93",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R138",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R138",
+      "ma_trieu_chung": "S92",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R138",
+      "ma_trieu_chung": "S93",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R139",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R139",
+      "ma_trieu_chung": "S92",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R139",
+      "ma_trieu_chung": "S93",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R14",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R14",
+      "ma_trieu_chung": "S15",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R140",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R140",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R140",
+      "ma_trieu_chung": "S93",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R141",
+      "ma_trieu_chung": "S32",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R141",
+      "ma_trieu_chung": "S94",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R142",
+      "ma_trieu_chung": "S35",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R142",
+      "ma_trieu_chung": "S94",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R143",
+      "ma_trieu_chung": "S37",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R143",
+      "ma_trieu_chung": "S94",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R144",
+      "ma_trieu_chung": "S36",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R144",
+      "ma_trieu_chung": "S95",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R145",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R145",
+      "ma_trieu_chung": "S95",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R146",
+      "ma_trieu_chung": "S95",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R147",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R147",
+      "ma_trieu_chung": "S36",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R147",
+      "ma_trieu_chung": "S95",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R148",
+      "ma_trieu_chung": "S65",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R149",
+      "ma_trieu_chung": "S65",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R149",
+      "ma_trieu_chung": "S67",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R15",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R15",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R15",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R15",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R150",
+      "ma_trieu_chung": "S66",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R151",
+      "ma_trieu_chung": "S66",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R151",
+      "ma_trieu_chung": "S67",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R152",
+      "ma_trieu_chung": "S68",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R152",
+      "ma_trieu_chung": "S69",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R153",
+      "ma_trieu_chung": "S69",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R154",
+      "ma_trieu_chung": "S07",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R154",
+      "ma_trieu_chung": "S68",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R154",
+      "ma_trieu_chung": "S69",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R155",
+      "ma_trieu_chung": "S70",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R155",
+      "ma_trieu_chung": "S71",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R156",
+      "ma_trieu_chung": "S70",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R156",
+      "ma_trieu_chung": "S72",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R157",
+      "ma_trieu_chung": "S70",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R157",
+      "ma_trieu_chung": "S71",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R157",
+      "ma_trieu_chung": "S72",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R158",
+      "ma_trieu_chung": "S72",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R158",
+      "ma_trieu_chung": "S73",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R159",
+      "ma_trieu_chung": "S73",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R16",
+      "ma_trieu_chung": "S09",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R16",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R160",
+      "ma_trieu_chung": "S73",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R160",
+      "ma_trieu_chung": "S74",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R161",
+      "ma_trieu_chung": "S72",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R161",
+      "ma_trieu_chung": "S74",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R162",
+      "ma_trieu_chung": "S110",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R162",
+      "ma_trieu_chung": "S111",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R163",
+      "ma_trieu_chung": "S110",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R164",
+      "ma_trieu_chung": "S112",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R164",
+      "ma_trieu_chung": "S113",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R165",
+      "ma_trieu_chung": "S112",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R165",
+      "ma_trieu_chung": "S114",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R166",
+      "ma_trieu_chung": "S113",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R166",
+      "ma_trieu_chung": "S114",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R167",
+      "ma_trieu_chung": "S112",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R167",
+      "ma_trieu_chung": "S113",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R167",
+      "ma_trieu_chung": "S114",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R168",
+      "ma_trieu_chung": "S115",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R169",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R169",
+      "ma_trieu_chung": "S115",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R170",
+      "ma_trieu_chung": "S116",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R171",
+      "ma_trieu_chung": "S116",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R171",
+      "ma_trieu_chung": "S117",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R172",
+      "ma_trieu_chung": "S112",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R172",
+      "ma_trieu_chung": "S116",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R173",
+      "ma_trieu_chung": "S118",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R173",
+      "ma_trieu_chung": "S119",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R174",
+      "ma_trieu_chung": "S118",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R175",
+      "ma_trieu_chung": "S120",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R176",
+      "ma_trieu_chung": "S120",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R176",
+      "ma_trieu_chung": "S68",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R177",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R177",
+      "ma_trieu_chung": "S75",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R177",
+      "ma_trieu_chung": "S76",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R178",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R178",
+      "ma_trieu_chung": "S76",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R178",
+      "ma_trieu_chung": "S77",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R179",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R179",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R179",
+      "ma_trieu_chung": "S76",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R18",
+      "ma_trieu_chung": "HC01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R18",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R180",
+      "ma_trieu_chung": "S75",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R180",
+      "ma_trieu_chung": "S77",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R181",
+      "ma_trieu_chung": "S78",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R181",
+      "ma_trieu_chung": "S79",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R182",
+      "ma_trieu_chung": "S78",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R182",
+      "ma_trieu_chung": "S79",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R182",
+      "ma_trieu_chung": "S80",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R183",
+      "ma_trieu_chung": "S78",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R183",
+      "ma_trieu_chung": "S80",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R184",
+      "ma_trieu_chung": "S79",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R185",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R185",
+      "ma_trieu_chung": "S81",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R186",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R186",
+      "ma_trieu_chung": "S82",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R187",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R187",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R187",
+      "ma_trieu_chung": "S81",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R188",
+      "ma_trieu_chung": "S83",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R188",
+      "ma_trieu_chung": "S84",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R189",
+      "ma_trieu_chung": "S04",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R189",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R189",
+      "ma_trieu_chung": "S83",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R190",
+      "ma_trieu_chung": "S21",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R190",
+      "ma_trieu_chung": "S83",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R191",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R191",
+      "ma_trieu_chung": "S84",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R192",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R192",
+      "ma_trieu_chung": "S87",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R193",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R193",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R193",
+      "ma_trieu_chung": "S87",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R194",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R194",
+      "ma_trieu_chung": "S85",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R195",
+      "ma_trieu_chung": "S85",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R195",
+      "ma_trieu_chung": "S86",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R196",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R196",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R196",
+      "ma_trieu_chung": "S85",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R197",
+      "ma_trieu_chung": "S86",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R198",
+      "ma_trieu_chung": "S10",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R198",
+      "ma_trieu_chung": "S88",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R199",
+      "ma_trieu_chung": "S88",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R199",
+      "ma_trieu_chung": "S89",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R20",
+      "ma_trieu_chung": "HC02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R20",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R20",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R200",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R200",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R200",
+      "ma_trieu_chung": "S89",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R201",
+      "ma_trieu_chung": "S11",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R201",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R201",
+      "ma_trieu_chung": "S96",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R202",
+      "ma_trieu_chung": "S90",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R202",
+      "ma_trieu_chung": "S96",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R202",
+      "ma_trieu_chung": "S97",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R203",
+      "ma_trieu_chung": "S08",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R203",
+      "ma_trieu_chung": "S13",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R203",
+      "ma_trieu_chung": "S96",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R204",
+      "ma_trieu_chung": "S124",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R204",
+      "ma_trieu_chung": "S14",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R204",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R205",
+      "ma_trieu_chung": "S124",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R205",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R205",
+      "ma_trieu_chung": "S26",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R206",
+      "ma_trieu_chung": "S02",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R206",
+      "ma_trieu_chung": "S124",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R206",
+      "ma_trieu_chung": "S16",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R207",
+      "ma_trieu_chung": "S106",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R208",
+      "ma_trieu_chung": "S106",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R208",
+      "ma_trieu_chung": "S124",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R22",
+      "ma_trieu_chung": "HC03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R22",
+      "ma_trieu_chung": "S01",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R22",
+      "ma_trieu_chung": "S03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R22",
+      "ma_trieu_chung": "S06",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R23",
+      "ma_trieu_chung": "HC03",
+      "toan_tu_logic": "AND"
+    },
+    {
+      "ma_luat": "R23",
+      "ma_trieu_chung": "S12",
+      "toan_tu_logic": "AND"
+    }
+  ]
+}

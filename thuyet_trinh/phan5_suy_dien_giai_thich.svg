@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="mui" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Đầu trang chung -->
+  <text x="80" y="134" font-size="52" font-weight="800" fill="#0F172A">Suy diễn và giải thích</text>
+  <text x="80" y="178" font-size="26" fill="#475569">Động cơ suy diễn tìm kết luận, tính độ tin cậy và giải thích được lập luận</text>
+
+  <!-- ===== Ô 1: SUY DIỄN TIẾN ===== -->
+  <rect x="80" y="222" width="870" height="392" rx="22" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="112" y="270" font-size="29" font-weight="800" fill="#1D4ED8">Suy diễn tiến</text>
+  <text x="318" y="270" font-size="21" fill="#64748B">(Forward chaining) · triệu chứng → bệnh</text>
+  <g font-size="22" fill="#1E293B">
+    <circle cx="128" cy="320" r="17" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="128" y="328" text-anchor="middle" font-weight="800" fill="#1D4ED8">1</text>
+    <text x="160" y="328">Nhận các triệu chứng kèm mức độ chắc chắn (CF)</text>
+    <circle cx="128" cy="374" r="17" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="128" y="382" text-anchor="middle" font-weight="800" fill="#1D4ED8">2</text>
+    <text x="160" y="382">Tìm các luật có đủ tiền đề được thỏa mãn</text>
+    <circle cx="128" cy="428" r="17" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="128" y="436" text-anchor="middle" font-weight="800" fill="#1D4ED8">3</text>
+    <text x="160" y="436">Kích hoạt luật, tính CF cho kết luận</text>
+    <circle cx="128" cy="482" r="17" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="128" y="490" text-anchor="middle" font-weight="800" fill="#1D4ED8">4</text>
+    <text x="160" y="490">Kết luận trung gian (hội chứng) → quay lại bước 2</text>
+    <circle cx="128" cy="536" r="17" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><text x="128" y="544" text-anchor="middle" font-weight="800" fill="#1D4ED8">5</text>
+    <text x="160" y="544">Dừng khi không còn luật mới → xếp hạng các bệnh</text>
+  </g>
+  <path d="M900,490 C940,490 940,374 900,374" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#mui)"/>
+  <text x="112" y="594" font-size="19" font-style="italic" fill="#64748B">Lặp cho đến khi bộ nhớ sự kiện không thay đổi</text>
+
+  <!-- ===== Ô 2: MYCIN ===== -->
+  <rect x="970" y="222" width="870" height="392" rx="22" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <text x="1002" y="270" font-size="29" font-weight="800" fill="#B45309">Độ tin cậy theo mô hình MYCIN</text>
+  <rect x="1002" y="292" width="806" height="104" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+  <text x="1024" y="334" font-size="22" fill="#1E293B"><tspan font-weight="800">Kích hoạt luật:</tspan>  CF = min(CF các tiền đề) × CF luật</text>
+  <text x="1024" y="374" font-size="22" fill="#1E293B"><tspan font-weight="800">Kết hợp 2 luật:</tspan>  CF = CF₁ + CF₂ × (1 − CF₁)</text>
+  <text x="1002" y="438" font-size="20" font-weight="800" fill="#64748B" letter-spacing="2">VÍ DỤ</text>
+  <g font-size="21" fill="#1E293B">
+    <text x="1002" y="474">Sốt cao 1,0 · Đau đầu 0,7 · Đau hốc mắt 0,7 · Đau cơ 1,0</text>
+    <text x="1002" y="512">Luật R01 (CF 0,85): min(1; 0,7; 0,7; 1) × 0,85 ≈ <tspan font-weight="800" fill="#B45309">0,60</tspan></text>
+    <text x="1002" y="550">Thêm một luật khác cùng kết luận, CF = 0,50:</text>
+    <text x="1002" y="588">0,60 + 0,50 × (1 − 0,60) = <tspan font-weight="800" fill="#B45309">0,80</tspan>  → bằng chứng cộng dồn</text>
+  </g>
+
+  <!-- ===== Ô 3: SUY DIỄN LÙI ===== -->
+  <rect x="80" y="634" width="870" height="392" rx="22" fill="#FFFFFF" stroke="#EA580C" stroke-width="3"/>
+  <text x="112" y="682" font-size="29" font-weight="800" fill="#C2410C">Suy diễn lùi</text>
+  <text x="290" y="682" font-size="21" fill="#64748B">(Backward chaining) · bệnh → cần kiểm chứng gì</text>
+  <g font-size="21" fill="#1E293B">
+    <rect x="112" y="706" width="806" height="52" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+    <text x="132" y="740"><tspan font-weight="800">Giả thuyết:</tspan> bệnh nhân bị Sốt xuất huyết?</text>
+    <line x1="515" y1="760" x2="515" y2="778" stroke="#475569" stroke-width="3.5" marker-end="url(#mui)"/>
+    <rect x="112" y="784" width="806" height="52" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+    <text x="132" y="818"><tspan font-weight="800">Tìm luật</tspan> có kết luận là bệnh này (R01, R02…)</text>
+    <line x1="515" y1="838" x2="515" y2="856" stroke="#475569" stroke-width="3.5" marker-end="url(#mui)"/>
+    <rect x="112" y="862" width="806" height="52" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+    <text x="132" y="896"><tspan font-weight="800">Tiền đề còn thiếu:</tspan> “Có chấm xuất huyết dưới da không?”</text>
+    <line x1="515" y1="916" x2="515" y2="934" stroke="#475569" stroke-width="3.5" marker-end="url(#mui)"/>
+    <rect x="112" y="940" width="806" height="52" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+    <text x="132" y="974"><tspan font-weight="800">Hỏi người dùng</tspan> → cập nhật triệu chứng và CF</text>
+  </g>
+
+  <!-- ===== Ô 4: GIẢI THÍCH ===== -->
+  <rect x="970" y="634" width="870" height="392" rx="22" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1002" y="682" font-size="29" font-weight="800" fill="#047857">Cơ chế giải thích</text>
+
+  <rect x="1002" y="706" width="392" height="290" rx="16" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+  <text x="1024" y="748" font-size="26" font-weight="800" fill="#065F46">HOW</text>
+  <text x="1024" y="780" font-size="20" font-weight="700" fill="#065F46">Vì sao có kết luận này?</text>
+  <g font-size="20" fill="#1E293B">
+    <text x="1024" y="830">• Các luật đã kích hoạt</text>
+    <text x="1024" y="870">• Phép tính CF từng bước</text>
+    <text x="1024" y="910">• Văn bản căn cứ của luật</text>
+    <text x="1024" y="950">• Vết suy luận (trace)</text>
+  </g>
+
+  <rect x="1416" y="706" width="392" height="290" rx="16" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+  <text x="1438" y="748" font-size="26" font-weight="800" fill="#92400E">WHY</text>
+  <text x="1438" y="780" font-size="20" font-weight="700" fill="#92400E">Vì sao hệ hỏi câu này?</text>
+  <g font-size="20" fill="#1E293B">
+    <text x="1438" y="830">• Đang kiểm chứng bệnh nào</text>
+    <text x="1438" y="870">• Câu hỏi phục vụ luật nào</text>
+    <text x="1438" y="910">• Triệu chứng nào còn thiếu</text>
+    <text x="1438" y="950">• Trả lời ảnh hưởng ra sao</text>
+  </g>
+</svg>

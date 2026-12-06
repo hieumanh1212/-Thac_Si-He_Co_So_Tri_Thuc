@@ -102,20 +102,28 @@ class InferenceDebugger {
     const prevTgSet = new Set((prevStep && prevStep.TG) || []);
     const gtSet = new Set(clinicalCase.gt || []);
     const newlyAddedFacts = new Set((step.TG || []).filter(f => !prevTgSet.has(f)));
-    const newlySelectedRuleSet = step.selectedRule ? new Set([step.selectedRule]) : new Set();
+    const selectedIdsInStep = Array.isArray(step.selectedRules) && step.selectedRules.length > 0
+      ? step.selectedRules
+      : (step.selectedRule ? [step.selectedRule] : []);
+    const newlySelectedRuleSet = new Set(selectedIdsInStep);
+    const isBackwardSubMode = mode === "backward" || (simulationResult && simulationResult.diagnosisSubMode === "backward") || step.diagnosisSubMode === "backward";
 
     const modeLabelMap = {
-      diagnosis: "Tái hiện Kết quả Chẩn đoán",
-      forward: "Suy diễn Tiến",
-      backward: "Suy diễn Lùi"
+      diagnosis: isBackwardSubMode ? "Kết quả Chẩn đoán (Lùi WHY/CF)" : "Kết quả Chẩn đoán (Tiến MYCIN CF)",
+      forward: "Suy diễn Tiến (Slide lý thuyết)",
+      backward: "Suy diễn Lùi (Slide lý thuyết)"
     };
-    const strategyLabel = mode === "diagnosis" ? "CF / Đúng chuỗi thực tế" : conflictStrategy;
+    const strategyLabel = mode === "diagnosis" ? (isBackwardSubMode ? "Kiểm chứng nhánh Chẩn đoán" : "MYCIN CF theo chu kỳ") : conflictStrategy;
     const isSuccess = !!simulationResult.isGoalReached;
 
     const timelineHtml = steps.map((st, idx) => {
       const isCurrent = idx === safeIdx;
       const isBacktrack = st.message && st.message.includes("Quay lui");
-      const label = st.cycle === 0 ? "KT" : `B${st.cycle}${st.selectedRule ? `: ${st.selectedRule}` : ""}`;
+      const stRules = Array.isArray(st.selectedRules) && st.selectedRules.length > 0
+        ? st.selectedRules
+        : (st.selectedRule ? [st.selectedRule] : []);
+      const rulesSummary = stRules.length > 2 ? `${stRules.slice(0, 2).join(",")}…(+${stRules.length - 2})` : stRules.join(",");
+      const label = st.cycle === 0 ? "KT" : `C${st.cycle}${rulesSummary ? `: ${rulesSummary}` : ""}`;
       let style = "padding: 0.25rem 0.55rem; font-size: 0.76rem; border-radius: 5px; cursor: pointer; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font-family: monospace;";
       if (isCurrent) {
         style = "padding: 0.25rem 0.6rem; font-size: 0.76rem; border-radius: 5px; cursor: pointer; border: 1px solid #a855f7; background: rgba(168, 85, 247, 0.24); color: #d8b4fe; font-weight: 700; font-family: monospace;";
@@ -130,14 +138,16 @@ class InferenceDebugger {
     const evaluations = Array.isArray(step.evaluations) ? step.evaluations : [];
     const evalRowsHtml = evaluations.length > 0
       ? evaluations.map((ev, idx) => {
-        const isSelected = step.selectedRule && ev.ruleId === step.selectedRule;
+        const isSelected = newlySelectedRuleSet.has(ev.ruleId);
         const rObj = ev.rule || {};
         const prems = Array.isArray(rObj.premises) ? rObj.premises.join(" ∧ ") : "-";
         const conc = ev.conclusion || rObj.conclusion || "-";
         const kcVal = ev.kc === Infinity || ev.kc === undefined ? "∞" : ev.kc;
-        const formulaText = ev.formulaStr
+        const baseMetric = ev.formulaStr
           ? this._escapeHtml(ev.formulaStr)
-          : (mode === "backward" ? `h = ${kcVal}` : `ĥ = ${kcVal}`);
+          : (isBackwardSubMode ? `h = ${kcVal}` : `ĥ = ${kcVal}`);
+        const cfSuffix = ev.outputCF !== undefined ? ` <span style="color:#10b981;">[CF=${Number(ev.outputCF).toFixed(4)}]</span>` : "";
+        const formulaText = `${baseMetric}${ev.formulaStr && String(ev.formulaStr).includes("CF(") ? "" : cfSuffix}`;
         const missingArr = Array.isArray(ev.missingPremises) ? ev.missingPremises : [];
         let statusHtml = `<span style="color:var(--text-secondary);">Ứng viên</span>`;
         if (isSelected) {
@@ -177,7 +187,7 @@ class InferenceDebugger {
       `
       : "";
 
-    const backwardExtraHtml = mode === "backward"
+    const backwardExtraHtml = isBackwardSubMode
       ? `
         <div style="margin-top: 0.55rem; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid rgba(249, 115, 22, 0.35); background: rgba(249, 115, 22, 0.07); font-size: 0.8rem;">
           <div><strong>Đích đang xét (currentGoal):</strong> <code>${this._escapeHtml(step.currentGoal || "Hoàn tất")}</code></div>
@@ -191,9 +201,11 @@ class InferenceDebugger {
       cycle: step.cycle,
       stepName: step.stepName,
       mode: step.mode || mode,
+      diagnosisSubMode: step.diagnosisSubMode || undefined,
       strategy: strategyLabel,
       currentGoal: step.currentGoal || null,
       selectedRule: step.selectedRule || null,
+      selectedRules: selectedIdsInStep.length > 0 ? selectedIdsInStep : undefined,
       THOA: step.THOA || [],
       VET: step.VET || [],
       TG: step.TG || [],

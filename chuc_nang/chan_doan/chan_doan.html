@@ -313,6 +313,7 @@
         const liveCase = {
           id: "LIVE_DIAGNOSIS",
           mode: mode === "backward" ? "backward" : "forward",
+          diagnosisOriginMode: mode === "backward" ? "backward" : "forward",
           name: `Ca chẩn đoán thực tế (${mode === "backward" ? "Suy diễn lùi" : "Suy diễn tiến"}): ${disName} (${cfPercent}%)`,
           description: `Ca bệnh lâm sàng từ phân hệ Chẩn đoán lúc ${new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false })} ngày ${new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}. Gồm ${gt.length} triệu chứng thực tế được chọn.`,
           gt: gt,
@@ -323,11 +324,24 @@
           symptomsCF: selectedSymptoms || {},
           firedRuleIds: firedRuleIds,
           firedRules: (inferenceResult && inferenceResult.firedRules) || [],
+          intermediateResults: (inferenceResult && inferenceResult.intermediateResults) || [],
+          totalCycles: (inferenceResult && inferenceResult.totalCycles) || 0,
           backwardInfo: backwardEval ? {
             targetDiseaseId: disId,
             status: backwardEval.status,
             currentCF: backwardEval.currentCF,
             involvedRuleIds: backwardEval.involvedRuleIds || [],
+            firedRuleIds: backwardEval.firedRuleIds || [],
+            satisfiedRules: backwardEval.satisfiedRules || [],
+            candidateRules: (backwardEval.candidateRules || []).map(c => ({
+              ruleId: c.rule && c.rule.id,
+              ruleName: c.rule && c.rule.name,
+              premises: (c.rule && c.rule.premises) || [],
+              conclusion: c.rule && c.rule.conclusion,
+              isFullySatisfied: !!c.isFullySatisfied,
+              missingPremises: c.missingPremises || [],
+              calculatedCF: c.calculatedCF || 0
+            })),
             missingSymptomIds: (backwardEval.missingSymptoms || []).map(m => m.symptom.id)
           } : null,
           results: results.map(r => ({

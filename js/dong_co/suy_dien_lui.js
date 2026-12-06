@@ -12,7 +12,7 @@ class BackwardChainingEngine {
     this.kb = kb;
   }
 
-  _resolveFactCF(factId, currentFacts, derivedFacts = {}, visited = new Set()) {
+  _resolveFactCF(factId, currentFacts, derivedFacts = {}, visited = new Set(), firedCollector = null) {
     if (currentFacts && currentFacts[factId] !== undefined && currentFacts[factId] > 0) {
       return currentFacts[factId];
     }
@@ -31,11 +31,22 @@ class BackwardChainingEngine {
     for (const rule of subRules) {
       const premises = rule.premises || [];
       if (premises.length === 0) continue;
-      const premiseCFs = premises.map(pId => this._resolveFactCF(pId, currentFacts, derivedFacts, nextVisited));
+      const premiseCFs = premises.map(pId => this._resolveFactCF(pId, currentFacts, derivedFacts, nextVisited, firedCollector));
       if (premiseCFs.every(cf => cf > 0)) {
         const minCF = window.CertaintyFactorEngine ? window.CertaintyFactorEngine.and(premiseCFs) : Math.min(...premiseCFs);
         const ruleCF = window.CertaintyFactorEngine ? window.CertaintyFactorEngine.evaluateRule(minCF, rule.cf) : Number((minCF * rule.cf).toFixed(4));
-        if (ruleCF > 0) satisfiedCFs.push(ruleCF);
+        if (ruleCF > 0) {
+          satisfiedCFs.push(ruleCF);
+          if (firedCollector && !firedCollector.has(rule.id)) {
+            firedCollector.set(rule.id, {
+              ruleId: rule.id,
+              ruleName: rule.name || rule.id,
+              premises: [...premises],
+              conclusion: rule.conclusion,
+              outputCF: ruleCF
+            });
+          }
+        }
       }
     }
 
@@ -104,6 +115,7 @@ class BackwardChainingEngine {
     const candidateRulesInfo = [];
     const derivedFacts = {};
     const involvedRuleIds = new Set();
+    const satisfiedRulesMap = new Map();
 
     let highestSatisfiedCF = 0;
 
@@ -113,7 +125,7 @@ class BackwardChainingEngine {
       const missingPremises = [];
 
       for (const pId of (rule.premises || [])) {
-        const factCF = this._resolveFactCF(pId, currentFacts, derivedFacts);
+        const factCF = this._resolveFactCF(pId, currentFacts, derivedFacts, new Set(), satisfiedRulesMap);
         if (factCF > 0) {
           knownPremises.push({ id: pId, cf: factCF });
         } else {
@@ -128,6 +140,15 @@ class BackwardChainingEngine {
         const minCF = window.CertaintyFactorEngine.and(knownPremises.map(p => p.cf));
         calculatedCF = window.CertaintyFactorEngine.evaluateRule(minCF, rule.cf);
         highestSatisfiedCF = Math.max(highestSatisfiedCF, calculatedCF);
+        if (!satisfiedRulesMap.has(rule.id)) {
+          satisfiedRulesMap.set(rule.id, {
+            ruleId: rule.id,
+            ruleName: rule.name || rule.id,
+            premises: [...(rule.premises || [])],
+            conclusion: rule.conclusion,
+            outputCF: calculatedCF
+          });
+        }
       }
 
       candidateRulesInfo.push({
@@ -166,6 +187,8 @@ class BackwardChainingEngine {
 
     const bestNextQuestion = missingSymptomsList.length > 0 ? missingSymptomsList[0] : null;
 
+    const satisfiedRules = Array.from(satisfiedRulesMap.values());
+    satisfiedRules.forEach(r => involvedRuleIds.add(r.ruleId));
     return {
       targetDisease: disease,
       targetDiseaseId,
@@ -173,6 +196,8 @@ class BackwardChainingEngine {
       missingSymptoms: missingSymptomsList,
       derivedFacts,
       involvedRuleIds: Array.from(involvedRuleIds),
+      firedRuleIds: satisfiedRules.map(r => r.ruleId),
+      satisfiedRules,
       status,
       currentCF: highestSatisfiedCF,
       bestNextQuestion

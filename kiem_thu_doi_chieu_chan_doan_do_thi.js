@@ -275,54 +275,21 @@ function validateCaBenhTienVaDoThi(ctx, kb, caTest) {
   };
 }
 
-function validateCaBenhLuiVaDoThi(ctx, kb, caBackward) {
-  const fwd = new ctx.ForwardChainingEngine(kb);
+function validateChanDoanLui(ctx, kb, caBackward) {
   const bwd = new ctx.BackwardChainingEngine(kb);
-  const MGA = ctx.MedicalGraphAlgorithms;
-
-  const { backwardEval, liveCase } = taoLiveDiagnosisCaseTuChanDoan(
-    kb, fwd, bwd, caBackward.selectedSymptoms, caBackward.targetDisease, "backward"
-  );
-
-  const replayRPG = MGA.simulateDiagnosisReplay(liveCase, "rpg", kb);
-  const replayFPG = MGA.simulateDiagnosisReplay(liveCase, "fpg", kb);
-
-  const expectedMissing = Array.from(backwardEval.missingSymptoms || []).map(m => m.symptom.id);
-  const expectedSatisfied = Array.from(backwardEval.firedRuleIds || []);
-
-  assert.strictEqual(replayRPG.diagnosisSubMode, "backward");
-  assert.strictEqual(replayRPG.backwardStatus, backwardEval.status);
-  assert.strictEqual(replayRPG.diagnosisCF, backwardEval.currentCF);
-  assert.deepStrictEqual(Array.from(replayRPG.finalVET).sort(), [...expectedSatisfied].sort());
-  assert.deepStrictEqual(Array.from(replayRPG.missingFacts), expectedMissing);
-
-  assert.strictEqual(replayFPG.backwardStatus, backwardEval.status);
-  assert.strictEqual(replayFPG.diagnosisCF, backwardEval.currentCF);
-  assert.deepStrictEqual(Array.from(replayFPG.finalVET).sort(), [...expectedSatisfied].sort());
-  assert.deepStrictEqual(Array.from(replayFPG.missingFacts), expectedMissing);
-
-  // Kiểm tra Canvas FPG đánh dấu đúng tập MISSING (nút cam WHY)
-  const fpgVis = new ctx.FPGVisualizer("fpgCanvasBwd");
-  fpgVis.setCase(liveCase);
-  const lastStep = replayFPG.steps[replayFPG.steps.length - 1];
-  fpgVis.setSimulationState(
-    new Set(lastStep.TG),
-    lastStep.selectedRule,
-    new Set(lastStep.THOA),
-    new Set(lastStep.VET),
-    { mode: "backward", missingFacts: new Set(lastStep.MISSING) }
-  );
-  expectedMissing.forEach(mId => {
-    assert(fpgVis.missingFacts.has(mId), `FPG Canvas thiếu cảnh báo WHY cho nút ${mId}`);
-  });
+  const evalRes = bwd.evaluateHypothesis(caBackward.targetDisease, caBackward.selectedSymptoms);
+  assert(evalRes, `${caBackward.id}: BackwardChainingEngine trả về null`);
+  assert.strictEqual(evalRes.targetDiseaseId, caBackward.targetDisease);
+  assert(Array.isArray(evalRes.firedRuleIds) && evalRes.firedRuleIds.length > 0, `${caBackward.id}: Chưa thỏa luật trung gian nào`);
+  assert(Array.isArray(evalRes.missingSymptoms) && evalRes.missingSymptoms.length > 0, `${caBackward.id}: Phải sinh câu hỏi WHY còn thiếu`);
 
   return {
     id: caBackward.id,
     target: caBackward.targetDisease,
-    status: backwardEval.status,
-    cfPct: Math.round((backwardEval.currentCF || 0) * 100),
-    satisfiedRules: expectedSatisfied,
-    missingFacts: expectedMissing
+    status: evalRes.status,
+    cfPct: Math.round((evalRes.currentCF || 0) * 100),
+    satisfiedRules: evalRes.firedRuleIds,
+    missingFacts: evalRes.missingSymptoms.map(m => m.symptom.id)
   };
 }
 
@@ -334,37 +301,29 @@ function main() {
   const kb = ctx.DEFAULT_KNOWLEDGE_BASE;
 
   console.log("================================================================");
-  console.log("VALIDATE CHẨN ĐOÁN <-> ĐỒ THỊ RPG & FPG (TIẾN CF + LÙI WHY)");
+  console.log("VALIDATE CHẨN ĐOÁN <-> ĐỒ THỊ RPG & FPG (TIẾN) + LÙI TẠI CHẨN ĐOÁN");
   console.log("================================================================");
 
-  // Test Case Chẩn đoán Tiến trọng tâm: Ca đa tầng phân nhánh (khớp 2 bệnh nhưng đồ thị lọc đúng bệnh đích D03)
-  // + toàn bộ 9 benchmark TC01..TC09
-  const dsCaTien = [
-    {
-      id: "TC_VALIDATE_BRANCH_D03",
-      expectedDisease: "D03",
-      selectedSymptoms: { S01: 1, S04: 0.9, S05: 1, S06: 0.8, S14: 0.95 }
-    },
-    ...kb.testCases.map(tc => {
-      const syms = {};
-      (tc.selectedSymptoms || []).forEach(s => { syms[s.id] = Number(s.cf ?? 1); });
-      return { id: tc.id, expectedDisease: tc.expectedDisease, selectedSymptoms: syms };
-    })
-  ];
+  const dsCaTien = kb.testCases.map(tc => {
+    const syms = {};
+    (tc.selectedSymptoms || []).forEach(s => { syms[s.id] = Number(s.cf ?? 1); });
+    return { id: tc.id, expectedDisease: tc.expectedDisease, selectedSymptoms: syms };
+  });
 
   for (const tc of dsCaTien) {
     const r = validateCaBenhTienVaDoThi(ctx, kb, tc);
     console.log(`[PASS - TIẾN] ${r.id} => Đích=${r.disease} | Chu kỳ=${r.cycles} | VET=[${r.vet.join(", ")}] | RPG(${r.rpgNodes}N/${r.rpgEdges}E) | FPG(${r.fpgNodes}N/${r.fpgEdges}E)`);
   }
 
-  // Test Case Chẩn đoán Lùi: Có hội chứng HC02 (R19 thỏa từ S08, S09, S17), còn thiếu S01 & S14 cho D03
+  // Test Case Chẩn đoán Lùi (chỉ chạy trên BackwardChainingEngine tại Chẩn đoán):
+  // Đã có S002, S015, S156 -> thỏa R001 (HC01), còn thiếu triệu chứng đặc hiệu cho D002
   const caLui = {
-    id: "TC_VALIDATE_BACKWARD_D03",
-    targetDisease: "D03",
-    selectedSymptoms: { S08: 1, S09: 1, S17: 1 }
+    id: "TC_VALIDATE_BACKWARD_D002",
+    targetDisease: "D002",
+    selectedSymptoms: { S002: 1, S015: 1, S156: 1 }
   };
-  const bwdSummary = validateCaBenhLuiVaDoThi(ctx, kb, caLui);
-  console.log(`[PASS - LÙI ] ${bwdSummary.id} => Đích=${bwdSummary.target} (${bwdSummary.status}, CF=${bwdSummary.cfPct}%) | Thỏa=[${bwdSummary.satisfiedRules.join(", ")}] | Thiếu WHY=[${bwdSummary.missingFacts.join(", ")}]`);
+  const bwdSummary = validateChanDoanLui(ctx, kb, caLui);
+  console.log(`[PASS - LÙI CHẨN ĐOÁN] ${bwdSummary.id} => Đích=${bwdSummary.target} (${bwdSummary.status}, CF=${bwdSummary.cfPct}%) | Thỏa=[${bwdSummary.satisfiedRules.join(", ")}] | Thiếu WHY=[${bwdSummary.missingFacts.join(", ")}]`);
 
   // Validate trên Cơ sở dữ liệu SQLite đầy đủ (56 bệnh, 202 luật) nếu tệp .db tồn tại
   const dbPath = path.join(ROOT, "co_so_du_lieu_y_te.db");

@@ -949,14 +949,6 @@ class DiagnosisController {
             <div style="font-size: 1.25rem; font-weight: 800; color: #f59e0b;">${cf}%</div>
           </div>
           ${statusBadge}
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <button type="button" class="btn-card-action btn-action-graph btn-backward-rpg" data-disease-id="${dis.id}" title="Xem đường truy lùi trên Đồ thị luật RPG">
-              <i class="fa-solid fa-project-diagram"></i> Đồ thị RPG (Lùi)
-            </button>
-            <button type="button" class="btn-card-action btn-action-graph btn-backward-fpg" data-disease-id="${dis.id}" title="Xem lan truyền sự kiện ngược trên Đồ thị FPG" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #38bdf8;">
-              <i class="fa-solid fa-diagram-successor"></i> Đồ thị FPG (Lùi)
-            </button>
-          </div>
         </div>
       </div>
     `;
@@ -1262,22 +1254,6 @@ class DiagnosisController {
     const btnJump = this.paneBackward.querySelector(".btn-jump-to-forward");
     if (btnJump) {
       btnJump.addEventListener("click", () => this.switchInferTab("forward"));
-    }
-
-    const btnBackRpg = this.paneBackward.querySelector(".btn-backward-rpg");
-    if (btnBackRpg) {
-      btnBackRpg.addEventListener("click", (e) => {
-        const disId = e.currentTarget.getAttribute("data-disease-id");
-        if (this.onFocusGraph) this.onFocusGraph(disId, "backward");
-      });
-    }
-
-    const btnBackFpg = this.paneBackward.querySelector(".btn-backward-fpg");
-    if (btnBackFpg) {
-      btnBackFpg.addEventListener("click", (e) => {
-        const disId = e.currentTarget.getAttribute("data-disease-id");
-        if (this.onFocusFpg) this.onFocusFpg(disId, "backward");
-      });
     }
   }
 

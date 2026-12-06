@@ -25,8 +25,7 @@ class RPGVisualizer {
     this.onNodeSelect = options.onNodeSelect || null;
     this.onNodeHover = options.onNodeHover || null;
 
-    // Trạng thái mô phỏng suy diễn y tế trên mạng luật RPG (Tiến & Lùi)
-    this.inferenceMode = "forward";
+    // Trạng thái mô phỏng suy diễn Tiến y tế trên mạng luật RPG
     this.firedRules = new Set();
     this.activeRuleId = null;
     this.currentTG = new Set();
@@ -195,7 +194,6 @@ class RPGVisualizer {
 
   setCase(clinicalCase) {
     this.selectedCase = clinicalCase;
-    this.inferenceMode = (clinicalCase && clinicalCase.mode === "backward") ? "backward" : "forward";
     this.firedRules = new Set(clinicalCase.firedRuleIds || []);
     this.activeRuleId = null;
     this.currentTG = new Set(clinicalCase.gt || []);
@@ -205,16 +203,13 @@ class RPGVisualizer {
     this.autoFit();
   }
 
-  setSimulationState(firedRules, activeRuleId = null, tgSet = null, thoaSet = null, extra = {}) {
+  setSimulationState(firedRules, activeRuleId = null, tgSet = null, thoaSet = null) {
     this.firedRules = firedRules instanceof Set ? firedRules : new Set(firedRules || []);
     this.activeRuleId = activeRuleId;
     if (tgSet) {
       this.currentTG = tgSet instanceof Set ? tgSet : new Set(tgSet || []);
     }
     this.thoaRules = thoaSet instanceof Set ? thoaSet : new Set(thoaSet || []);
-    if (extra && extra.mode) {
-      this.inferenceMode = extra.mode;
-    }
     this.buildGraph();
     this.render();
   }
@@ -279,9 +274,6 @@ class RPGVisualizer {
       const kcToR_KL = isR_KL
         ? 0
         : window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, this.rpgData.rKlIds, this.rpgData.edges);
-      const kcFromR_GT = isR_GT
-        ? 0
-        : window.MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(r.id, this.rpgData.rGtIds, this.rpgData.edges);
 
       const node = {
         id: r.id,
@@ -294,7 +286,6 @@ class RPGVisualizer {
         isR_GT,
         isR_KL,
         kcToR_KL,
-        kcFromR_GT,
         stage,
         x,
         y: startY + idx * spacingY,
@@ -307,15 +298,34 @@ class RPGVisualizer {
     // 1. Tạo node R_GT
     rGtRules.forEach((r, idx) => createRuleNode(r, idx, 1, col1X, spacingY1, startY1));
 
-    // 2. Tạo node luật trung gian (căn chỉnh X nếu có chuỗi luật trung gian nhiều bước)
-    rMidRules.forEach((r, idx) => {
-      const kcFromGT = window.MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(r.id, this.rpgData.rGtIds, this.rpgData.edges);
-      const kcToKL = window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, this.rpgData.rKlIds, this.rpgData.edges);
-      let midX = col2X;
-      if (kcFromGT !== Infinity && kcToKL !== Infinity && kcFromGT + kcToKL > 2) {
-        midX = col1X + (col3X - col1X) * (kcFromGT / (kcFromGT + kcToKL));
-      }
-      createRuleNode(r, idx, 2, midX, spacingY2, startY2);
+    // 2. Tạo node luật trung gian (phân tầng topo theo cạnh RPG để r_a -> r_b luôn chảy trái sang phải)
+    const midIdSet = new Set(rMidRules.map(r => r.id));
+    const midDepth = new Map(rMidRules.map(r => [r.id, 1]));
+    for (let pass = 0; pass < Math.min(8, rMidRules.length); pass++) {
+      let changed = false;
+      this.rpgData.edges.forEach(e => {
+        if (midIdSet.has(e.from) && midIdSet.has(e.to)) {
+          const nextD = (midDepth.get(e.from) || 1) + 1;
+          if (nextD > (midDepth.get(e.to) || 1) && nextD <= 6) {
+            midDepth.set(e.to, nextD);
+            changed = true;
+          }
+        }
+      });
+      if (!changed) break;
+    }
+    const maxMidDepth = rMidRules.length > 0 ? Math.max(...rMidRules.map(r => midDepth.get(r.id) || 1)) : 1;
+    const midLayerBuckets = new Map();
+    rMidRules.forEach(r => {
+      const d = midDepth.get(r.id) || 1;
+      if (!midLayerBuckets.has(d)) midLayerBuckets.set(d, []);
+      midLayerBuckets.get(d).push(r);
+    });
+    midLayerBuckets.forEach((bucketRules, d) => {
+      const midX = maxMidDepth <= 1
+        ? col2X
+        : (col1X + 120) + ((col3X - 120) - (col1X + 120)) * ((d - 1) / (maxMidDepth - 1));
+      bucketRules.forEach((r, idx) => createRuleNode(r, idx, 2, midX, spacingY2, startY2));
     });
 
     // 3. Tạo node R_KL
@@ -413,15 +423,9 @@ class RPGVisualizer {
     ctx.textAlign = "center";
 
     const pos = this.stageHeaderPositions || { gtX: 190, midX: 520, klX: 850 };
-    if (this.inferenceMode === "backward") {
-      if (pos.gtX !== null) ctx.fillText("TẬP NGUỒN: R_GT (left ⊆ GT)", pos.gtX, 45);
-      if (pos.midX !== null) ctx.fillText("LUẬT TRUNG GIAN (TRUY LÙI)", pos.midX, 45);
-      if (pos.klX !== null) ctx.fillText("MỤC TIÊU TRUY VẾT: R_KL (q ⊆ KL)", pos.klX, 45);
-    } else {
-      if (pos.gtX !== null) ctx.fillText("TẬP XUẤT PHÁT: R_GT (left ⊆ GT)", pos.gtX, 45);
-      if (pos.midX !== null) ctx.fillText("CÁC LUẬT LIÊN HỆ TRƯỚC TRUNG GIAN", pos.midX, 45);
-      if (pos.klX !== null) ctx.fillText("TẬP KẾT LUẬN: R_KL (q ⊆ KL)", pos.klX, 45);
-    }
+    if (pos.gtX !== null) ctx.fillText("TẬP XUẤT PHÁT: R_GT (left ⊆ GT)", pos.gtX, 45);
+    if (pos.midX !== null) ctx.fillText("CÁC LUẬT LIÊN HỆ TRƯỚC TRUNG GIAN", pos.midX, 45);
+    if (pos.klX !== null) ctx.fillText("TẬP KẾT LUẬN: R_KL (q ⊆ KL)", pos.klX, 45);
     ctx.restore();
   }
 
@@ -470,17 +474,44 @@ class RPGVisualizer {
 
     ctx.save();
 
-    const startX = from.x + from.radius;
-    const startY = from.y;
-    const endX = to.x - to.radius - 5;
-    const endY = to.y;
+    const sameCol = Math.abs(from.x - to.x) < 12;
+    let startX, startY, endX, endY, cp1X, cp1Y, cp2X, cp2Y;
+    const parallelCount = edge.parallelCount || 1;
+    const parallelIndex = edge.parallelIndex || 0;
 
-    const curveOffset = this._computeEdgeCurveOffset(from, to, edge);
-
-    const cp1X = startX + (endX - startX) * 0.5;
-    const cp1Y = startY + curveOffset;
-    const cp2X = startX + (endX - startX) * 0.5;
-    const cp2Y = endY + curveOffset;
+    if (sameCol) {
+      const goDown = to.y >= from.y;
+      const sideSign = (parallelIndex % 2 === 0 ? 1 : -1);
+      const sideSpan = 58 + Math.floor(parallelIndex / 2) * 32;
+      startX = from.x + sideSign * from.radius * 0.7;
+      startY = from.y + (goDown ? from.radius * 0.7 : -from.radius * 0.7);
+      endX = to.x + sideSign * (to.radius + 4) * 0.7;
+      endY = to.y + (goDown ? -(to.radius + 4) * 0.7 : (to.radius + 4) * 0.7);
+      cp1X = from.x + sideSign * sideSpan;
+      cp1Y = startY;
+      cp2X = to.x + sideSign * sideSpan;
+      cp2Y = endY;
+    } else if (from.x > to.x) {
+      startX = from.x - from.radius;
+      startY = from.y;
+      endX = to.x + to.radius + 5;
+      endY = to.y;
+      const curveOffset = (parallelIndex - (parallelCount - 1) / 2) * 38 || -45;
+      cp1X = startX - (startX - endX) * 0.5;
+      cp1Y = startY + curveOffset;
+      cp2X = startX - (startX - endX) * 0.5;
+      cp2Y = endY + curveOffset;
+    } else {
+      startX = from.x + from.radius;
+      startY = from.y;
+      endX = to.x - to.radius - 5;
+      endY = to.y;
+      const curveOffset = this._computeEdgeCurveOffset(from, to, edge);
+      cp1X = startX + (endX - startX) * 0.5;
+      cp1Y = startY + curveOffset;
+      cp2X = startX + (endX - startX) * 0.5;
+      cp2Y = endY + curveOffset;
+    }
 
     ctx.beginPath();
     ctx.moveTo(startX, startY);
@@ -654,11 +685,9 @@ class RPGVisualizer {
       ctx.fillText(node.label, node.x, node.y);
     }
 
-    // 5. Badge khoảng cách heuristic theo chế độ Tiến / Lùi
-    const kcVal = this.inferenceMode === "backward" ? node.kcFromR_GT : node.kcToR_KL;
-    const kcText = this.inferenceMode === "backward"
-      ? (kcVal === Infinity ? "h = ∞" : `h = ${kcVal}`)
-      : (kcVal === Infinity ? "h^ = ∞" : `h^ = ${kcVal}`);
+    // 5. Badge khoảng cách heuristic Suy diễn Tiến: KC_RPG(R, R_KL)
+    const kcVal = node.kcToR_KL;
+    const kcText = kcVal === Infinity ? "h^ = ∞" : `h^ = ${kcVal}`;
     ctx.font = "bold 10px 'Segoe UI Symbol', 'Segoe UI', Arial, sans-serif";
     ctx.fillStyle = isFired ? "#10b981" : (kcVal === 0 ? "#10b981" : (kcVal === Infinity ? "#94a3b8" : "#38bdf8"));
     ctx.textAlign = "center";
@@ -671,6 +700,8 @@ class RPGVisualizer {
       this.drawBadgeText(ctx, "✓ VET", node.x, node.y - node.radius - 8, "#10b981", isLight);
     } else if (isInThoa) {
       this.drawBadgeText(ctx, "⚡ THOA", node.x, node.y - node.radius - 8, "#f59e0b", isLight);
+    } else if (node.isR_GT && node.isR_KL) {
+      this.drawBadgeText(ctx, "R ∈ R_GT, R_KL", node.x, node.y - node.radius - 8, "#a855f7", isLight);
     } else if (node.isR_GT) {
       this.drawBadgeText(ctx, "R ∈ R_GT", node.x, node.y - node.radius - 8, "#f59e0b", isLight);
     } else if (node.isR_KL) {
@@ -735,9 +766,7 @@ class RPGVisualizer {
     ctx.save();
     const line1 = `Luật Y tế: [${node.id}] - ${node.name}`;
     const line2 = `Nội dung: ${(node.premises || []).join(" ∧ ")} → ${node.conclusion}`;
-    const line3 = this.inferenceMode === "backward"
-      ? `Heuristic Lùi: h(${node.id}) = KC(R_GT, ${node.id}) = ${node.kcFromR_GT === Infinity ? "∞" : node.kcFromR_GT} bước từ R_GT`
-      : `Heuristic Tiến: h^(${node.id}) = KC(${node.id}, R_KL) = ${node.kcToR_KL === Infinity ? "∞" : node.kcToR_KL} bước tới R_KL`;
+    const line3 = `Heuristic Tiến: h^(${node.id}) = KC(${node.id}, R_KL) = ${node.kcToR_KL === Infinity ? "∞" : node.kcToR_KL} bước tới R_KL`;
 
     ctx.font = "12px sans-serif";
     const maxW = Math.max(

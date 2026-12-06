@@ -22,13 +22,11 @@ class FPGVisualizer {
     this.hoveredNode = null;
     this.selectedNode = null;
 
-    // Trạng thái mô phỏng suy diễn y tế (Tiến & Lùi)
-    this.inferenceMode = "forward";
+    // Trạng thái mô phỏng suy diễn Tiến y tế
     this.currentTG = new Set();
     this.activeRuleId = null;
     this.thoaRules = new Set();
     this.firedRules = new Set();
-    this.missingFacts = new Set();
     this.filterRelatedOnly = true;
 
     this.onNodeSelect = options.onNodeSelect || null;
@@ -196,30 +194,20 @@ class FPGVisualizer {
 
   setCase(clinicalCase) {
     this.selectedCase = clinicalCase;
-    this.inferenceMode = (clinicalCase && clinicalCase.mode === "backward") ? "backward" : "forward";
     this.currentTG = new Set(clinicalCase.gt || []);
     this.activeRuleId = null;
     this.thoaRules = new Set();
     this.firedRules = new Set(clinicalCase.firedRuleIds || []);
-    this.missingFacts = new Set((clinicalCase.backwardInfo && clinicalCase.backwardInfo.missingSymptomIds) || []);
     this.fpgData = window.MedicalGraphAlgorithms.buildMedicalFPG(clinicalCase);
     this.buildGraph();
     this.autoFit();
   }
 
-  setSimulationState(tgSet, activeRuleId = null, thoaSet = null, firedRules = null, extra = {}) {
+  setSimulationState(tgSet, activeRuleId = null, thoaSet = null, firedRules = null) {
     this.currentTG = tgSet instanceof Set ? tgSet : new Set(tgSet || []);
     this.activeRuleId = activeRuleId;
     this.thoaRules = thoaSet instanceof Set ? thoaSet : new Set(thoaSet || []);
     this.firedRules = firedRules instanceof Set ? firedRules : new Set(firedRules || []);
-    if (extra && extra.mode) {
-      this.inferenceMode = extra.mode;
-    }
-    if (extra && extra.missingFacts) {
-      this.missingFacts = extra.missingFacts instanceof Set ? extra.missingFacts : new Set(extra.missingFacts);
-    } else if (this.inferenceMode === "forward") {
-      this.missingFacts = new Set();
-    }
     this.buildGraph();
     this.render();
   }
@@ -245,15 +233,13 @@ class FPGVisualizer {
       }
     });
 
-    // Độ sâu dài nhất từ các nút lá nguồn (triệu chứng) để các cạnh luôn chảy từ trái sang phải
+    // Độ sâu dài nhất từ các nút nguồn thực sự (inDeg === 0) để các cạnh luôn chảy từ trái sang phải
     const depth = new Map();
     const queue = [];
     visibleNodes.forEach(n => {
-      if (n.type === "SYMPTOM" || (inDeg.get(n.id) || 0) === 0) {
-        depth.set(n.id, 0);
+      depth.set(n.id, 0);
+      if ((inDeg.get(n.id) || 0) === 0) {
         queue.push(n.id);
-      } else {
-        depth.set(n.id, 1);
       }
     });
 
@@ -271,9 +257,12 @@ class FPGVisualizer {
       });
     }
 
+    const isGoalNode = (n) =>
+      n.isKL || klSet.has(n.id) || (n.type === "DISEASE" && !n.isGT && (adj.get(n.id) || []).length === 0);
+
     let maxMidDepth = 0;
     visibleNodes.forEach(n => {
-      if (!n.isKL && !klSet.has(n.id) && n.type !== "DISEASE" && !n.isGT && n.type !== "SYMPTOM") {
+      if (!isGoalNode(n) && (inDeg.get(n.id) || 0) > 0) {
         maxMidDepth = Math.max(maxMidDepth, depth.get(n.id) || 1);
       }
     });
@@ -283,9 +272,9 @@ class FPGVisualizer {
     const layers = new Map();
     visibleNodes.forEach(n => {
       let layerIdx;
-      if (n.isKL || klSet.has(n.id) || (n.type === "DISEASE" && !n.isGT)) {
+      if (isGoalNode(n)) {
         layerIdx = goalLayer;
-      } else if (n.isGT || n.type === "SYMPTOM") {
+      } else if ((inDeg.get(n.id) || 0) === 0) {
         layerIdx = 0;
       } else {
         layerIdx = Math.min(maxMidDepth, Math.max(1, depth.get(n.id) || 1));
@@ -349,12 +338,10 @@ class FPGVisualizer {
         const distToKL = klSet.has(s.id)
           ? 0
           : window.MedicalGraphAlgorithms.calculateFPGDistanceToKL(s.id, klSet, this.fpgData.edges);
-        const distFromGT = window.MedicalGraphAlgorithms.calculateFPGDistanceFromGT(s.id, gtSet, this.fpgData.edges);
         const radius = (s.isKL || klSet.has(s.id)) ? 30 : (s.type === "INTERMEDIATE" ? 28 : 25);
         const node = {
           ...s,
           distToKL,
-          distFromGT,
           layerIdx,
           x,
           y: startY + idx * spacing,
@@ -459,15 +446,9 @@ class FPGVisualizer {
 
     const goalX = this.goalLayerX || 860;
     const midX = Math.round((180 + goalX) / 2);
-    if (this.inferenceMode === "backward") {
-      ctx.fillText("SỰ KIỆN CƠ SỞ (GT / CẦN KIỂM CHỨNG)", 180, 45);
-      if (this.hasMidLayer) ctx.fillText("SỰ KIỆN TRUNG GIAN (SUB-GOALS)", midX, 45);
-      ctx.fillText("MỤC TIÊU CHỨNG MINH: KL", goalX, 45);
-    } else {
-      ctx.fillText("TẬP GIẢ THIẾT BAN ĐẦU: GT", 180, 45);
-      if (this.hasMidLayer) ctx.fillText("SỰ KIỆN TRUNG GIAN", midX, 45);
-      ctx.fillText("TẬP KẾT LUẬN MỤC TIÊU: KL", goalX, 45);
-    }
+    ctx.fillText("TẬP GIẢ THIẾT BAN ĐẦU: GT", 180, 45);
+    if (this.hasMidLayer) ctx.fillText("SỰ KIỆN TRUNG GIAN", midX, 45);
+    ctx.fillText("TẬP KẾT LUẬN MỤC TIÊU: KL", goalX, 45);
     ctx.restore();
   }
 
@@ -515,22 +496,49 @@ class FPGVisualizer {
     const isSelectedEdge = this.selectedNode && (edge.from.id === this.selectedNode.id || edge.to.id === this.selectedNode.id);
     const isHoveredEdge = this.hoveredNode && (edge.from.id === this.hoveredNode.id || edge.to.id === this.hoveredNode.id);
 
-    const isFired = isRuleActive || isRuleFired || (this.inferenceMode === "forward" && isNodeActive && isRuleFired);
+    const isFired = isRuleActive || isRuleFired || (isNodeActive && isRuleFired);
     const isHighlighted = isFired || isRuleInThoa || isSelectedEdge || isHoveredEdge;
 
     ctx.save();
 
-    const startX = from.x + from.radius;
-    const startY = from.y;
-    const endX = to.x - to.radius - 5;
-    const endY = to.y;
+    const sameCol = Math.abs(from.x - to.x) < 12;
+    let startX, startY, endX, endY, cp1X, cp1Y, cp2X, cp2Y;
+    const parallelCount = edge.parallelCount || 1;
+    const parallelIndex = edge.parallelIndex || 0;
 
-    const curveOffset = this._computeEdgeCurveOffset(from, to, edge);
-
-    const cp1X = startX + (endX - startX) * 0.5;
-    const cp1Y = startY + curveOffset;
-    const cp2X = startX + (endX - startX) * 0.5;
-    const cp2Y = endY + curveOffset;
+    if (sameCol) {
+      const goDown = to.y >= from.y;
+      const sideSign = (parallelIndex % 2 === 0 ? 1 : -1);
+      const sideSpan = 55 + Math.floor(parallelIndex / 2) * 32;
+      startX = from.x + sideSign * from.radius * 0.7;
+      startY = from.y + (goDown ? from.radius * 0.7 : -from.radius * 0.7);
+      endX = to.x + sideSign * (to.radius + 4) * 0.7;
+      endY = to.y + (goDown ? -(to.radius + 4) * 0.7 : (to.radius + 4) * 0.7);
+      cp1X = from.x + sideSign * sideSpan;
+      cp1Y = startY;
+      cp2X = to.x + sideSign * sideSpan;
+      cp2Y = endY;
+    } else if (from.x > to.x) {
+      startX = from.x - from.radius;
+      startY = from.y;
+      endX = to.x + to.radius + 5;
+      endY = to.y;
+      const curveOffset = (parallelIndex - (parallelCount - 1) / 2) * 38 || -45;
+      cp1X = startX - (startX - endX) * 0.5;
+      cp1Y = startY + curveOffset;
+      cp2X = startX - (startX - endX) * 0.5;
+      cp2Y = endY + curveOffset;
+    } else {
+      startX = from.x + from.radius;
+      startY = from.y;
+      endX = to.x - to.radius - 5;
+      endY = to.y;
+      const curveOffset = this._computeEdgeCurveOffset(from, to, edge);
+      cp1X = startX + (endX - startX) * 0.5;
+      cp1Y = startY + curveOffset;
+      cp2X = startX + (endX - startX) * 0.5;
+      cp2Y = endY + curveOffset;
+    }
 
     ctx.beginPath();
     ctx.moveTo(startX, startY);
@@ -626,7 +634,6 @@ class FPGVisualizer {
     const isSelected = this.selectedNode && this.selectedNode.id === node.id;
     const isHovered = this.hoveredNode && this.hoveredNode.id === node.id;
     const isInTG = this.currentTG.has(node.id);
-    const isMissing = !isInTG && !node.isKL && this.missingFacts.has(node.id);
 
     ctx.save();
 
@@ -643,8 +650,6 @@ class FPGVisualizer {
     } else if (isInTG) {
       // Đã nạp vào TG trong suy diễn
       ctx.fillStyle = isLight ? "#ecfdf5" : "#064e3b";
-    } else if (isMissing) {
-      ctx.fillStyle = isLight ? "#fff7ed" : "#271a0c";
     } else {
       ctx.fillStyle = isLight ? "#ffffff" : "#1e293b";
     }
@@ -678,16 +683,11 @@ class FPGVisualizer {
     } else if (node.isKL) {
       ctx.strokeStyle = "#f43f5e";
       ctx.lineWidth = 2.5;
-    } else if (isMissing) {
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = "#f97316";
-      ctx.lineWidth = 2;
     } else {
       ctx.strokeStyle = isLight ? "#64748b" : "#94a3b8";
       ctx.lineWidth = 2;
     }
     ctx.stroke();
-    ctx.setLineDash([]);
 
     // 4. Nhãn tên sự kiện: S01, HC01, D01...
     ctx.font = "bold 14px 'JetBrains Mono', Consolas, sans-serif";
@@ -701,21 +701,19 @@ class FPGVisualizer {
       ctx.fillStyle = isLight ? "#0f172a" : "#ffffff";
       ctx.fillText(node.label, node.x, node.y);
     } else {
-      ctx.fillStyle = isInTG ? "#10b981" : (isMissing ? "#ea580c" : (isLight ? "#1e293b" : "#f8fafc"));
+      ctx.fillStyle = isInTG ? "#10b981" : (isLight ? "#1e293b" : "#f8fafc");
       ctx.fillText(node.label, node.x, node.y);
     }
 
-    // 5. Badge khoảng cách heuristic theo chế độ Tiến / Lùi
-    const distVal = this.inferenceMode === "backward" ? node.distFromGT : node.distToKL;
-    const distText = this.inferenceMode === "backward"
-      ? (distVal === Infinity ? "d(GT) = ∞" : `d(GT) = ${distVal}`)
-      : (distVal === Infinity ? "KC = ∞" : `KC = ${distVal}`);
+    // 5. Badge khoảng cách heuristic Suy diễn Tiến: KC_FPG(f, KL)
+    const distVal = node.distToKL;
+    const distText = distVal === Infinity ? "KC = ∞" : `KC = ${distVal}`;
     ctx.font = "bold 10px 'Segoe UI Symbol', 'Segoe UI', Arial, sans-serif";
     ctx.fillStyle = distVal === 0 ? "#10b981" : (distVal === Infinity ? "#94a3b8" : "#38bdf8");
     ctx.textAlign = "center";
     ctx.fillText(distText, node.x, node.y + node.radius + 15);
 
-    // Badge f in GT / f in KL / f in TG / Thiếu (WHY)
+    // Badge f in GT / f in KL / f in TG
     if (node.isGT && node.isKL) {
       this.drawBadgeText(ctx, "f ∈ GT, KL", node.x, node.y - node.radius - 8, "#a855f7", isLight);
     } else if (node.isGT) {
@@ -724,8 +722,6 @@ class FPGVisualizer {
       this.drawBadgeText(ctx, "f ∈ KL", node.x, node.y - node.radius - 8, "#f43f5e", isLight);
     } else if (isInTG) {
       this.drawBadgeText(ctx, "f ∈ TG", node.x, node.y - node.radius - 8, "#10b981", isLight);
-    } else if (isMissing) {
-      this.drawBadgeText(ctx, "Thiếu (WHY)", node.x, node.y - node.radius - 8, "#f97316", isLight);
     }
 
     ctx.restore();
@@ -791,9 +787,7 @@ class FPGVisualizer {
       ? "Triệu chứng ban đầu (f ∈ GT)"
       : (node.isKL ? "Bệnh mục tiêu (f ∈ KL)" : (isInTG ? "Đã suy ra (f ∈ TG)" : "Chưa có trong GT/TG"));
     const line2 = `Trạng thái: ${statusLabel}`;
-    const line3 = this.inferenceMode === "backward"
-      ? `Khoảng cách từ GT: d(${node.id}, GT) = ${node.distFromGT === Infinity ? "∞" : node.distFromGT} bước`
-      : `KC tới Bệnh đích: KC(${node.id}, KL) = ${node.distToKL === Infinity ? "∞" : node.distToKL} bước suy diễn`;
+    const line3 = `KC tới Bệnh đích: KC(${node.id}, KL) = ${node.distToKL === Infinity ? "∞" : node.distToKL} bước suy diễn`;
 
     ctx.font = "12px sans-serif";
     const maxW = Math.max(

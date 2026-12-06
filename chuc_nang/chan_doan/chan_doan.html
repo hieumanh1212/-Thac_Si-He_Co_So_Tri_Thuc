@@ -284,27 +284,37 @@
       try { await dbEngine.init(); } catch (e) {}
 
       const kbManager = new KnowledgeBaseManager(dbEngine);
+      try { await kbManager.lamMoiTuCSDL(); } catch (e) {}
       const forwardEngine = new ForwardChainingEngine(kbManager.getKB());
       const backwardEngine = new BackwardChainingEngine(kbManager.getKB());
 
-      // Hàm lưu trữ ca chẩn đoán thực tế đầy đủ để đồ thị RPG và FPG hiển thị chính xác
-      function saveLiveDiagnosisCase(inferenceResult, selectedSymptoms, targetDiseaseId = null) {
+      // Hàm lưu trữ ca chẩn đoán thực tế đầy đủ để đồ thị RPG và FPG hiển thị chính xác (cả Suy diễn Tiến & Lùi)
+      function saveLiveDiagnosisCase(inferenceResult, selectedSymptoms, targetDiseaseId = null, mode = "forward") {
+        const kb = kbManager.getKB();
         const gt = Object.keys(selectedSymptoms || {}).filter(sId => (selectedSymptoms[sId] || 0) > 0);
         const results = (inferenceResult && inferenceResult.results) || [];
         const topResult = results.length > 0 ? results[0] : null;
         const targetResult = (targetDiseaseId ? results.find(r => r.diseaseId === targetDiseaseId) : null) || topResult;
 
-        const disId = targetDiseaseId || (targetResult ? targetResult.diseaseId : "D01");
-        const disName = targetResult ? targetResult.diseaseName : (disId === "D01" ? "Sốt xuất huyết Dengue" : disId);
-        const cfPercent = targetResult ? Math.round((targetResult.finalCF || 0) * 100) : 0;
+        const fallbackDisease = (kb.diseases || [])[0] ? kb.diseases[0].id : "D01";
+        const disId = targetDiseaseId || (targetResult ? targetResult.diseaseId : fallbackDisease);
+        const disObj = (kb.diseases || []).find(d => d.id === disId);
+        const disName = (targetResult && targetResult.diseaseId === disId ? targetResult.diseaseName : null)
+          || (disObj ? disObj.name : disId);
+        const backwardEval = backwardEngine.evaluateHypothesis(disId, selectedSymptoms || {});
+        const cfValue = mode === "backward" && backwardEval
+          ? (backwardEval.currentCF || (targetResult ? targetResult.finalCF : 0))
+          : (targetResult && targetResult.diseaseId === disId ? (targetResult.finalCF || 0) : (backwardEval ? backwardEval.currentCF : 0));
+        const cfPercent = Math.round((cfValue || 0) * 100);
         const firedRuleIds = (inferenceResult && inferenceResult.firedRules)
           ? inferenceResult.firedRules.map(r => r.ruleId || r.id)
           : [];
 
         const liveCase = {
           id: "LIVE_DIAGNOSIS",
-          name: `Ca chẩn đoán thực tế: ${disName} (${cfPercent}%)`,
-          description: `Ca bệnh lâm sàng được chẩn đoán trực tiếp từ phân hệ Chẩn đoán lúc ${new Date().toLocaleTimeString('vi-VN')} ngày ${new Date().toLocaleDateString('vi-VN')}. Gồm ${gt.length} triệu chứng thực tế được chọn.`,
+          mode: mode === "backward" ? "backward" : "forward",
+          name: `Ca chẩn đoán thực tế (${mode === "backward" ? "Suy diễn lùi" : "Suy diễn tiến"}): ${disName} (${cfPercent}%)`,
+          description: `Ca bệnh lâm sàng từ phân hệ Chẩn đoán lúc ${new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false })} ngày ${new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}. Gồm ${gt.length} triệu chứng thực tế được chọn.`,
           gt: gt,
           kl: [disId],
           targetDiseaseName: `${disName} (${disId})`,
@@ -313,6 +323,13 @@
           symptomsCF: selectedSymptoms || {},
           firedRuleIds: firedRuleIds,
           firedRules: (inferenceResult && inferenceResult.firedRules) || [],
+          backwardInfo: backwardEval ? {
+            targetDiseaseId: disId,
+            status: backwardEval.status,
+            currentCF: backwardEval.currentCF,
+            involvedRuleIds: backwardEval.involvedRuleIds || [],
+            missingSymptomIds: (backwardEval.missingSymptoms || []).map(m => m.symptom.id)
+          } : null,
           results: results.map(r => ({
             diseaseId: r.diseaseId,
             diseaseName: r.diseaseName,
@@ -332,6 +349,15 @@
 
       // Triệu chứng tại thời điểm suy diễn gần nhất (dùng để dựng lại kết quả khi quay lại trang)
       let trieuChungDaSuyDien = null;
+      let pendingHistorySave = null;
+
+      function waitPendingSave(timeoutMs = 1500) {
+        if (!pendingHistorySave) return Promise.resolve();
+        return Promise.race([
+          pendingHistorySave.catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, timeoutMs))
+        ]);
+      }
 
       const diagnosisController = new DiagnosisController({
         kbManager,
@@ -339,36 +365,63 @@
         backwardEngine,
         onInferenceComplete: (inferenceResult, selectedSymptoms) => {
           trieuChungDaSuyDien = inferenceResult ? { ...(selectedSymptoms || {}) } : null;
-          if (inferenceResult && Object.keys(selectedSymptoms || {}).length > 0) {
-            saveLiveDiagnosisCase(inferenceResult, selectedSymptoms);
+          if (!inferenceResult || Object.keys(selectedSymptoms || {}).length === 0) return;
+
+          const activeMode = diagnosisController.currentInferTab || "forward";
+          const targetDisId = diagnosisController.currentBackwardTargetDiseaseId || null;
+          let liveCase = null;
+          try {
+            liveCase = saveLiveDiagnosisCase(inferenceResult, selectedSymptoms, targetDisId, activeMode);
+          } catch (err) {
+            console.warn("Lỗi lưu ca chẩn đoán tạm thời:", err);
           }
-          if (dbEngine && dbEngine.isReady && inferenceResult && Object.keys(selectedSymptoms || {}).length > 0) {
-            dbEngine.saveInferenceSession(selectedSymptoms, inferenceResult.results || [], inferenceResult.traceLogs || [])
-              .catch(err => console.warn(err));
+
+          if (dbEngine) {
+            const extraMeta = {
+              mode: activeMode,
+              backwardTargetDiseaseId: targetDisId
+            };
+            if ((!inferenceResult.results || inferenceResult.results.length === 0) && liveCase) {
+              extraMeta.topDiseaseId = liveCase.targetDiseaseId;
+              extraMeta.topDiseaseName = targetDisId ? `${liveCase.targetDiseaseName} (${activeMode === "backward" ? "Kiểm chứng lùi" : "Chưa đủ luật"})` : "Không xác định";
+              extraMeta.topCF = (liveCase.confidencePercent || 0) / 100;
+            }
+            pendingHistorySave = dbEngine.saveInferenceSession(
+              selectedSymptoms,
+              inferenceResult.results || [],
+              inferenceResult.traceLogs || [],
+              extraMeta
+            ).catch(err => console.warn("Lỗi lưu lịch sử chẩn đoán:", err));
           }
         },
-        onFocusGraph: (diseaseId) => {
-          saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId);
-          window.location.href = `../do_thi_rpg/do_thi_rpg.html?focus=LIVE_DIAGNOSIS&disease=${diseaseId}`;
+        onFocusGraph: async (diseaseId, mode = "forward") => {
+          try { saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId, mode); } catch (e) {}
+          await waitPendingSave();
+          window.location.href = `../do_thi_rpg/do_thi_rpg.html?focus=LIVE_DIAGNOSIS&disease=${encodeURIComponent(diseaseId || "")}&mode=${encodeURIComponent(mode)}`;
         },
-        onFocusFpg: (diseaseId) => {
-          saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId);
-          window.location.href = `../do_thi_fpg/do_thi_fpg.html?focus=LIVE_DIAGNOSIS&disease=${diseaseId}`;
+        onFocusFpg: async (diseaseId, mode = "forward") => {
+          try { saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId, mode); } catch (e) {}
+          await waitPendingSave();
+          window.location.href = `../do_thi_fpg/do_thi_fpg.html?focus=LIVE_DIAGNOSIS&disease=${encodeURIComponent(diseaseId || "")}&mode=${encodeURIComponent(mode)}`;
         }
       });
 
       document.querySelectorAll(".btn-chain-rpg, a[href*='do_thi_rpg']").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (diagnosisController.lastInferenceResult) {
-            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms);
+          if (diagnosisController.lastInferenceResult || Object.keys(diagnosisController.currentSelectedSymptoms || {}).length > 0) {
+            const mode = diagnosisController.currentInferTab || "forward";
+            const targetDis = mode === "backward" ? diagnosisController.currentBackwardTargetDiseaseId : null;
+            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, targetDis, mode);
           }
         });
       });
 
       document.querySelectorAll(".btn-chain-fpg, a[href*='do_thi_fpg']").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (diagnosisController.lastInferenceResult) {
-            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms);
+          if (diagnosisController.lastInferenceResult || Object.keys(diagnosisController.currentSelectedSymptoms || {}).length > 0) {
+            const mode = diagnosisController.currentInferTab || "forward";
+            const targetDis = mode === "backward" ? diagnosisController.currentBackwardTargetDiseaseId : null;
+            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, targetDis, mode);
           }
         });
       });

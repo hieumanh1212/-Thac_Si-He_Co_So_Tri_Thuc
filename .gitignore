@@ -1,3 +1,5 @@
 .env
 # Bộ đếm hạn mức AI cục bộ
 .ai_usage.json
+
+co_so_du_lieu_y_te.db

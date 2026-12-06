@@ -13,27 +13,35 @@ class DatabaseEngine {
     this.db = null;
     this.isReady = false;
     this.isServerMode = false;
-    this.apiBase = 'http://localhost:3000/api';
+    const sameOriginApi = (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.origin))
+      ? `${window.location.origin}/api`
+      : null;
+    this.apiBase = sameOriginApi || 'http://localhost:3000/api';
+    this._fallbackApiBase = 'http://localhost:3000/api';
   }
 
   async init() {
     // 1. Thử kết nối tới Backend SQLite Server (may_chu.js)
-    try {
-      const response = await fetch(`${this.apiBase}/trang_thai`, { method: 'GET', mode: 'cors', headers: { 'Accept': 'application/json' } });
-      if (response.ok) {
-        const data = await response.json();
-        if (data.ok) {
-          this.isServerMode = true;
-          this.isReady = true;
-          console.log("🟢 [CSDL] Đã kết nối chế độ Real-time SQLite Sync:", data.dbFile);
-          this.notifyStatus(true, data);
-          return this;
+    const candidates = Array.from(new Set([this.apiBase, this._fallbackApiBase].filter(Boolean)));
+    for (const base of candidates) {
+      try {
+        const response = await fetch(`${base}/trang_thai`, { method: 'GET', mode: 'cors', headers: { 'Accept': 'application/json' } });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.ok) {
+            this.apiBase = base;
+            this.isServerMode = true;
+            this.isReady = true;
+            console.log("🟢 [CSDL] Đã kết nối chế độ Real-time SQLite Sync:", data.dbFile);
+            this.notifyStatus(true, data);
+            return this;
+          }
         }
+      } catch (e) {
+        // Thử URL tiếp theo hoặc fallback sang IndexedDB offline
       }
-    } catch (e) {
-      // Backend không bật -> dùng IndexedDB offline
-      this.isServerMode = false;
     }
+    this.isServerMode = false;
 
     // 2. Fallback: Khởi tạo IndexedDB chạy nội bộ trình duyệt
     return new Promise((resolve, reject) => {
@@ -263,41 +271,92 @@ class DatabaseEngine {
   }
 
   /**
-   * @param {Object} thongTinNguon - { nguon: "AI" | "ENGINE", aiMeta } (tùy chọn)
+   * Sao chép an toàn đối tượng JSON, tự động cắt tham chiếu vòng (vd disease.frame.source).
+   */
+  _toSafeSerializable(value) {
+    const seen = new WeakSet();
+    try {
+      const json = JSON.stringify(value, (key, val) => {
+        if (val && typeof val === "object") {
+          if (seen.has(val)) return undefined;
+          seen.add(val);
+        }
+        return val;
+      });
+      return JSON.parse(json);
+    } catch (e) {
+      return value;
+    }
+  }
+
+  /**
+   * @param {Object} thongTinNguon - { nguon: "AI" | "ENGINE", aiMeta, mode, backwardTargetDiseaseId } (tùy chọn)
    */
   async saveInferenceSession(inputSymptoms, results, traceLogs, thongTinNguon = {}) {
-    const sessionId = "PHIEN_" + Date.now();
-    const topResult = results && results.length > 0 ? results[0] : null;
+    if (!this.isReady) {
+      try { await this.init(); } catch (e) {}
+    }
 
-    const sessionRecord = {
+    const sessionId = "PHIEN_" + Date.now();
+    const cleanResults = (results || []).map(r => {
+      if (!r || typeof r !== "object") return r;
+      const cleanDisease = r.disease ? { ...r.disease } : undefined;
+      if (cleanDisease && cleanDisease.frame && cleanDisease.frame.source) {
+        cleanDisease.frame = { ...cleanDisease.frame, sourceId: cleanDisease.id || "" };
+        delete cleanDisease.frame.source;
+      }
+      return {
+        ...r,
+        ...(cleanDisease ? { disease: cleanDisease } : {})
+      };
+    });
+
+    const topResult = cleanResults.length > 0 ? cleanResults[0] : null;
+
+    const sessionRecord = this._toSafeSerializable({
       id: sessionId,
       timestamp: new Date().toISOString(),
       symptomCount: Object.keys(inputSymptoms || {}).length,
       inputSymptoms: inputSymptoms || {},
-      topDiseaseId: topResult ? topResult.diseaseId : "KHÔNG_XÁC_ĐỊNH",
-      topDiseaseName: topResult ? topResult.diseaseName : "Không xác định",
-      topCF: topResult ? topResult.finalCF : 0,
-      matchedDiseasesCount: (results || []).length,
-      results: results || [],
-      resultsSummary: (results || []).map(r => ({ diseaseId: r.diseaseId, name: r.diseaseName, cf: r.finalCF })),
+      topDiseaseId: topResult ? topResult.diseaseId : (thongTinNguon.topDiseaseId || "KHÔNG_XÁC_ĐỊNH"),
+      topDiseaseName: topResult ? topResult.diseaseName : (thongTinNguon.topDiseaseName || "Không xác định"),
+      topCF: topResult ? topResult.finalCF : (thongTinNguon.topCF || 0),
+      matchedDiseasesCount: cleanResults.length,
+      results: cleanResults,
+      resultsSummary: cleanResults.map(r => ({ diseaseId: r.diseaseId, name: r.diseaseName, cf: r.finalCF })),
       traceLogs: traceLogs || [],
       traceStepCount: (traceLogs || []).length,
       ...thongTinNguon
-    };
+    });
 
+    let savedToServer = false;
     if (this.isServerMode) {
       try {
-        await fetch(`${this.apiBase}/lich_su`, {
+        const bodyStr = JSON.stringify(sessionRecord);
+        const fetchOpts = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sessionRecord)
-        });
+          body: bodyStr
+        };
+        if (bodyStr.length < 60000) {
+          fetchOpts.keepalive = true;
+        }
+        const res = await fetch(`${this.apiBase}/lich_su`, fetchOpts);
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+        const data = await res.json().catch(() => ({ ok: true }));
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Server từ chối lưu phiên chẩn đoán.");
+        }
+        savedToServer = true;
       } catch (e) {
         console.warn("Lỗi lưu lịch sử lên SQLite Server:", e);
       }
     }
 
-    if (this.db) {
+    if (this.db && !savedToServer) {
       await this.put("lich_su_chan_doan", sessionRecord, false);
       await this.logAudit("PHIÊN_CHẨN_ĐOÁN", "lich_su_chan_doan", sessionRecord.id, `Chẩn đoán ra [${sessionRecord.topDiseaseName}] với CF=${sessionRecord.topCF}`);
     }

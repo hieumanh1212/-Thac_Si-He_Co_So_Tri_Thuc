@@ -251,13 +251,18 @@ class ForwardChainingEngine {
 
       const chosenRule = chosen.rule;
 
-      // Cập nhật các tập hợp trạng thái theo Slide 8
+      // Cập nhật các tập hợp trạng thái theo Slide 8 & giữ thứ tự Stack/Queue theo Slide 9, 10
       VET.push(chosenRule.id);
       R = R.filter(r => r.id !== chosenRule.id);
       if (chosenRule.conclusion) {
         TG.add(chosenRule.conclusion);
       }
-      THOA = this.loc(TG, R);
+      const nextMatched = this.loc(TG, R);
+      const nextMatchedMap = new Map(nextMatched.map(r => [r.id, r]));
+      const keptTHOA = THOA.filter(r => r.id !== chosenRule.id && nextMatchedMap.has(r.id));
+      const keptIds = new Set(keptTHOA.map(r => r.id));
+      const newlyAdded = nextMatched.filter(r => !keptIds.has(r.id));
+      THOA = [...keptTHOA, ...newlyAdded];
 
       const isGoal = this.isGoalReached(TG, KL);
 

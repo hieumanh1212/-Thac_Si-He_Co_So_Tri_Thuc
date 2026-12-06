@@ -19,363 +19,107 @@
  *    - Hàm lượng giá: h^(R: left -> q) = KC_RPG(R, R_KL) -> min
  */
 
-// TẬP SỰ KIỆN VÀ TẬP LUẬT Y TẾ CHUẨN LÂM SÀNG
+// ============================================================================
+// HỆ THỐNG DỮ LIỆU ĐỒ THỊ ĐỘNG (DYNAMIC KNOWLEDGE BASE RESOLUTION)
+// Tuyệt đối không fix cứng dữ liệu đồ thị hoặc các ca bệnh kiểm thử mẫu.
+// Đồ thị bắt buộc nhận dữ liệu sau khi đã trải qua suy diễn tại Chẩn Đoán.
+// ============================================================================
+
+/**
+ * Lấy Cơ sở tri thức đang hoạt động từ KnowledgeBaseManager hoặc DEFAULT_KNOWLEDGE_BASE
+ */
+function getActiveKnowledgeBase(customKB = null) {
+  if (customKB && customKB.rules && customKB.rules.length > 0) return customKB;
+  if (typeof window !== "undefined") {
+    if (window.knowledgeBaseManager) {
+      if (typeof window.knowledgeBaseManager.getKB === "function") {
+        const active = window.knowledgeBaseManager.getKB();
+        if (active && active.rules && active.rules.length > 0) return active;
+      }
+      if (typeof window.knowledgeBaseManager.getKnowledgeBase === "function") {
+        const active = window.knowledgeBaseManager.getKnowledgeBase();
+        if (active && active.rules && active.rules.length > 0) return active;
+      }
+    }
+    if (window.DEFAULT_KNOWLEDGE_BASE) {
+      return window.DEFAULT_KNOWLEDGE_BASE;
+    }
+  }
+  if (typeof DEFAULT_KNOWLEDGE_BASE !== "undefined") {
+    return DEFAULT_KNOWLEDGE_BASE;
+  }
+  return { symptoms: [], diseases: [], rules: [] };
+}
+
+/**
+ * Xây dựng bản đồ các sự kiện y tế động (Triệu chứng, Hội chứng trung gian, Bệnh lý)
+ */
+function buildDynamicFactsMap(kb = null) {
+  const activeKB = getActiveKnowledgeBase(kb);
+  const facts = {};
+
+  // 1. Danh mục triệu chứng & hội chứng trung gian từ activeKB.symptoms
+  (activeKB.symptoms || []).forEach(s => {
+    const isInter = Boolean(s.isIntermediate) || s.id.startsWith("I") || s.id.startsWith("HC") || s.groupId === "group_syndrome";
+    facts[s.id] = {
+      id: s.id,
+      name: s.name,
+      type: isInter ? "INTERMEDIATE" : "SYMPTOM",
+      color: s.color || null,
+      description: s.description || s.question || ""
+    };
+  });
+
+  // 2. Danh mục bệnh kết luận từ activeKB.diseases
+  (activeKB.diseases || []).forEach(d => {
+    facts[d.id] = {
+      id: d.id,
+      name: d.name,
+      type: "DISEASE",
+      color: d.color || "#ef4444",
+      description: d.description || ""
+    };
+  });
+
+  // 3. Quét tập luật activeKB.rules để bổ sung các sự kiện trung gian hoặc mã chưa khai báo
+  (activeKB.rules || []).forEach(r => {
+    (r.premises || []).forEach(p => {
+      if (!facts[p]) {
+        const isInter = p.startsWith("I") || p.startsWith("HC");
+        const isDis = p.startsWith("D");
+        facts[p] = {
+          id: p,
+          name: p,
+          type: isDis ? "DISEASE" : (isInter ? "INTERMEDIATE" : "SYMPTOM")
+        };
+      }
+    });
+    if (r.conclusion && !facts[r.conclusion]) {
+      const isDis = r.conclusion.startsWith("D");
+      facts[r.conclusion] = {
+        id: r.conclusion,
+        name: r.conclusion,
+        type: isDis ? "DISEASE" : "INTERMEDIATE",
+        color: isDis ? "#ef4444" : null
+      };
+    }
+  });
+
+  return facts;
+}
+
+/**
+ * Đối tượng trung gian cung cấp dữ liệu đồ thị động
+ * Không lưu dữ liệu fix cứng hay ca bệnh test mẫu
+ */
 const MEDICAL_KB_GRAPH_DATA = {
-  // Danh mục Sự kiện (Triệu chứng, Hội chứng trung gian, Bệnh lý)
-  facts: {
-    // 1. Triệu chứng ban đầu (Symptoms - S)
-    S01: { id: "S01", name: "Sốt cao đột ngột (39-40°C)", type: "SYMPTOM" },
-    S02: { id: "S02", name: "Sốt nhẹ đến sốt vừa (37.5-38.5°C)", type: "SYMPTOM" },
-    S03: { id: "S03", name: "Ớn lạnh, rét run từng cơn", type: "SYMPTOM" },
-    S04: { id: "S04", name: "Đau đầu dữ dội vùng trán", type: "SYMPTOM" },
-    S05: { id: "S05", name: "Đau nhức sâu hai hốc mắt", type: "SYMPTOM" },
-    S06: { id: "S06", name: "Đau mỏi cơ khớp toàn thân", type: "SYMPTOM" },
-    S07: { id: "S07", name: "Đau rát họng khi nuốt", type: "SYMPTOM" },
-    S08: { id: "S08", name: "Ho khan hoặc có đờm", type: "SYMPTOM" },
-    S09: { id: "S09", name: "Hắt hơi, chảy nước mũi trong", type: "SYMPTOM" },
-    S10: { id: "S10", name: "Đau rát họng, nuốt đau", type: "SYMPTOM" },
-    S11: { id: "S11", name: "Khó thở, tức ngực, SpO2 giảm", type: "SYMPTOM" },
-    S12: { id: "S12", name: "Mất khứu giác / mất vị giác", type: "SYMPTOM" },
-    S13: { id: "S13", name: "Chấm xuất huyết / chảy máu cam", type: "SYMPTOM" },
-    S14: { id: "S14", name: "Ban dát sẩn đỏ mặt lan thân", type: "SYMPTOM" },
-    S15: { id: "S15", name: "Nốt phỏng nước bóng nước giọt sương", type: "SYMPTOM" },
-    S16: { id: "S16", name: "Bọng nước loét lòng bàn tay, chân, miệng", type: "SYMPTOM" },
-    S17: { id: "S17", name: "Mắt đỏ, viêm kết mạc sợ ánh sáng", type: "SYMPTOM" },
-    S18: { id: "S18", name: "Buồn nôn, nôn, đau tức vùng gan", type: "SYMPTOM" },
-    S19: { id: "S19", name: "Tiêu chảy / phân lỏng nhiều lần", type: "SYMPTOM" },
-    S20: { id: "S20", name: "Mệt mỏi li bì, kiệt sức", type: "SYMPTOM" },
-    S21: { id: "S21", name: "Giật mình chới với khi ngủ", type: "SYMPTOM" },
-
-    // 2. Hội chứng lâm sàng trung gian (Intermediate Syndromes - I & HC)
-    I01: { id: "I01", name: "HC Nhiễm trùng sốt cấp & đau cơ", type: "INTERMEDIATE" },
-    I02: { id: "I02", name: "HC Xuất huyết & Cảnh báo huyết học", type: "INTERMEDIATE" },
-    I03: { id: "I03", name: "HC Viêm long đường hô hấp trên", type: "INTERMEDIATE" },
-    I04: { id: "I04", name: "HC Tổn thương niêm mạc bọng nước", type: "INTERMEDIATE" },
-    I05: { id: "I05", name: "HC Cảnh báo thần kinh độ 2", type: "INTERMEDIATE" },
-    I06: { id: "I06", name: "HC Suy hô hấp cấp tiến triển", type: "INTERMEDIATE" },
-    HC01: { id: "HC01", name: "HC Sốt virus cấp tính", type: "INTERMEDIATE" },
-    HC02: { id: "HC02", name: "Tam chứng viêm long hô hấp", type: "INTERMEDIATE" },
-    HC03: { id: "HC03", name: "HC Viêm đường hô hấp trên", type: "INTERMEDIATE" },
-    HC04: { id: "HC04", name: "HC Bóng nước ngoại ban", type: "INTERMEDIATE" },
-    HC05: { id: "HC05", name: "HC Cảnh báo thần kinh", type: "INTERMEDIATE" },
-    HC06: { id: "HC06", name: "HC Suy hô hấp cấp", type: "INTERMEDIATE" },
-
-    // 3. Kết luận Bệnh lý mục tiêu (Diseases - D)
-    D01: { id: "D01", name: "Sốt xuất huyết Dengue", type: "DISEASE", color: "#ef4444" },
-    D02: { id: "D02", name: "Cúm mùa / Cúm A", type: "DISEASE", color: "#f59e0b" },
-    D03: { id: "D03", name: "Bệnh Sởi (Measles)", type: "DISEASE", color: "#ec4899" },
-    D04: { id: "D04", name: "COVID-19", type: "DISEASE", color: "#8b5cf6" },
-    D05: { id: "D05", name: "Tay Chân Miệng độ 2A", type: "DISEASE", color: "#10b981" },
-    D06: { id: "D06", name: "Bệnh Thủy đậu", type: "DISEASE", color: "#06b6d4" },
-    D07: { id: "D07", name: "Viêm họng cấp tính", type: "DISEASE", color: "#64748b" }
+  get facts() {
+    return buildDynamicFactsMap();
   },
-
-  // Danh mục Tập luật Y tế lâm sàng đa tầng
-  rules: [
-    // TẦNG 1: Triệu chứng -> Hội chứng trung gian
-    {
-      id: "R01",
-      name: "Luật xác định HC Nhiễm trùng sốt cấp",
-      premises: ["S01", "S04", "S06"],
-      conclusion: "I01",
-      label: "R01: S01 ∧ S04 ∧ S06 → I01",
-      description: "NẾU Sốt cao (S01) VÀ Đau đầu trán (S04) VÀ Đau cơ khớp (S06) THÌ có Hội chứng nhiễm trùng sốt cấp (I01)"
-    },
-    {
-      id: "R01A",
-      name: "Luật sốt cao và đau đầu vùng trán",
-      premises: ["S01", "S04"],
-      conclusion: "I01",
-      label: "R01A: S01 ∧ S04 → I01",
-      description: "NẾU Sốt cao (S01) VÀ Đau đầu vùng trán (S04) THÌ có Hội chứng nhiễm trùng sốt cấp (I01)"
-    },
-    {
-      id: "R02",
-      name: "Luật xác định HC Xuất huyết cảnh báo",
-      premises: ["S13", "S18"],
-      conclusion: "I02",
-      label: "R02: S13 ∧ S18 → I02",
-      description: "NẾU Chấm xuất huyết dưới da (S13) VÀ Buồn nôn/đau bụng gan (S18) THÌ có HC Xuất huyết cảnh báo (I02)"
-    },
-    {
-      id: "R02A",
-      name: "Luật chấm xuất huyết dưới da đơn thuần",
-      premises: ["S13"],
-      conclusion: "I02",
-      label: "R02A: S13 → I02",
-      description: "NẾU Có chấm xuất huyết dưới da / chảy máu cam (S13) THÌ có HC Xuất huyết (I02)"
-    },
-    {
-      id: "R02B",
-      name: "Luật sốt cao kèm xuất huyết dưới da",
-      premises: ["S01", "S13"],
-      conclusion: "I02",
-      label: "R02B: S01 ∧ S13 → I02",
-      description: "NẾU Sốt cao (S01) VÀ Chấm xuất huyết dưới da (S13) THÌ có HC Xuất huyết cảnh báo (I02)"
-    },
-    {
-      id: "R03",
-      name: "Luật xác định HC Viêm long đường hô hấp trên",
-      premises: ["S08", "S09", "S10"],
-      conclusion: "I03",
-      label: "R03: S08 ∧ S09 ∧ S10 → I03",
-      description: "NẾU Ho (S08) VÀ Sổ mũi (S09) VÀ Đau rát họng (S10) THÌ có HC Viêm long hô hấp trên (I03)"
-    },
-    {
-      id: "R03A",
-      name: "Luật viêm long hô hấp (ho và sổ mũi)",
-      premises: ["S08", "S09"],
-      conclusion: "I03",
-      label: "R03A: S08 ∧ S09 → I03",
-      description: "NẾU Ho khan/đờm (S08) VÀ Sổ mũi (S09) THÌ có HC Viêm long hô hấp trên (I03)"
-    },
-    {
-      id: "R03B",
-      name: "Luật viêm đường hô hấp trên (sổ mũi và rát họng)",
-      premises: ["S09", "S10"],
-      conclusion: "I03",
-      label: "R03B: S09 ∧ S10 → I03",
-      description: "NẾU Sổ mũi (S09) VÀ Đau rát họng (S10) THÌ có HC Viêm đường hô hấp trên (I03)"
-    },
-    {
-      id: "R04",
-      name: "Luật xác định HC Tổn thương bọng nước tay chân miệng",
-      premises: ["S02", "S16"],
-      conclusion: "I04",
-      label: "R04: S02 ∧ S16 → I04",
-      description: "NẾU Sốt vừa (S02) VÀ Bọng nước lòng bàn tay/chân/miệng (S16) THÌ có HC Bọng nước tay chân miệng (I04)"
-    },
-    {
-      id: "R04A",
-      name: "Luật bọng nước lòng bàn tay chân niêm mạc miệng",
-      premises: ["S16"],
-      conclusion: "I04",
-      label: "R04A: S16 → I04",
-      description: "NẾU Có bọng nước loét lòng bàn tay, chân, miệng (S16) THÌ có HC Tổn thương bọng nước (I04)"
-    },
-    {
-      id: "R05",
-      name: "Luật xác định HC Cảnh báo biến chứng thần kinh",
-      premises: ["S01", "S21"],
-      conclusion: "I05",
-      label: "R05: S01 ∧ S21 → I05",
-      description: "NẾU Sốt cao (S01) VÀ Giật mình chới với khi ngủ (S21) THÌ có HC Cảnh báo biến chứng thần kinh (I05)"
-    },
-    {
-      id: "R05A",
-      name: "Luật giật mình chới với khi ngủ",
-      premises: ["S21"],
-      conclusion: "I05",
-      label: "R05A: S21 → I05",
-      description: "NẾU Giật mình chới với khi ngủ (S21) THÌ có HC Cảnh báo thần kinh (I05)"
-    },
-    {
-      id: "R06",
-      name: "Luật xác định HC Suy hô hấp cấp tiến triển",
-      premises: ["S11", "S20"],
-      conclusion: "I06",
-      label: "R06: S11 ∧ S20 → I06",
-      description: "NẾU Khó thở/tức ngực (S11) VÀ Mệt mỏi kiệt sức (S20) THÌ có HC Suy hô hấp cấp tiến triển (I06)"
-    },
-
-    // TẦNG 2: Hội chứng trung gian + Triệu chứng đặc hiệu -> Chẩn đoán Bệnh lý
-    {
-      id: "R07",
-      name: "Luật chẩn đoán Sốt xuất huyết Dengue",
-      premises: ["I01", "S05", "I02"],
-      conclusion: "D01",
-      label: "R07: I01 ∧ S05 ∧ I02 → D01",
-      description: "NẾU HC Nhiễm trùng sốt cấp (I01) VÀ Đau sau hốc mắt (S05) VÀ HC Xuất huyết cảnh báo (I02) THÌ Chẩn đoán Sốt xuất huyết Dengue (D01)"
-    },
-    {
-      id: "R07A",
-      name: "Luật chẩn đoán SXH Dengue từ HC Sốt cấp & Dấu hiệu xuất huyết",
-      premises: ["I01", "S13"],
-      conclusion: "D01",
-      label: "R07A: I01 ∧ S13 → D01",
-      description: "NẾU HC Nhiễm trùng sốt cấp (I01) VÀ Chấm xuất huyết (S13) THÌ Chẩn đoán Sốt xuất huyết Dengue (D01)"
-    },
-    {
-      id: "R07B",
-      name: "Luật chẩn đoán SXH Dengue từ HC Sốt cấp & HC Xuất huyết",
-      premises: ["I01", "I02"],
-      conclusion: "D01",
-      label: "R07B: I01 ∧ I02 → D01",
-      description: "NẾU HC Nhiễm trùng sốt cấp (I01) VÀ HC Xuất huyết (I02) THÌ Chẩn đoán Sốt xuất huyết Dengue (D01)"
-    },
-    {
-      id: "R08",
-      name: "Luật chẩn đoán Cúm mùa / Cúm A",
-      premises: ["I01", "I03", "S03"],
-      conclusion: "D02",
-      label: "R08: I01 ∧ I03 ∧ S03 → D02",
-      description: "NẾU HC Nhiễm trùng sốt cấp (I01) VÀ HC Viêm long hô hấp (I03) VÀ Rét run từng cơn (S03) THÌ Chẩn đoán Cúm mùa / Cúm A (D02)"
-    },
-    {
-      id: "R08A",
-      name: "Luật chẩn đoán Cúm mùa từ HC Sốt cấp & Viêm long hô hấp",
-      premises: ["I01", "I03"],
-      conclusion: "D02",
-      label: "R08A: I01 ∧ I03 → D02",
-      description: "NẾU HC Nhiễm trùng sốt cấp (I01) VÀ HC Viêm long hô hấp (I03) THÌ Chẩn đoán Cúm mùa / Cúm A (D02)"
-    },
-    {
-      id: "R09",
-      name: "Luật chẩn đoán Bệnh Sởi (Measles)",
-      premises: ["I03", "S14", "S17"],
-      conclusion: "D03",
-      label: "R09: I03 ∧ S14 ∧ S17 → D03",
-      description: "NẾU HC Viêm long hô hấp (I03) VÀ Ban dát sẩn mặt lan thân (S14) VÀ Mắt đỏ sợ sáng (S17) THÌ Chẩn đoán Bệnh Sởi (D03)"
-    },
-    {
-      id: "R09A",
-      name: "Luật chẩn đoán Bệnh Sởi từ HC Viêm long & Phát ban dát sẩn",
-      premises: ["I03", "S14"],
-      conclusion: "D03",
-      label: "R09A: I03 ∧ S14 → D03",
-      description: "NẾU HC Viêm long hô hấp (I03) VÀ Phát ban dát sẩn (S14) THÌ Chẩn đoán Bệnh Sởi (D03)"
-    },
-    {
-      id: "R10",
-      name: "Luật chẩn đoán COVID-19 thể mất vị giác",
-      premises: ["I03", "S12"],
-      conclusion: "D04",
-      label: "R10: I03 ∧ S12 → D04",
-      description: "NẾU HC Viêm long hô hấp (I03) VÀ Mất khứu giác/vị giác (S12) THÌ Chẩn đoán Bệnh COVID-19 (D04)"
-    },
-    {
-      id: "R11",
-      name: "Luật chẩn đoán COVID-19 thể suy hô hấp tiến triển",
-      premises: ["I03", "I06"],
-      conclusion: "D04",
-      label: "R11: I03 ∧ I06 → D04",
-      description: "NẾU HC Viêm long hô hấp (I03) VÀ HC Suy hô hấp tiến triển (I06) THÌ Chẩn đoán COVID-19 thể nặng (D04)"
-    },
-    {
-      id: "R12",
-      name: "Luật chẩn đoán Tay Chân Miệng độ 2A có biến chứng",
-      premises: ["I04", "I05"],
-      conclusion: "D05",
-      label: "R12: I04 ∧ I05 → D05",
-      description: "NẾU HC Bọng nước tay chân miệng (I04) VÀ HC Cảnh báo thần kinh (I05) THÌ Chẩn đoán Tay Chân Miệng độ 2A (D05)"
-    },
-    {
-      id: "R12A",
-      name: "Luật chẩn đoán Tay Chân Miệng thể nhẹ",
-      premises: ["I04", "S02"],
-      conclusion: "D05",
-      label: "R12A: I04 ∧ S02 → D05",
-      description: "NẾU HC Bọng nước tay chân miệng (I04) VÀ Sốt nhẹ/vừa (S02) THÌ Chẩn đoán Tay Chân Miệng (D05)"
-    },
-    {
-      id: "R12B",
-      name: "Luật chẩn đoán Tay Chân Miệng sốt cao",
-      premises: ["I04", "S01"],
-      conclusion: "D05",
-      label: "R12B: I04 ∧ S01 → D05",
-      description: "NẾU HC Bọng nước tay chân miệng (I04) VÀ Sốt cao (S01) THÌ Chẩn đoán Tay Chân Miệng (D05)"
-    },
-    {
-      id: "R13",
-      name: "Luật chẩn đoán Bệnh Thủy đậu",
-      premises: ["S15", "S02", "S06"],
-      conclusion: "D06",
-      label: "R13: S15 ∧ S02 ∧ S06 → D06",
-      description: "NẾU Nốt phỏng nước giọt sương nhiều lứa tuổi (S15) VÀ Sốt nhẹ (S02) VÀ Đau mỏi cơ (S06) THÌ Chẩn đoán Bệnh Thủy đậu (D06)"
-    },
-    {
-      id: "R13A",
-      name: "Luật chẩn đoán Thủy đậu từ phỏng nước giọt sương & sốt nhẹ",
-      premises: ["S15", "S02"],
-      conclusion: "D06",
-      label: "R13A: S15 ∧ S02 → D06",
-      description: "NẾU Nốt phỏng nước giọt sương (S15) VÀ Sốt nhẹ (S02) THÌ Chẩn đoán Bệnh Thủy đậu (D06)"
-    },
-    {
-      id: "R13B",
-      name: "Luật chẩn đoán Thủy đậu thể sốt cao phát ban",
-      premises: ["S15", "S01"],
-      conclusion: "D06",
-      label: "R13B: S15 ∧ S01 → D06",
-      description: "NẾU Nốt phỏng nước giọt sương (S15) VÀ Sốt cao (S01) THÌ Chẩn đoán Bệnh Thủy đậu (D06)"
-    },
-    {
-      id: "R14",
-      name: "Luật chẩn đoán Viêm họng cấp thông thường",
-      premises: ["I03", "S02"],
-      conclusion: "D07",
-      label: "R14: I03 ∧ S02 → D07",
-      description: "NẾU HC Viêm long hô hấp (I03) VÀ Sốt nhẹ (S02) THÌ Chẩn đoán Viêm họng cấp tính (D07)"
-    },
-    {
-      id: "R14A",
-      name: "Luật chẩn đoán Viêm họng cấp từ rát họng & sổ mũi",
-      premises: ["S10", "S09"],
-      conclusion: "D07",
-      label: "R14A: S10 ∧ S09 → D07",
-      description: "NẾU Đau rát họng (S10) VÀ Chảy nước mũi (S09) THÌ Chẩn đoán Viêm họng cấp tính (D07)"
-    }
-  ],
-
-  // CÁC CA BỆNH LÂM SÀNG KIỂM THỬ THỰC TẾ (BENCHMARK CLINICAL CASES)
-  cases: [
-    {
-      id: "TC01",
-      name: "Ca lâm sàng 1: Nghi nhiễm Sốt xuất huyết Dengue",
-      description: "Bệnh nhân sốt cao đột ngột ngày 3, đau đầu vùng trán, đau nhức hốc mắt, đau mỏi cơ, buồn nôn và có chấm xuất huyết dưới da.",
-      gt: ["S01", "S04", "S05", "S06", "S13", "S18"],
-      kl: ["D01"],
-      targetDiseaseName: "Sốt xuất huyết Dengue (D01)"
-    },
-    {
-      id: "TC02",
-      name: "Ca lâm sàng 2: Nghi nhiễm Cúm mùa / Cúm A",
-      description: "Bệnh nhân sốt cao rét run, đau đầu, đau mỏi toàn thân, ho khan nhiều, chảy nước mũi và đau rát cổ họng.",
-      gt: ["S01", "S03", "S04", "S06", "S08", "S09", "S10"],
-      kl: ["D02"],
-      targetDiseaseName: "Cúm mùa / Cúm A (D02)"
-    },
-    {
-      id: "TC03",
-      name: "Ca lâm sàng 3: Bệnh Sởi ở trẻ nhỏ",
-      description: "Trẻ có tam chứng viêm long (ho, sổ mũi, rát họng), mắt đỏ chảy nước mắt sợ sáng và phát ban dát sẩn từ mặt lan xuống thân.",
-      gt: ["S08", "S09", "S10", "S14", "S17"],
-      kl: ["D03"],
-      targetDiseaseName: "Bệnh Sởi (D03)"
-    },
-    {
-      id: "TC04",
-      name: "Ca lâm sàng 4: Nhiễm COVID-19 thể mất vị giác",
-      description: "Bệnh nhân có triệu chứng viêm đường hô hấp kèm mất vị giác và khứu giác đột ngột, mệt mỏi.",
-      gt: ["S08", "S09", "S10", "S12"],
-      kl: ["D04"],
-      targetDiseaseName: "Bệnh COVID-19 (D04)"
-    },
-    {
-      id: "TC05",
-      name: "Ca lâm sàng 5: Bệnh Tay Chân Miệng độ 2A",
-      description: "Trẻ sốt cao, có các nốt bọng nước ở lòng bàn tay, bàn chân, miệng và xuất hiện cơn giật mình chới với khi ngủ.",
-      gt: ["S01", "S02", "S16", "S21"],
-      kl: ["D05"],
-      targetDiseaseName: "Bệnh Tay Chân Miệng độ 2A (D05)"
-    },
-    {
-      id: "TC06",
-      name: "Ca lâm sàng 6: Bệnh Thủy đậu (Varicella)",
-      description: "Bệnh nhân sốt nhẹ, người ê ẩm đau mỏi, xuất hiện các nốt phỏng nước giọt sương trong veo rải rác nhiều lứa tuổi.",
-      gt: ["S02", "S06", "S15"],
-      kl: ["D06"],
-      targetDiseaseName: "Bệnh Thủy đậu (D06)"
-    },
-    {
-      id: "TC07",
-      name: "Ca lâm sàng 7: Viêm họng cấp tính thông thường",
-      description: "Bệnh nhân sốt nhẹ, hắt hơi sổ mũi, ho và cổ họng đau rát khi nuốt nước bọt.",
-      gt: ["S02", "S08", "S09", "S10"],
-      kl: ["D07"],
-      targetDiseaseName: "Viêm họng cấp (D07)"
-    }
-  ]
+  get rules() {
+    return getActiveKnowledgeBase().rules || [];
+  },
+  cases: [] // Hoàn toàn không fix cứng ca bệnh kiểm thử mẫu
 };
 
 /**
@@ -383,10 +127,13 @@ const MEDICAL_KB_GRAPH_DATA = {
  */
 class MedicalGraphAlgorithms {
   /**
-   * Lấy tập luật y tế lâm sàng tương ứng
+   * Lấy tập luật y tế lâm sàng tương ứng (từ ca bệnh hoặc từ KB động)
    */
-  static getRulesForCase(selectedCase) {
-    return MEDICAL_KB_GRAPH_DATA.rules || [];
+  static getRulesForCase(selectedCase, customKB = null) {
+    if (selectedCase && selectedCase.rules && selectedCase.rules.length > 0) {
+      return selectedCase.rules;
+    }
+    return getActiveKnowledgeBase(customKB).rules || [];
   }
 
   /**
@@ -394,9 +141,12 @@ class MedicalGraphAlgorithms {
    * - Đỉnh: Các sự kiện gồm Giả thiết (GT), Trung gian, Kết luận (KL)
    * - Cung: p -> q mang nhãn luật r
    */
-  static buildMedicalFPG(selectedCase) {
-    const kb = MEDICAL_KB_GRAPH_DATA;
-    const rules = this.getRulesForCase(selectedCase);
+  static buildMedicalFPG(selectedCase, customKB = null) {
+    if (!selectedCase) {
+      return { nodes: [], edges: [], gtSet: new Set(), klSet: new Set(), rules: [] };
+    }
+    const kbFacts = buildDynamicFactsMap(customKB);
+    const rules = this.getRulesForCase(selectedCase, customKB);
     const gtSet = new Set(selectedCase.gt || []);
     const klSet = new Set(selectedCase.kl || []);
 
@@ -415,18 +165,7 @@ class MedicalGraphAlgorithms {
 
     // 2. Tạo đỉnh
     nodeIds.forEach(id => {
-      let factMeta = kb.facts[id];
-      if (!factMeta && typeof window !== "undefined" && window.DEFAULT_KNOWLEDGE_BASE) {
-        const defKB = window.DEFAULT_KNOWLEDGE_BASE;
-        const sym = (defKB.symptoms || []).find(s => s.id === id);
-        const dis = (defKB.diseases || []).find(d => d.id === id);
-        if (sym) {
-          const isInter = id.startsWith("I") || id.startsWith("HC") || sym.groupId === "group_syndrome";
-          factMeta = { id, name: sym.name, type: isInter ? "INTERMEDIATE" : "SYMPTOM" };
-        } else if (dis) {
-          factMeta = { id, name: dis.name, type: "DISEASE", color: dis.color || "#ef4444" };
-        }
-      }
+      let factMeta = kbFacts[id];
       if (!factMeta) {
         const isInter = id.startsWith("I") || id.startsWith("HC");
         const isDis = id.startsWith("D");
@@ -491,15 +230,130 @@ class MedicalGraphAlgorithms {
   }
 
   /**
+   * Tính khoảng cách trên FPG từ tập giả thiết GT tới sự kiện f: d(f, GT) (Slide 28)
+   * d(f, GT) = 0 nếu f ∈ GT; = độ dài đường đi ngắn nhất từ GT tới f nếu tồn tại; = ∞ nếu không.
+   */
+  static calculateFPGDistanceFromGT(targetFactId, gtSet, fpgEdges) {
+    if (!gtSet || gtSet.size === 0) return Infinity;
+    if (gtSet.has(targetFactId)) return 0;
+
+    const adj = new Map();
+    (fpgEdges || []).forEach(e => {
+      if (!adj.has(e.from)) adj.set(e.from, []);
+      adj.get(e.from).push(e.to);
+    });
+
+    const queue = [];
+    const visited = new Set();
+    gtSet.forEach(gtId => {
+      queue.push([gtId, 0]);
+      visited.add(gtId);
+    });
+
+    while (queue.length > 0) {
+      const [current, dist] = queue.shift();
+      if (current === targetFactId) {
+        return dist;
+      }
+      const neighbors = adj.get(current) || [];
+      for (const nxt of neighbors) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push([nxt, dist + 1]);
+        }
+      }
+    }
+    return Infinity;
+  }
+
+  /**
+   * Hàm lượng giá Suy diễn Lùi trên FPG (Slide 28):
+   * h(r, GT) = max_{f ∈ left} d(f, GT) -> min
+   */
+  static calculateFPGBackwardHeuristic(rule, gtSet, fpgEdges) {
+    const premises = rule.premises || [];
+    if (premises.length === 0) return { kc: Infinity, premiseDistances: [] };
+
+    const premiseDistances = premises.map(pId => ({
+      id: pId,
+      dist: this.calculateFPGDistanceFromGT(pId, gtSet, fpgEdges)
+    }));
+
+    const maxDist = Math.max(...premiseDistances.map(item => item.dist));
+    return {
+      kc: maxDist,
+      premiseDistances
+    };
+  }
+
+  /**
+   * Lọc tập luật liên quan (hữu ích):
+   * - Chuỗi suy diễn ngược dẫn tới tập mục tiêu KL
+   * - Chuỗi luật khả dĩ kích hoạt trực tiếp từ bao đóng tập giả thiết GT (giữ ổn định đồ thị qua mọi chu kỳ)
+   * - Tập extraRuleIds (các luật trong VET, THOA...)
+   */
+  static getRelevantRuleIds(rules, klSet, extraRuleIds = new Set(), gtSet = new Set()) {
+    const relevant = new Set(extraRuleIds || []);
+    if (!rules || rules.length === 0) return relevant;
+
+    // 1. Truy ngược từ KL qua các sự kiện trung gian
+    const usefulFacts = new Set(klSet || []);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const r of rules) {
+        if (usefulFacts.has(r.conclusion)) {
+          if (!relevant.has(r.id)) {
+            relevant.add(r.id);
+            changed = true;
+          }
+          (r.premises || []).forEach(p => {
+            if (!usefulFacts.has(p) && rules.some(other => other.conclusion === p)) {
+              usefulFacts.add(p);
+              changed = true;
+            }
+          });
+        }
+      }
+    }
+
+    // 2. Bao đóng xuôi từ GT để không làm ẩn các nhánh khởi phát từ GT (R_GT / nhánh rẽ)
+    if (gtSet && gtSet.size > 0) {
+      const closureTG = new Set(gtSet);
+      let fwdChanged = true;
+      while (fwdChanged) {
+        fwdChanged = false;
+        for (const r of rules) {
+          const prems = r.premises || [];
+          if (prems.length > 0 && prems.every(p => closureTG.has(p))) {
+            if (!relevant.has(r.id)) {
+              relevant.add(r.id);
+            }
+            if (r.conclusion && !closureTG.has(r.conclusion)) {
+              closureTG.add(r.conclusion);
+              fwdChanged = true;
+            }
+          }
+        }
+      }
+    }
+
+    return relevant;
+  }
+
+  /**
    * Xây dựng Đồ thị liên hệ trước giữa các luật RPG y tế
    * - Đỉnh: Mỗi luật chẩn đoán y tế R_i
    * - Cung: R_i -> R_j khi kết luận của R_i (hội chứng I) nằm trong vế trái của R_j
    * - R_GT: Các luật thỏa mãn ngay từ triệu chứng ban đầu (left ⊆ GT)
    * - R_KL: Các luật suy ra bệnh kết luận mục tiêu (q ⊆ KL)
    */
-  static buildMedicalRPG(selectedCase) {
-    const kb = MEDICAL_KB_GRAPH_DATA;
-    const rules = this.getRulesForCase(selectedCase);
+  static buildMedicalRPG(selectedCase, customKB = null) {
+    if (!selectedCase) {
+      return { nodes: [], edges: [], rGtIds: new Set(), rKlIds: new Set(), rules: [], selectedCase: null };
+    }
+    const kbFacts = buildDynamicFactsMap(customKB);
+    const rules = this.getRulesForCase(selectedCase, customKB);
     const gtSet = new Set(selectedCase.gt || []);
     const klSet = new Set(selectedCase.kl || []);
 
@@ -509,7 +363,8 @@ class MedicalGraphAlgorithms {
     const rKlIds = new Set();
 
     rules.forEach(r => {
-      const isR_GT = (r.premises || []).every(p => gtSet.has(p));
+      const prems = r.premises || [];
+      const isR_GT = prems.length > 0 && prems.every(p => gtSet.has(p));
       const isR_KL = klSet.has(r.conclusion);
 
       if (isR_GT) rGtIds.add(r.id);
@@ -540,7 +395,7 @@ class MedicalGraphAlgorithms {
             from: ri.id,
             to: rj.id,
             connectorFact: ri.conclusion,
-            connectorName: (kb.facts[ri.conclusion] || {}).name || ri.conclusion,
+            connectorName: (kbFacts[ri.conclusion] || {}).name || ri.conclusion,
             label: ri.conclusion
           });
         }
@@ -584,18 +439,259 @@ class MedicalGraphAlgorithms {
   }
 
   /**
-   * KẾ THỪA SUY DIỄN TIẾN CHO ĐỒ THỊ FPG VÀ RPG
-   * Các phương thức simulateForwardChainingWithFPG và simulateForwardChainingWithRPG
-   * được kế thừa và hiện thực thông qua FPGForwardChainingEngine và RPGForwardChainingEngine.
+   * Tính khoảng cách từ tập luật R_GT tới luật R trên RPG: KC_RPG(R_GT, R)
+   * Dùng cho hàm lượng giá Suy diễn Lùi trên RPG.
    */
-  static simulateForwardChainingWithFPG(selectedCase) {
-    const engine = new FPGForwardChainingEngine(selectedCase);
-    return engine.simulate(selectedCase);
+  static calculateRPGDistanceFromR_GT(ruleId, rGtIds, rpgEdges) {
+    if (!rGtIds || rGtIds.size === 0) return Infinity;
+    if (rGtIds.has(ruleId)) return 0;
+
+    const adj = new Map();
+    (rpgEdges || []).forEach(e => {
+      if (!adj.has(e.from)) adj.set(e.from, []);
+      adj.get(e.from).push(e.to);
+    });
+
+    const queue = [];
+    const visited = new Set();
+    rGtIds.forEach(id => {
+      queue.push([id, 0]);
+      visited.add(id);
+    });
+
+    while (queue.length > 0) {
+      const [current, dist] = queue.shift();
+      if (current === ruleId) {
+        return dist;
+      }
+      const neighbors = adj.get(current) || [];
+      for (const nxt of neighbors) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push([nxt, dist + 1]);
+        }
+      }
+    }
+    return Infinity;
   }
 
-  static simulateForwardChainingWithRPG(selectedCase) {
-    const engine = new RPGForwardChainingEngine(selectedCase);
-    return engine.simulate(selectedCase);
+  /**
+   * CHỌN HƯỚNG SUY DIỄN THEO ĐỘ PHÂN NHÁNH (Slide 14 & 15 - TS. Nguyễn Quốc Tuấn)
+   * - Phân chia tập luật R theo các vế trái tối đại {F_1, ..., F_k}, R_j = LOC(R, F_j)
+   * - Độ phân nhánh TIẾN: b_t = max #R_j,  b_t_tb = (sum #R_j) / k
+   * - Độ phân nhánh LÙI : b_l = max_{f in PHAI} #{r: left -> f},  b_l_tb = (sum #{r: left -> f}) / #PHAI
+   * - 5 Nguyên tắc heuristic (Slide 15):
+   *     Ntắc 1: b_t < b_l => TIẾN
+   *     Ntắc 2: b_t > b_l => LÙI
+   *     Ntắc 3: b_t = b_l && #GT < #KL => TIẾN
+   *     Ntắc 4: b_t = b_l && #GT > #KL => LÙI
+   *     Ntắc 5: b_t = b_l && #GT = #KL => TÙY CHỌN
+   */
+  static analyzeInferenceDirection(rules, gtInput = [], klInput = []) {
+    const ruleList = (rules || []).map(r => {
+      if (!r) return null;
+      const premises = Array.isArray(r.premises) ? r.premises : (Array.isArray(r.left) ? r.left : []);
+      const conclusion = r.conclusion || r.right || "";
+      return premises.length > 0 && conclusion ? { premises, conclusion } : null;
+    }).filter(Boolean);
+    const gtCount = gtInput instanceof Set ? gtInput.size : (Array.isArray(gtInput) ? new Set(gtInput).size : Object.keys(gtInput || {}).length);
+    const klCount = klInput instanceof Set ? klInput.size : (Array.isArray(klInput) ? new Set(klInput).size : (klInput ? 1 : 0));
+
+    if (ruleList.length === 0) {
+      return { bt: 0, btAvg: 0, bl: 0, blAvg: 0, gtCount, klCount, direction: "TÙY CHỌN", ruleCode: "Ntắc 5", reason: "Chưa có tập luật." };
+    }
+
+    // Tìm các tập tiền đề tối đại {F_j} (Slide 14)
+    const uniquePremSets = [];
+    const seenKeys = new Set();
+    ruleList.forEach(r => {
+      const sorted = Array.from(new Set(r.premises)).sort();
+      const key = sorted.join("|");
+      if (!seenKeys.has(key)) {
+        seenKeys.add(key);
+        uniquePremSets.push(new Set(sorted));
+      }
+    });
+
+    const maximalSets = uniquePremSets.filter((setA, idxA) =>
+      !uniquePremSets.some((setB, idxB) => {
+        if (idxA === idxB || setB.size <= setA.size) return false;
+        for (const item of setA) {
+          if (!setB.has(item)) return false;
+        }
+        return true;
+      })
+    );
+
+    const groupSizes = maximalSets.map(F_j =>
+      ruleList.filter(r => (r.premises || []).every(p => F_j.has(p))).length
+    );
+    const k = groupSizes.length || 1;
+    const bt = Math.max(...groupSizes);
+    const btAvg = Number((groupSizes.reduce((s, x) => s + x, 0) / k).toFixed(2));
+
+    // Nhóm theo kết luận vế phải f in PHAI (Slide 15)
+    const byConclusion = new Map();
+    ruleList.forEach(r => {
+      byConclusion.set(r.conclusion, (byConclusion.get(r.conclusion) || 0) + 1);
+    });
+    const backSizes = Array.from(byConclusion.values());
+    const bl = Math.max(...backSizes);
+    const blAvg = Number((backSizes.reduce((s, x) => s + x, 0) / (backSizes.length || 1)).toFixed(2));
+
+    let direction = "TÙY CHỌN";
+    let ruleCode = "Ntắc 5";
+    let reason = "b_t = b_l và #GT = #KL → Có thể chọn TIẾN hoặc LÙI";
+
+    if (bt < bl) {
+      direction = "TIẾN";
+      ruleCode = "Ntắc 1";
+      reason = `b_t (${bt}) < b_l (${bl}) → Ưu tiên Suy diễn TIẾN`;
+    } else if (bt > bl) {
+      direction = "LÙI";
+      ruleCode = "Ntắc 2";
+      reason = `b_t (${bt}) > b_l (${bl}) → Ưu tiên Suy diễn LÙI`;
+    } else if (gtCount < klCount) {
+      direction = "TIẾN";
+      ruleCode = "Ntắc 3";
+      reason = `b_t = b_l (${bt}) và #GT (${gtCount}) < #KL (${klCount}) → Chọn TIẾN`;
+    } else if (gtCount > klCount) {
+      direction = "LÙI";
+      ruleCode = "Ntắc 4";
+      reason = `b_t = b_l (${bt}) và #GT (${gtCount}) > #KL (${klCount}) → Chọn LÙI`;
+    }
+
+    return { bt, btAvg, bl, blAvg, k, phaiCount: backSizes.length, gtCount, klCount, direction, ruleCode, reason };
+  }
+
+  /**
+   * KẾ THỪA SUY DIỄN TIẾN & LÙI CHO ĐỒ THỊ FPG VÀ RPG
+   */
+  static simulateForwardChainingWithFPG(selectedCase, customKB = null, options = {}) {
+    const engine = new FPGForwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
+    return engine.simulate(selectedCase, options);
+  }
+
+  static simulateForwardChainingWithRPG(selectedCase, customKB = null, options = {}) {
+    const engine = new RPGForwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
+    return engine.simulate(selectedCase, options);
+  }
+
+  static simulateBackwardChainingWithFPG(selectedCase, customKB = null, options = {}) {
+    const engine = new FPGBackwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
+    return engine.simulate(selectedCase, options);
+  }
+
+  static simulateBackwardChainingWithRPG(selectedCase, customKB = null, options = {}) {
+    const engine = new RPGBackwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
+    return engine.simulate(selectedCase, options);
+  }
+
+  /**
+   * Tái hiện đúng chuỗi luật thực tế đã kích hoạt từ phân hệ Chẩn đoán (ForwardChainingEngine.infer)
+   * Giúp đồng bộ 100% kết quả Chẩn đoán (bao gồm hội chứng trung gian & đa luật CF) lên đồ thị RPG/FPG.
+   */
+  static simulateDiagnosisReplay(selectedCase, graphType = "rpg", customKB = null) {
+    if (!selectedCase) return { success: false, steps: [], finalVET: [], finalTG: [], isGoalReached: false };
+    const kb = getActiveKnowledgeBase(customKB);
+    const rules = this.getRulesForCase(selectedCase, kb);
+    const ruleMap = new Map(rules.map(r => [r.id, r]));
+    const gtSet = new Set(selectedCase.gt || []);
+    const klSet = new Set(selectedCase.kl || []);
+
+    const fpgData = graphType === "fpg" ? this.buildMedicalFPG(selectedCase, kb) : null;
+    const rpgData = graphType === "rpg" ? this.buildMedicalRPG(selectedCase, kb) : null;
+
+    // Thu thập danh sách luật đã kích hoạt theo đúng thứ tự (ưu tiên sinh hội chứng trung gian trước)
+    const rawFired = Array.isArray(selectedCase.firedRules) && selectedCase.firedRules.length > 0
+      ? selectedCase.firedRules.map(item => (typeof item === "string" ? item : (item.ruleId || item.id))).filter(Boolean)
+      : (selectedCase.firedRuleIds || []);
+    const uniqueFired = Array.from(new Set(rawFired)).filter(id => ruleMap.has(id));
+
+    // Sắp xếp lại theo phụ thuộc nhân quả (luật sinh tiền đề đi trước)
+    const orderedFired = [];
+    const simTG = new Set(gtSet);
+    const remainingFired = [...uniqueFired];
+    while (remainingFired.length > 0) {
+      const idx = remainingFired.findIndex(id => {
+        const r = ruleMap.get(id);
+        return r && (r.premises || []).every(p => simTG.has(p));
+      });
+      const pickedIdx = idx >= 0 ? idx : 0;
+      const pickedId = remainingFired.splice(pickedIdx, 1)[0];
+      orderedFired.push(pickedId);
+      const r = ruleMap.get(pickedId);
+      if (r && r.conclusion) simTG.add(r.conclusion);
+    }
+
+    const evalRule = (r) => {
+      if (graphType === "fpg") {
+        const kc = this.calculateFPGDistanceToKL(r.conclusion, klSet, fpgData.edges);
+        return { rule: r, ruleId: r.id, conclusion: r.conclusion, kc };
+      }
+      const kc = this.calculateRPGDistanceToR_KL(r.id, rpgData.rKlIds, rpgData.edges);
+      return { rule: r, ruleId: r.id, ruleName: r.name, conclusion: r.conclusion, kc };
+    };
+
+    const tg = new Set(gtSet);
+    const vet = [];
+    let remRules = [...rules];
+    const loc = (t, rList) => rList.filter(r => (r.premises || []).length > 0 && (r.premises || []).every(p => t.has(p)));
+
+    const steps = [];
+    const initThoa = loc(tg, remRules);
+    steps.push({
+      cycle: 0,
+      mode: "diagnosis",
+      stepName: "Khởi tạo (KT)",
+      TG: Array.from(tg),
+      R: remRules.map(r => r.id),
+      THOA: initThoa.map(r => r.id),
+      VET: [],
+      evaluations: initThoa.map(evalRule),
+      selectedRule: null,
+      isGoalReached: klSet.size > 0 && Array.from(klSet).every(k => tg.has(k)),
+      message: `Khởi tạo ca Chẩn đoán: GT = {${Array.from(tg).join(", ")}}.`
+    });
+
+    orderedFired.forEach((ruleId, idx) => {
+      const r = ruleMap.get(ruleId);
+      if (!r) return;
+      const curThoa = loc(tg, remRules);
+      const evals = (curThoa.some(x => x.id === r.id) ? curThoa : [r, ...curThoa]).map(evalRule);
+      vet.push(r.id);
+      remRules = remRules.filter(x => x.id !== r.id);
+      if (r.conclusion) tg.add(r.conclusion);
+      const nextThoa = loc(tg, remRules);
+      const isGoal = klSet.size > 0 && Array.from(klSet).every(k => tg.has(k));
+
+      steps.push({
+        cycle: idx + 1,
+        mode: "diagnosis",
+        stepName: `Chu kỳ ${idx + 1}`,
+        selectedRule: r.id,
+        selectedRuleObj: r,
+        evaluations: evals,
+        TG: Array.from(tg),
+        R: remRules.map(x => x.id),
+        THOA: nextThoa.map(x => x.id),
+        VET: [...vet],
+        isGoalReached: isGoal,
+        message: `Chẩn đoán kích hoạt [${r.id}] -> ${r.conclusion}.`
+      });
+    });
+
+    const isGoalReached = klSet.size > 0 && Array.from(klSet).every(k => tg.has(k));
+    return {
+      success: isGoalReached,
+      mode: "diagnosis",
+      status: isGoalReached ? "Đúng" : "Sai",
+      steps,
+      finalVET: vet,
+      finalTG: Array.from(tg),
+      isGoalReached,
+      totalCycles: orderedFired.length
+    };
   }
 }
 
@@ -612,7 +708,7 @@ const BaseForwardEngine = (typeof ForwardChainingEngine !== "undefined")
 
 class FPGForwardChainingEngine extends BaseForwardEngine {
   constructor(selectedCase = null, options = {}) {
-    super(options.kb || MEDICAL_KB_GRAPH_DATA, options);
+    super(options.kb || getActiveKnowledgeBase(), options);
     this.selectedCase = selectedCase;
     this.fpgGraph = null;
     if (selectedCase) {
@@ -657,6 +753,10 @@ class FPGForwardChainingEngine extends BaseForwardEngine {
    */
   selectConflictRule(thoa, evaluations, context) {
     if (!evaluations || evaluations.length === 0) return null;
+    const strategy = (context && context.strategy) || this.options.conflictStrategy || "heuristic";
+    if (strategy !== "heuristic" && typeof super.selectConflictRule === "function") {
+      return super.selectConflictRule(thoa, evaluations, context);
+    }
     const sorted = [...evaluations].sort((a, b) => {
       const kcA = a.kc !== null && a.kc !== undefined ? a.kc : Infinity;
       const kcB = b.kc !== null && b.kc !== undefined ? b.kc : Infinity;
@@ -669,14 +769,15 @@ class FPGForwardChainingEngine extends BaseForwardEngine {
   /**
    * Thực thi mô phỏng suy diễn tiến FPG bằng cách tái sử dụng inferStandard từ ForwardChainingEngine
    */
-  simulate(selectedCase) {
+  simulate(selectedCase, options = {}) {
     this.selectedCase = selectedCase;
-    this.fpgGraph = MedicalGraphAlgorithms.buildMedicalFPG(selectedCase);
-    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase);
+    this.fpgGraph = MedicalGraphAlgorithms.buildMedicalFPG(selectedCase, this.kb);
+    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase, this.kb);
+    const strategy = options.conflictStrategy || (selectedCase && selectedCase.conflictStrategy) || this.options.conflictStrategy || "heuristic";
 
     return this.inferStandard(selectedCase.gt || [], selectedCase.kl || [], {
       rules,
-      conflictStrategy: "heuristic",
+      conflictStrategy: strategy,
       contextExtras: {
         fpgGraph: this.fpgGraph,
         fpgEdges: this.fpgGraph.edges
@@ -692,7 +793,7 @@ class FPGForwardChainingEngine extends BaseForwardEngine {
  */
 class RPGForwardChainingEngine extends BaseForwardEngine {
   constructor(selectedCase = null, options = {}) {
-    super(options.kb || MEDICAL_KB_GRAPH_DATA, options);
+    super(options.kb || getActiveKnowledgeBase(), options);
     this.selectedCase = selectedCase;
     this.rpgGraph = null;
     if (selectedCase) {
@@ -737,6 +838,10 @@ class RPGForwardChainingEngine extends BaseForwardEngine {
    */
   selectConflictRule(thoa, evaluations, context) {
     if (!evaluations || evaluations.length === 0) return null;
+    const strategy = (context && context.strategy) || this.options.conflictStrategy || "heuristic";
+    if (strategy !== "heuristic" && typeof super.selectConflictRule === "function") {
+      return super.selectConflictRule(thoa, evaluations, context);
+    }
     const sorted = [...evaluations].sort((a, b) => {
       const kcA = a.kc !== null && a.kc !== undefined ? a.kc : Infinity;
       const kcB = b.kc !== null && b.kc !== undefined ? b.kc : Infinity;
@@ -749,14 +854,15 @@ class RPGForwardChainingEngine extends BaseForwardEngine {
   /**
    * Thực thi mô phỏng suy diễn tiến RPG bằng cách tái sử dụng inferStandard từ ForwardChainingEngine
    */
-  simulate(selectedCase) {
+  simulate(selectedCase, options = {}) {
     this.selectedCase = selectedCase;
-    this.rpgGraph = MedicalGraphAlgorithms.buildMedicalRPG(selectedCase);
-    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase);
+    this.rpgGraph = MedicalGraphAlgorithms.buildMedicalRPG(selectedCase, this.kb);
+    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase, this.kb);
+    const strategy = options.conflictStrategy || (selectedCase && selectedCase.conflictStrategy) || this.options.conflictStrategy || "heuristic";
 
     return this.inferStandard(selectedCase.gt || [], selectedCase.kl || [], {
       rules,
-      conflictStrategy: "heuristic",
+      conflictStrategy: strategy,
       contextExtras: {
         rpgGraph: this.rpgGraph,
         rKlIds: this.rpgGraph.rKlIds,
@@ -766,11 +872,289 @@ class RPGForwardChainingEngine extends BaseForwardEngine {
   }
 }
 
+class BaseGraphBackwardEngine {
+  constructor(selectedCase = null, options = {}) {
+    this.kb = options.kb || getActiveKnowledgeBase();
+    this.selectedCase = selectedCase;
+    this.maxCycles = options.maxCycles || 60;
+    this.conflictStrategy = options.conflictStrategy || "heuristic";
+  }
+
+  _evaluateCandidateRule(rule, provenSet, context) {
+    throw new Error("Subclass must implement _evaluateCandidateRule");
+  }
+
+  _sortEvaluations(evaluations, strategy = "heuristic") {
+    if (strategy === "csmin") {
+      return [...evaluations].sort((a, b) => a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true }));
+    }
+    if (strategy === "csmax") {
+      return [...evaluations].sort((a, b) => b.ruleId.localeCompare(a.ruleId, undefined, { numeric: true }));
+    }
+    return [...evaluations].sort((a, b) => {
+      const deadA = a.hasDeadLeaf ? 1 : 0;
+      const deadB = b.hasDeadLeaf ? 1 : 0;
+      if (deadA !== deadB) return deadA - deadB;
+      const kcA = a.kc !== null && a.kc !== undefined ? a.kc : Infinity;
+      const kcB = b.kc !== null && b.kc !== undefined ? b.kc : Infinity;
+      if (kcA !== kcB) return kcA - kcB;
+      if (a.missingCount !== b.missingCount) return a.missingCount - b.missingCount;
+      return a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true });
+    });
+  }
+
+  _runBackwardSimulation(selectedCase, rules, context) {
+    const gtSet = new Set((selectedCase && selectedCase.gt) || []);
+    const klList = Array.isArray(selectedCase && selectedCase.kl)
+      ? [...selectedCase.kl]
+      : (selectedCase && selectedCase.kl ? [selectedCase.kl] : []);
+    const klSet = new Set(klList);
+
+    const proven = new Set(gtSet);
+    // goalStack chứa các khung { goal, ancestors: Set } để hỗ trợ DAG kim cương, tránh vòng lặp và quay lui chuẩn Slide 13
+    const goalStack = klList.filter(g => !proven.has(g)).map(g => ({ goal: g, ancestors: new Set([g]) }));
+    const failedGoals = new Set();
+    const missing = new Set();
+    const vet = [];
+    const usedRuleIds = new Set();
+    const expandedRuleIds = new Set();
+    const steps = [];
+
+    const rulesByConclusion = new Map();
+    rules.forEach(r => {
+      if (!rulesByConclusion.has(r.conclusion)) rulesByConclusion.set(r.conclusion, []);
+      rulesByConclusion.get(r.conclusion).push(r);
+    });
+
+    const strategy = (context && context.strategy) || this.conflictStrategy || "heuristic";
+    const ruleConclusionSet = new Set(rulesByConclusion.keys());
+    const evalContext = { ...context, ruleConclusionSet };
+
+    const initialGoal = goalStack[0] ? goalStack[0].goal : (klList[0] || null);
+    const initCandidates = initialGoal ? (rulesByConclusion.get(initialGoal) || []) : [];
+    const initEvals = initCandidates.map(r => this._evaluateCandidateRule(r, proven, evalContext));
+
+    steps.push({
+      cycle: 0,
+      mode: "backward",
+      stepName: "Khởi tạo (KT)",
+      currentGoal: initialGoal,
+      TG: Array.from(proven),
+      R: rules.map(r => r.id),
+      THOA: initCandidates.map(r => r.id),
+      VET: [...vet],
+      GOALS: goalStack.map(f => f.goal),
+      MISSING: Array.from(missing),
+      evaluations: initEvals,
+      selectedRule: null,
+      selectedRuleObj: null,
+      chosenBest: null,
+      isGoalReached: klList.length > 0 && klList.every(k => proven.has(k)),
+      message: `Khởi tạo Suy diễn Lùi: Mục tiêu KL = {${klList.join(", ")}}, đã biết GT = {${Array.from(gtSet).join(", ")}}.`
+    });
+
+    let cycle = 0;
+
+    while (goalStack.length > 0 && cycle < this.maxCycles) {
+      const topFrame = goalStack[0];
+      const currentGoal = topFrame.goal;
+      if (proven.has(currentGoal)) {
+        goalStack.shift();
+        continue;
+      }
+      if (failedGoals.has(currentGoal)) {
+        goalStack.shift();
+        continue;
+      }
+
+      const candidates = (rulesByConclusion.get(currentGoal) || []).filter(r => !usedRuleIds.has(r.id));
+      if (candidates.length === 0) {
+        failedGoals.add(currentGoal);
+        goalStack.shift();
+        if (!rulesByConclusion.has(currentGoal)) {
+          missing.add(currentGoal);
+        }
+        continue;
+      }
+
+      cycle++;
+      const evaluations = this._sortEvaluations(
+        candidates.map(r => this._evaluateCandidateRule(r, proven, evalContext)),
+        strategy
+      );
+      const chosen = evaluations[0];
+      const chosenRule = chosen.rule;
+
+      const missingPrems = (chosenRule.premises || []).filter(p => !proven.has(p));
+      const allSatisfied = missingPrems.length === 0;
+      let stepStatusNote = "";
+
+      if (allSatisfied) {
+        usedRuleIds.add(chosenRule.id);
+        if (!vet.includes(chosenRule.id)) vet.push(chosenRule.id);
+        proven.add(currentGoal);
+        goalStack.shift();
+        stepStatusNote = `Chứng minh được mục tiêu [${currentGoal}] bằng luật [${chosenRule.id}] (tiền đề đều thỏa mãn).`;
+      } else {
+        // Kiểm tra xem có tiền đề nào chắc chắn bất khả thi (nút lá ngoài GT hoặc sub-goal đã quay lui thất bại)
+        const deadPremises = missingPrems.filter(p => !rulesByConclusion.has(p) || failedGoals.has(p) || topFrame.ancestors.has(p));
+        const subGoalsToPush = [];
+        if (deadPremises.length === 0) {
+          missingPrems.forEach(p => {
+            if (rulesByConclusion.has(p) && !failedGoals.has(p) && !topFrame.ancestors.has(p)) {
+              const nextAnc = new Set(topFrame.ancestors);
+              nextAnc.add(p);
+              subGoalsToPush.push({ goal: p, ancestors: nextAnc });
+            }
+          });
+        }
+
+        if (deadPremises.length === 0 && subGoalsToPush.length > 0 && !expandedRuleIds.has(chosenRule.id)) {
+          // Mở rộng đệ quy sang các mục tiêu con trước, giữ topFrame trên ngăn xếp để quay lại xác nhận
+          expandedRuleIds.add(chosenRule.id);
+          goalStack.unshift(...subGoalsToPush);
+          stepStatusNote = `Truy lùi từ [${currentGoal}] theo [${chosenRule.id}]; tách mục tiêu con: {${subGoalsToPush.map(s => s.goal).join(", ")}}.`;
+        } else {
+          // Quay lui (Slide 13): luật này gặp ngõ cụt -> loại khỏi ứng viên, thử luật thay thế cho currentGoal nếu còn
+          usedRuleIds.add(chosenRule.id);
+          missingPrems.forEach(p => {
+            if (!rulesByConclusion.has(p)) missing.add(p);
+          });
+          const otherCandidates = (rulesByConclusion.get(currentGoal) || []).filter(r => !usedRuleIds.has(r.id));
+          if (otherCandidates.length === 0) {
+            failedGoals.add(currentGoal);
+            goalStack.shift();
+            stepStatusNote = `Quay lui: [${chosenRule.id}] thiếu dữ kiện {${missingPrems.join(", ")}} và không còn luật thay thế cho [${currentGoal}].`;
+          } else {
+            stepStatusNote = `Quay lui từ [${chosenRule.id}] (thiếu {${missingPrems.join(", ")}}), chuyển sang luật ứng viên tiếp theo cho [${currentGoal}].`;
+          }
+        }
+      }
+
+      const remainingRules = rules.filter(r => !usedRuleIds.has(r.id));
+      const isGoal = klList.length > 0 && klList.every(k => proven.has(k));
+      const effectiveMissing = isGoal ? [] : Array.from(missing);
+
+      steps.push({
+        cycle,
+        mode: "backward",
+        stepName: `Chu kỳ ${cycle}`,
+        currentGoal,
+        selectedRule: chosenRule.id,
+        selectedRuleObj: chosenRule,
+        evaluations,
+        chosenBest: chosen,
+        TG: Array.from(proven),
+        R: remainingRules.map(r => r.id),
+        THOA: candidates.map(r => r.id),
+        VET: [...vet],
+        GOALS: goalStack.map(f => f.goal),
+        MISSING: effectiveMissing,
+        isGoalReached: isGoal,
+        message: stepStatusNote
+      });
+
+      if (isGoal) break;
+    }
+
+    const success = klList.length > 0 && klList.every(k => proven.has(k));
+    const finalMissing = success ? [] : Array.from(missing);
+    return {
+      success,
+      mode: "backward",
+      status: success ? "Đúng" : "Sai",
+      steps,
+      finalVET: vet,
+      finalTG: Array.from(proven),
+      missingFacts: finalMissing,
+      isGoalReached: success,
+      totalCycles: cycle
+    };
+  }
+}
+
+class FPGBackwardChainingEngine extends BaseGraphBackwardEngine {
+  constructor(selectedCase = null, options = {}) {
+    super(selectedCase, options);
+    this.fpgGraph = selectedCase ? MedicalGraphAlgorithms.buildMedicalFPG(selectedCase, this.kb) : null;
+  }
+
+  _evaluateCandidateRule(rule, provenSet, context) {
+    const gtSet = context.gtSet || new Set();
+    const edges = context.fpgEdges || [];
+    const { kc } = MedicalGraphAlgorithms.calculateFPGBackwardHeuristic(rule, gtSet, edges);
+    const missingPrems = (rule.premises || []).filter(p => !provenSet.has(p));
+    return {
+      rule,
+      ruleId: rule.id,
+      ruleName: rule.name || rule.id,
+      conclusion: rule.conclusion,
+      kc,
+      missingCount: missingPrems.length,
+      missingPremises: missingPrems,
+      formulaStr: `h(${rule.id}, GT) = max d(f, GT) = ${kc === Infinity ? "∞" : kc}`
+    };
+  }
+
+  simulate(selectedCase, options = {}) {
+    this.selectedCase = selectedCase;
+    this.fpgGraph = MedicalGraphAlgorithms.buildMedicalFPG(selectedCase, this.kb);
+    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase, this.kb);
+    const strategy = options.conflictStrategy || (selectedCase && selectedCase.conflictStrategy) || this.conflictStrategy || "heuristic";
+    return this._runBackwardSimulation(selectedCase, rules, {
+      gtSet: new Set((selectedCase && selectedCase.gt) || []),
+      fpgEdges: this.fpgGraph.edges,
+      strategy
+    });
+  }
+}
+
+class RPGBackwardChainingEngine extends BaseGraphBackwardEngine {
+  constructor(selectedCase = null, options = {}) {
+    super(selectedCase, options);
+    this.rpgGraph = selectedCase ? MedicalGraphAlgorithms.buildMedicalRPG(selectedCase, this.kb) : null;
+  }
+
+  _evaluateCandidateRule(rule, provenSet, context) {
+    const rGtIds = context.rGtIds || new Set();
+    const edges = context.rpgEdges || [];
+    const ruleConclusionSet = context.ruleConclusionSet || new Set();
+    const kc = MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(rule.id, rGtIds, edges);
+    const missingPrems = (rule.premises || []).filter(p => !provenSet.has(p));
+    const hasDeadLeaf = missingPrems.some(p => !ruleConclusionSet.has(p));
+    return {
+      rule,
+      ruleId: rule.id,
+      ruleName: rule.name || rule.id,
+      conclusion: rule.conclusion,
+      kc,
+      hasDeadLeaf,
+      missingCount: missingPrems.length,
+      missingPremises: missingPrems,
+      formulaStr: `h(${rule.id}) = KC(R_GT, ${rule.id}) = ${kc === Infinity ? "∞" : kc}`
+    };
+  }
+
+  simulate(selectedCase, options = {}) {
+    this.selectedCase = selectedCase;
+    this.rpgGraph = MedicalGraphAlgorithms.buildMedicalRPG(selectedCase, this.kb);
+    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase, this.kb);
+    const strategy = options.conflictStrategy || (selectedCase && selectedCase.conflictStrategy) || this.conflictStrategy || "heuristic";
+    return this._runBackwardSimulation(selectedCase, rules, {
+      rGtIds: this.rpgGraph.rGtIds,
+      rpgEdges: this.rpgGraph.edges,
+      strategy
+    });
+  }
+}
+
 if (typeof window !== "undefined") {
   window.MEDICAL_KB_GRAPH_DATA = MEDICAL_KB_GRAPH_DATA;
   window.MedicalGraphAlgorithms = MedicalGraphAlgorithms;
   window.FPGForwardChainingEngine = FPGForwardChainingEngine;
   window.RPGForwardChainingEngine = RPGForwardChainingEngine;
+  window.FPGBackwardChainingEngine = FPGBackwardChainingEngine;
+  window.RPGBackwardChainingEngine = RPGBackwardChainingEngine;
 }
 
 if (typeof module !== "undefined" && module.exports) {
@@ -778,6 +1162,8 @@ if (typeof module !== "undefined" && module.exports) {
     MEDICAL_KB_GRAPH_DATA,
     MedicalGraphAlgorithms,
     FPGForwardChainingEngine,
-    RPGForwardChainingEngine
+    RPGForwardChainingEngine,
+    FPGBackwardChainingEngine,
+    RPGBackwardChainingEngine
   };
 }

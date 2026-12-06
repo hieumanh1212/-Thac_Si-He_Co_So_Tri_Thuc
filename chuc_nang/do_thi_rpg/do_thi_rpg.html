@@ -126,6 +126,24 @@
 
         <!-- BỘ ĐIỀU KHIỂN BƯỚC SUY DIỄN CHẨN ĐOÁN -->
         <div class="sim-controls">
+          <div style="display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;">
+            <button id="btnModeDiagnosis" class="btn-primary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0; display: none;" title="Hiển thị đúng toàn bộ luật & hội chứng đã kích hoạt từ kết quả Chẩn đoán">
+              <i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán
+            </button>
+            <button id="btnModeForward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Suy diễn Tiến tối ưu Heuristic RPG (dừng ngay khi chạm KL)">
+              <i class="fa-solid fa-arrow-trend-up"></i> Suy diễn Tiến (h&#770;)
+            </button>
+            <button id="btnModeBackward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Suy diễn Lùi trên RPG (từ R_KL về R_GT)">
+              <i class="fa-solid fa-bullseye"></i> Suy diễn Lùi
+            </button>
+          </div>
+          <select id="simStrategySelect" class="btn-secondary" style="padding: 0.38rem 0.6rem; font-size: 0.8rem; border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary);" title="Chiến lược giải quyết xung đột tập THOA (Slide 9, 10, 16, 17, 25–28)">
+            <option value="heuristic">Chiến lược: Heuristic (ĥ → min)</option>
+            <option value="csmin">Chiến lược: csmin (Chỉ số nhỏ nhất)</option>
+            <option value="csmax">Chiến lược: csmax (Chỉ số lớn nhất)</option>
+            <option value="queue">Chiến lược: Queue (Hàng đợi FIFO)</option>
+            <option value="stack">Chiến lược: Stack (Ngăn xếp LIFO)</option>
+          </select>
           <button id="btnToggleFilterRelated" class="btn-secondary"
             style="padding: 0.4rem 0.85rem; font-size: 0.82rem; border-color: #10b981; color: #10b981; background-color: rgba(16, 185, 129, 0.15);"
             title="Đang chỉ hiển thị các tri thức liên quan tới ca bệnh này. Bấm để hiển thị toàn bộ mạng tri thức">
@@ -140,6 +158,10 @@
           <button id="btnResetSim" class="btn-secondary" style="padding: 0.4rem 0.7rem; font-size: 0.82rem;"
             title="Đặt lại ca bệnh">
             <i class="fa-solid fa-rotate-left"></i> Đặt lại
+          </button>
+          <button id="btnToggleDebug" class="btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem; border-color: rgba(168, 85, 247, 0.55); color: #c084fc;"
+            title="Mở bảng Debug chi tiết từng chu kỳ suy diễn (TG, THOA, VET, đánh giá xung đột, ngăn xếp lùi)">
+            <i class="fa-solid fa-bug"></i> Debug
           </button>
         </div>
       </div>
@@ -161,8 +183,29 @@
         <span class="tag-pill"><strong>Vết luật chẩn đoán (VET):</strong> <code id="bannerVET"
             style="color: #38bdf8;">&empty;</code></span>
         <span class="tag-pill"><strong>Hàm lượng giá:</strong>
-          <code>h&#770;(R) = KC(R, R<sub>KL</sub>) &rarr; min</code></span>
+          <code id="bannerHeuristicFormula">h&#770;(R) = KC(R, R<sub>KL</sub>) &rarr; min</code></span>
+        <span class="tag-pill"><strong>Hướng khuyến nghị (Slide 15):</strong>
+          <code id="bannerDirectionHint" style="color: #a855f7;">-</code></span>
       </div>
+    </div>
+
+    <!-- Bảng Debug chi tiết từng chu kỳ suy diễn -->
+    <div id="inferenceDebugPanel" style="display: none; margin-bottom: 1.25rem;"></div>
+
+    <!-- Thông báo khi chưa có dữ liệu chẩn đoán lâm sàng -->
+    <div id="noCasesPlaceholder" class="card" style="display: none; text-align: center; padding: 2.5rem 1.5rem; margin-bottom: 1.5rem; border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 12px; background: rgba(15, 23, 42, 0.75);">
+      <div style="font-size: 3rem; color: #38bdf8; margin-bottom: 0.75rem;">
+        <i class="fa-solid fa-notes-medical"></i>
+      </div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">
+        Chưa Có Dữ Liệu Suy Diễn Chẩn Đoán
+      </h3>
+      <p style="max-width: 620px; margin: 0 auto 1.25rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+        Đồ thị <strong>RPG</strong> bắt buộc phải nhận dữ liệu thực tế sau khi đã trải qua quá trình suy diễn tiến tại phân hệ Chẩn Đoán. Hãy thực hiện chẩn đoán lâm sàng để trực quan hóa toàn bộ mạng luật suy diễn thực tế!
+      </p>
+      <a href="../chan_doan/chan_doan.html" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.5rem; font-size: 0.95rem; text-decoration: none; border-radius: 8px; font-weight: 600;">
+        <i class="fa-solid fa-stethoscope"></i> Thực hiện Chẩn Đoán Ngay
+      </a>
     </div>
 
     <!-- Layout 2 Cột: Canvas bên trái & Inspector bên phải -->
@@ -256,8 +299,13 @@
 
   <!-- ==================== SCRIPTS ==================== -->
   <script src="../../js/tien_ich_chung.js"></script>
+  <script src="../../js/co_so_du_lieu/tri_thuc_mac_dinh.js"></script>
+  <script src="../../js/co_so_du_lieu/dong_co_csdl.js"></script>
+  <script src="../../js/dong_co/bieu_dien_frames.js"></script>
+  <script src="../quan_ly_tri_thuc/mo_hinh_tri_thuc.js"></script>
   <script src="../../js/dong_co/suy_dien_tien.js"></script>
   <script src="../../js/dong_co/thuat_toan_rpg_fpg.js"></script>
+  <script src="../../js/dong_co/go_roi_suy_dien.js"></script>
   <script src="ve_do_thi_rpg.js"></script>
 
   <script>
@@ -273,18 +321,99 @@
       const bannerTG = document.getElementById("bannerTG");
       const bannerTHOA = document.getElementById("bannerTHOA");
       const bannerVET = document.getElementById("bannerVET");
+      const bannerHeuristicFormula = document.getElementById("bannerHeuristicFormula");
+      const bannerDirectionHint = document.getElementById("bannerDirectionHint");
       const rpgTableBody = document.getElementById("rpgTableBody");
       const rpgTraceTableBody = document.getElementById("rpgTraceTableBody");
 
+      const btnModeDiagnosis = document.getElementById("btnModeDiagnosis");
+      const btnModeForward = document.getElementById("btnModeForward");
+      const btnModeBackward = document.getElementById("btnModeBackward");
+      const simStrategySelect = document.getElementById("simStrategySelect");
       const btnToggleFilterRelated = document.getElementById("btnToggleFilterRelated");
       const btnStepSim = document.getElementById("btnStepSim");
       const btnAutoSim = document.getElementById("btnAutoSim");
       const btnResetSim = document.getElementById("btnResetSim");
+      const btnToggleDebug = document.getElementById("btnToggleDebug");
+      const inferenceDebugPanel = document.getElementById("inferenceDebugPanel");
 
       let currentCase = null;
+      let currentMode = "forward";
       let simulationResult = null;
       let currentStepIndex = 0;
       let isFilterRelated = true;
+      let currentDirectionInfo = null;
+
+      function updateDebugButtonState() {
+        if (!btnToggleDebug || !inferenceDebugger) return;
+        const opened = inferenceDebugger.isOpen();
+        btnToggleDebug.className = opened ? "btn-primary" : "btn-secondary";
+        btnToggleDebug.style.borderColor = opened ? "#a855f7" : "rgba(168, 85, 247, 0.55)";
+        btnToggleDebug.style.color = opened ? "#ffffff" : "#c084fc";
+        btnToggleDebug.style.background = opened ? "#9333ea" : "";
+        btnToggleDebug.innerHTML = opened
+          ? '<i class="fa-solid fa-bug"></i> Đóng Debug'
+          : '<i class="fa-solid fa-bug"></i> Debug';
+      }
+
+      const inferenceDebugger = (typeof InferenceDebugger !== "undefined")
+        ? new InferenceDebugger({
+            container: inferenceDebugPanel,
+            graphType: "rpg",
+            onJumpStep: (idx) => {
+              if (!simulationResult || !simulationResult.steps) return;
+              currentStepIndex = Math.max(0, Math.min(idx, simulationResult.steps.length - 1));
+              updateSimulationUI();
+            },
+            onClose: () => updateDebugButtonState()
+          })
+        : null;
+      updateDebugButtonState();
+
+      function updateModeButtons() {
+        const hasFiredRules = currentCase && Array.isArray(currentCase.firedRuleIds) && currentCase.firedRuleIds.length > 0;
+        if (btnModeDiagnosis) {
+          btnModeDiagnosis.style.display = hasFiredRules ? "inline-flex" : "none";
+          btnModeDiagnosis.className = currentMode === "diagnosis" ? "btn-primary" : "btn-secondary";
+        }
+        if (btnModeForward) {
+          btnModeForward.className = currentMode === "forward" ? "btn-primary" : "btn-secondary";
+        }
+        if (btnModeBackward) {
+          btnModeBackward.className = currentMode === "backward" ? "btn-primary" : "btn-secondary";
+        }
+        if (simStrategySelect) {
+          const isDiag = currentMode === "diagnosis";
+          simStrategySelect.disabled = isDiag || !currentCase;
+          simStrategySelect.style.opacity = isDiag ? "0.5" : "1";
+          const queueOpt = simStrategySelect.querySelector('option[value="queue"]');
+          const stackOpt = simStrategySelect.querySelector('option[value="stack"]');
+          const isBackward = currentMode === "backward";
+          if (queueOpt) queueOpt.disabled = isBackward;
+          if (stackOpt) stackOpt.disabled = isBackward;
+          if (isBackward && (simStrategySelect.value === "queue" || simStrategySelect.value === "stack")) {
+            simStrategySelect.value = "heuristic";
+          }
+        }
+        if (bannerHeuristicFormula) {
+          const strat = simStrategySelect ? simStrategySelect.value : "heuristic";
+          const stratLabelMap = {
+            csmin: "csmin (chỉ số nhỏ nhất)",
+            csmax: "csmax (chỉ số lớn nhất)",
+            queue: "Queue (FIFO)",
+            stack: "Stack (LIFO)"
+          };
+          if (currentMode === "diagnosis") {
+            bannerHeuristicFormula.innerHTML = "Tái hiện đầy đủ Vết luật thực tế từ Chẩn đoán (CF / Đa luật)";
+          } else if (strat !== "heuristic") {
+            bannerHeuristicFormula.innerHTML = `${currentMode === "backward" ? "Suy diễn Lùi" : "Suy diễn Tiến"} — ${stratLabelMap[strat] || strat}`;
+          } else {
+            bannerHeuristicFormula.innerHTML = currentMode === "backward"
+              ? "h(R) = KC<sub>RPG</sub>(R<sub>GT</sub>, R) &rarr; min (Suy diễn Lùi)"
+              : "h&#770;(R) = KC<sub>RPG</sub>(R, R<sub>KL</sub>) &rarr; min (Suy diễn Tiến tối ưu)";
+          }
+        }
+      }
 
       function updateFilterButtonState() {
         if (!btnToggleFilterRelated) return;
@@ -309,34 +438,115 @@
         onNodeHover: (node) => renderInspector(node || rpgVisualizer.selectedNode)
       });
 
-      // 1. Nạp danh sách ca bệnh lâm sàng vào select box
-      let cases = [...(window.MEDICAL_KB_GRAPH_DATA.cases || [])];
-
-      // Đọc ca chẩn đoán thực tế mới nhất từ phân hệ Chẩn đoán lâm sàng
-      const liveCaseRaw = sessionStorage.getItem("LATEST_DIAGNOSIS_CASE");
+      // 1. Nạp danh sách ca bệnh lâm sàng sau khi suy diễn chẩn đoán
+      let cases = [];
       let liveCase = null;
-      if (liveCaseRaw) {
-        try {
-          liveCase = JSON.parse(liveCaseRaw);
-          if (liveCase && liveCase.gt && liveCase.gt.length > 0) {
-            cases = [liveCase, ...cases];
+      const dbEngine = (typeof DatabaseEngine !== "undefined") ? new DatabaseEngine() : null;
+
+      // Hàm chuyển đổi một phiên chẩn đoán từ CSDL thành ca bệnh lâm sàng chuẩn cho đồ thị
+      function transformSessionToCase(session) {
+        if (!session) return null;
+        const parsedTime = session.timestamp
+          ? new Date(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(String(session.timestamp).trim()) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(String(session.timestamp).trim()) ? `${String(session.timestamp).trim().replace(" ", "T")}Z` : session.timestamp)
+          : null;
+        const timeStr = (parsedTime && !Number.isNaN(parsedTime.getTime()))
+          ? parsedTime.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false })
+          : "";
+        
+        let targetDisId = session.topDiseaseId;
+        if (!targetDisId || targetDisId === "KHÔNG_XÁC_ĐỊNH" || !targetDisId.startsWith("D")) {
+          const validResult = (session.results || []).find(r => r.diseaseId && r.diseaseId.startsWith("D"));
+          if (validResult) {
+            targetDisId = validResult.diseaseId;
+          } else {
+            const validSummary = (session.resultsSummary || []).find(r => r.diseaseId && r.diseaseId.startsWith("D"));
+            targetDisId = validSummary ? validSummary.diseaseId : "D01";
           }
-        } catch (e) {
-          console.warn("Lỗi nạp ca chẩn đoán thực tế:", e);
         }
+
+        const facts = (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {};
+        let targetDisName = session.topDiseaseName;
+        if (!targetDisName || targetDisName === "Không xác định") {
+          targetDisName = facts[targetDisId] ? facts[targetDisId].name : targetDisId;
+        }
+
+        const firedRulesMap = new Map();
+        const firedIds = new Set();
+        if (Array.isArray(session.firedRules)) {
+          session.firedRules.forEach(r => {
+            const id = typeof r === "string" ? r : (r.ruleId || r.id);
+            if (id) {
+              firedIds.add(id);
+              firedRulesMap.set(id, r);
+            }
+          });
+        }
+        (session.results || []).forEach(res => {
+          (res.firedRules || []).forEach(r => {
+            const id = typeof r === "string" ? r : (r.ruleId || r.id);
+            if (id) {
+              firedIds.add(id);
+              firedRulesMap.set(id, r);
+            }
+          });
+        });
+        (session.traceLogs || []).forEach(t => {
+          if (t.type === "RULE_FIRED" && t.ruleId) {
+            firedIds.add(t.ruleId);
+            if (!firedRulesMap.has(t.ruleId) && t.details) {
+              firedRulesMap.set(t.ruleId, t.details);
+            }
+          }
+        });
+
+        const rawSymptoms = session.inputSymptoms || {};
+        const gt = Object.keys(rawSymptoms).filter(sId => rawSymptoms[sId] !== undefined && rawSymptoms[sId] > 0);
+        const finalGT = gt.length > 0 ? gt : Object.keys(rawSymptoms);
+
+        return {
+          id: session.id,
+          sessionId: session.id,
+          name: `Phiên khám [${session.id}]: ${targetDisName}`,
+          description: `Phiên khám bệnh ghi nhận lúc ${timeStr}. Triệu chứng thực tế: ${finalGT.join(", ")}`,
+          gt: finalGT,
+          kl: [targetDisId],
+          targetDiseaseName: `${targetDisName} (${targetDisId})`,
+          targetDiseaseId: targetDisId,
+          firedRuleIds: Array.from(firedIds),
+          firedRules: Array.from(firedRulesMap.values()),
+          timestamp: session.timestamp ? new Date(session.timestamp).getTime() : Date.now()
+        };
       }
 
       function renderCaseOptions() {
+        if (cases.length === 0) {
+          rpgCaseSelect.innerHTML = `<option value="">(Chưa có phiên chẩn đoán nào)</option>`;
+          rpgCaseSelect.disabled = true;
+          return;
+        }
+        rpgCaseSelect.disabled = false;
         rpgCaseSelect.innerHTML = cases.map(c => `
           <option value="${c.id}" ${c.id === 'LIVE_DIAGNOSIS' ? 'style="font-weight: 700; color: #10b981;"' : ''}>
             ${c.id === 'LIVE_DIAGNOSIS' ? '🩺 ' : ''}${c.name}
           </option>
         `).join("");
       }
-      renderCaseOptions();
 
-      function loadCase(caseId) {
+      function loadCase(caseId, forcedMode = null) {
         currentCase = cases.find(c => c.id === caseId) || cases[0];
+        if (!currentCase) return;
+        const hasFiredRules = Array.isArray(currentCase.firedRuleIds) && currentCase.firedRuleIds.length > 0;
+        if (forcedMode === "backward") {
+          currentMode = "backward";
+        } else if (forcedMode === "forward") {
+          currentMode = hasFiredRules ? "diagnosis" : "forward";
+        } else if (forcedMode === "diagnosis" && hasFiredRules) {
+          currentMode = "diagnosis";
+        } else {
+          currentMode = currentCase.mode === "backward" ? "backward" : (hasFiredRules ? "diagnosis" : "forward");
+        }
+        currentCase.mode = currentMode;
+        updateModeButtons();
         rpgVisualizer.setCase(currentCase);
         rpgVisualizer.setFilterRelatedOnly(isFilterRelated);
 
@@ -353,13 +563,30 @@
         bannerKL.textContent = `{${(currentCase.kl || []).join(", ")}} (${currentCase.targetDiseaseName || ''})`;
         bannerRGT.textContent = `{${Array.from(rpgData.rGtIds).join(", ") || "∅"}}`;
         bannerRKL.textContent = `{${Array.from(rpgData.rKlIds).join(", ") || "∅"}}`;
+        if (bannerDirectionHint && window.MedicalGraphAlgorithms && window.MedicalGraphAlgorithms.analyzeInferenceDirection) {
+          currentDirectionInfo = window.MedicalGraphAlgorithms.analyzeInferenceDirection(rpgData.rules, currentCase.gt, currentCase.kl);
+          bannerDirectionHint.textContent = `${currentDirectionInfo.direction} (${currentDirectionInfo.ruleCode}: b_t=${currentDirectionInfo.bt}, b_l=${currentDirectionInfo.bl})`;
+          bannerDirectionHint.title = currentDirectionInfo.reason;
+        } else {
+          currentDirectionInfo = null;
+        }
 
         initSimulation();
         renderInspector(null);
       }
 
       function initSimulation(startFromBeginning = false) {
-        simulationResult = window.MedicalGraphAlgorithms.simulateForwardChainingWithRPG(currentCase);
+        if (!currentCase) return;
+        currentCase.mode = currentMode;
+        updateModeButtons();
+        const conflictStrategy = simStrategySelect ? simStrategySelect.value : "heuristic";
+        if (currentMode === "diagnosis") {
+          simulationResult = window.MedicalGraphAlgorithms.simulateDiagnosisReplay(currentCase, "rpg");
+        } else if (currentMode === "backward") {
+          simulationResult = window.MedicalGraphAlgorithms.simulateBackwardChainingWithRPG(currentCase, null, { conflictStrategy });
+        } else {
+          simulationResult = window.MedicalGraphAlgorithms.simulateForwardChainingWithRPG(currentCase, null, { conflictStrategy });
+        }
         // Với ca chẩn đoán thực tế hoặc khi vừa mở ca bệnh: mặc định hiển thị ở bước cuối cùng (hoàn tất suy diễn mạng luật)
         if (!startFromBeginning && simulationResult && simulationResult.steps && simulationResult.steps.length > 0) {
           currentStepIndex = simulationResult.steps.length - 1;
@@ -381,12 +608,24 @@
           new Set(currentStep.VET || []),
           currentStep.selectedRule,
           new Set(currentStep.TG || []),
-          new Set(currentStep.THOA || [])
+          new Set(currentStep.THOA || []),
+          { mode: currentMode, missingFacts: new Set(currentStep.MISSING || []) }
         );
 
         const rpgData = window.MedicalGraphAlgorithms.buildMedicalRPG(currentCase);
         renderAnalysisTable(currentCase, rpgData, currentStep);
         renderTraceTable();
+        if (inferenceDebugger) {
+          inferenceDebugger.render({
+            clinicalCase: currentCase,
+            mode: currentMode,
+            conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
+            simulationResult,
+            currentStepIndex,
+            directionInfo: currentDirectionInfo,
+            facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
+          });
+        }
       }
 
       function renderTraceTable() {
@@ -397,7 +636,10 @@
           const ruleDisplay = st.selectedRule ? `<span class="badge-rule">${st.selectedRule}</span>` : `<span style="color: var(--text-muted);">-</span>`;
           const thoaDisplay = (st.THOA || []).join(", ") || "∅";
           const tgDisplay = (st.TG || []).join(", ");
-          const rDisplay = (st.R || []).join(", ") || "∅";
+          const rArr = st.R || [];
+          const rDisplay = rArr.length === 0
+            ? "∅"
+            : (rArr.length > 8 ? `${rArr.slice(0, 8).join(", ")}, … (${rArr.length} luật)` : rArr.join(", "));
           const vetDisplay = (st.VET || []).join(", ") || "∅";
 
           let evalHtml = "";
@@ -405,23 +647,29 @@
             evalHtml = st.evaluations.map(ev => {
               const isSelected = st.selectedRule === ev.ruleId;
               const kcStr = ev.kc === Infinity ? "&infin;" : ev.kc;
-              return `<span class="eval-pill ${isSelected ? 'selected' : ''}">h&#770;(${ev.ruleId}) = KC(${ev.ruleId}, R<sub>KL</sub>) = ${kcStr}${isSelected ? ' (*)' : ''}</span>`;
+              const expr = currentMode === "backward"
+                ? `h(${ev.ruleId}) = KC(R<sub>GT</sub>, ${ev.ruleId}) = ${kcStr}${ev.missingCount ? ` (thiếu ${ev.missingCount})` : ""}`
+                : `h&#770;(${ev.ruleId}) = KC(${ev.ruleId}, R<sub>KL</sub>) = ${kcStr}`;
+              return `<span class="eval-pill ${isSelected ? 'selected' : ''}">${expr}${isSelected ? ' (*)' : ''}</span>`;
             }).join(" ");
           } else {
             evalHtml = `<span style="color: var(--text-muted);">Khởi tạo ban đầu</span>`;
           }
 
           const isGoal = st.isGoalReached;
+          const missingSuffix = (currentMode === "backward" && st.MISSING && st.MISSING.length > 0)
+            ? `<div style="font-size: 0.72rem; color: #f97316; margin-top: 2px;">Thiếu (WHY): {${st.MISSING.join(", ")}}</div>`
+            : "";
 
           return `
             <tr class="${st.cycle === currentStepIndex ? 'active-step-row' : ''}">
               <td style="text-align: center; font-weight: 700;">${st.cycle === 0 ? 'KT' : st.cycle}</td>
               <td style="text-align: center;">${ruleDisplay}</td>
-              <td style="font-family: monospace;">{${thoaDisplay}}</td>
-              <td>${evalHtml}</td>
-              <td style="font-family: monospace; color: #10b981;">{${tgDisplay}}</td>
-              <td style="font-family: monospace; color: var(--text-secondary);">{${rDisplay}}</td>
-              <td style="font-family: monospace; font-weight: bold; color: #38bdf8;">{${vetDisplay}} ${isGoal ? '✓ (Hoàn tất)' : ''}</td>
+              <td style="font-family: monospace; white-space: normal; word-break: break-word;">{${thoaDisplay}}</td>
+              <td>${evalHtml}${missingSuffix}</td>
+              <td style="font-family: monospace; color: #10b981; white-space: normal; word-break: break-word;">{${tgDisplay}}</td>
+              <td style="font-family: monospace; color: var(--text-secondary); max-width: 190px; white-space: normal; word-break: break-word; font-size: 0.78rem;" title="{${rArr.join(", ")}}">{${rDisplay}}</td>
+              <td style="font-family: monospace; font-weight: bold; color: #38bdf8; white-space: normal;">{${vetDisplay}} ${isGoal ? '✓ (Hoàn tất)' : ''}</td>
             </tr>
           `;
         }).join("");
@@ -431,18 +679,21 @@
         let rules = rpgData.rules || [];
         const edges = rpgData.edges || [];
         const facts = window.MEDICAL_KB_GRAPH_DATA.facts || {};
+        const klSet = new Set(clinicalCase.kl || []);
         const activeRule = currentStep ? currentStep.selectedRule : null;
         const vetSet = new Set(currentStep ? currentStep.VET || [] : []);
         const thoaSet = new Set(currentStep ? currentStep.THOA || [] : []);
 
         if (isFilterRelated) {
-          rules = rules.filter(r => {
-            const isR_GT = rpgData.rGtIds.has(r.id);
-            const isR_KL = rpgData.rKlIds.has(r.id);
-            const isFired = vetSet.has(r.id);
-            const kc = window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, rpgData.rKlIds, edges);
-            return isR_GT || isR_KL || isFired || (kc !== Infinity);
-          });
+          const extraIds = new Set([
+            ...(clinicalCase.firedRuleIds || []),
+            ...vetSet,
+            ...thoaSet,
+            ...(activeRule ? [activeRule] : [])
+          ]);
+          const gtSet = new Set(clinicalCase.gt || []);
+          const relevantIds = window.MedicalGraphAlgorithms.getRelevantRuleIds(rules, klSet, extraIds, gtSet);
+          rules = rules.filter(r => relevantIds.has(r.id));
         }
 
         const rowData = rules.map(r => {
@@ -451,7 +702,9 @@
           const isFired = vetSet.has(r.id);
           const isSelected = activeRule === r.id;
           const isInTHOA = thoaSet.has(r.id);
-          const kc = window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, rpgData.rKlIds, edges);
+          const kc = currentMode === "backward"
+            ? window.MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(r.id, rpgData.rGtIds, edges)
+            : window.MedicalGraphAlgorithms.calculateRPGDistanceToR_KL(r.id, rpgData.rKlIds, edges);
           return { rule: r, isR_GT, isR_KL, isFired, isSelected, isInTHOA, kc };
         });
 
@@ -461,9 +714,9 @@
           const concName = (facts[r.conclusion] || {}).name || r.conclusion;
 
           const kcDisplay = item.kc === Infinity
-            ? "<span style='color: var(--text-muted);'>&infin; (Không dẫn tới KL)</span>"
+            ? `<span style='color: var(--text-muted);'>&infin; (${currentMode === "backward" ? "Chưa nối R_GT" : "Không dẫn tới KL"})</span>`
             : (item.kc === 0
-              ? "<span style='color: #10b981; font-weight: bold;'>0 (Đích chẩn đoán)</span>"
+              ? `<span style='color: #10b981; font-weight: bold;'>0 (${currentMode === "backward" ? "Thuộc R_GT" : "Đích chẩn đoán"})</span>`
               : `<span style='color: #38bdf8; font-weight: bold;'>${item.kc} bước</span>`);
 
           let priorityBadge = "";
@@ -472,13 +725,13 @@
           } else if (item.isFired) {
             priorityBadge = `<span class="stat-pill success"><i class="fa-solid fa-check"></i> Đã nạp vào VET</span>`;
           } else if (item.isInTHOA) {
-            priorityBadge = `<span class="stat-pill warning"><i class="fa-solid fa-bolt"></i> Thỏa tiền đề (THOA)</span>`;
+            priorityBadge = `<span class="stat-pill warning"><i class="fa-solid fa-bolt"></i> ${currentMode === "backward" ? "Luật ứng viên" : "Thỏa tiền đề (THOA)"}</span>`;
           } else if (item.isR_GT && item.kc !== Infinity) {
             priorityBadge = `<span class="stat-pill success">Ưu tiên (R_GT)</span>`;
           } else if (item.kc === 0) {
             priorityBadge = `<span class="stat-pill" style="color: #f43f5e; border-color: rgba(244,63,94,0.4);">Kết luận bệnh</span>`;
           } else if (item.kc === 1) {
-            priorityBadge = `<span class="stat-pill warning">Kế cận kết luận</span>`;
+            priorityBadge = `<span class="stat-pill warning">${currentMode === "backward" ? "Kế cận R_GT" : "Kế cận kết luận"}</span>`;
           } else {
             priorityBadge = `<span class="stat-pill" style="opacity: 0.5;">Khác</span>`;
           }
@@ -506,31 +759,50 @@
 
       function renderInspector(node) {
         if (!node) {
+          const formulaDesc = currentMode === "backward"
+            ? "<code>h(R) = KC(R<sub>GT</sub>, R) &rarr; min</code> giúp suy diễn Lùi từ tập đích R<sub>KL</sub> chọn nhánh gần tập triệu chứng GT nhất."
+            : "<code>h&#770;(R) = KC(R, R<sub>KL</sub>) &rarr; min</code> giúp động cơ suy diễn Tiến chọn chuỗi luật ngắn nhất tới chẩn đoán.";
           inspectorContent.innerHTML = `
             <p style="margin-bottom: 0.75rem;">
               Nhấp chuột hoặc rê chuột vào bất kỳ <strong>Đỉnh Luật Y tế (R)</strong> trên đồ thị RPG để kiểm tra liên hệ trước sau và hàm heuristic chẩn đoán.
             </p>
             <div class="stat-pill success" style="margin-bottom: 0.5rem;">
-              <i class="fa-solid fa-circle-check"></i> Đồ thị liên hệ trước giữa các luật y tế RPG
+              <i class="fa-solid fa-circle-check"></i> Đồ thị liên hệ trước giữa các luật y tế RPG (${currentMode === "backward" ? "Suy diễn Lùi" : "Suy diễn Tiến"})
             </div>
             <div class="formula-card">
               <strong>Ý nghĩa lâm sàng của đồ thị RPG:</strong><br>
-              • <strong>Tầng 1 (Bên trái):</strong> Các luật xác định <em>Hội chứng trung gian</em> từ triệu chứng ban đầu của bệnh nhân.<br>
-              • <strong>Tầng 2 (Bên phải):</strong> Các luật tổng hợp <em>Hội chứng + Dấu hiệu đặc hiệu</em> để chẩn đoán xác định bệnh.<br>
-              • <strong>Cung nối:</strong> Mang tên Hội chứng cầu nối giữa 2 tầng luật.<br>
-              • <strong>Độ đo heuristic:</strong> <code>h&#770;(R) = KC(R, R<sub>KL</sub>) &rarr; min</code> giúp động cơ suy diễn chọn chuỗi luật ngắn nhất tới chẩn đoán.
+              • <strong>Tầng 1 (Bên trái):</strong> Các luật xuất phát từ <em>triệu chứng ban đầu (R<sub>GT</sub>)</em>.<br>
+              • <strong>Tầng trung gian:</strong> Các luật nối hội chứng cầu nối.<br>
+              • <strong>Tầng cuối (Bên phải):</strong> Các luật tổng hợp kết luận <em>bệnh chẩn đoán đích (R<sub>KL</sub>)</em>.<br>
+              • <strong>Độ đo heuristic:</strong> ${formulaDesc}
             </div>
           `;
           return;
         }
 
-        const r = node.ruleData;
         const facts = window.MEDICAL_KB_GRAPH_DATA.facts || {};
         const premsStr = (node.premises || []).map(p => `${p} (${(facts[p] || {}).name || p})`).join("<br>+ ");
         const concName = (facts[node.conclusion] || {}).name || node.conclusion;
 
         const incomingEdges = rpgVisualizer.edges.filter(e => e.to.id === node.id);
         const outgoingEdges = rpgVisualizer.edges.filter(e => e.from.id === node.id);
+
+        const heuristicCardHtml = currentMode === "backward"
+          ? `
+            <div class="formula-card">
+              <strong>Hàm lượng giá Heuristic RPG (Suy diễn Lùi):</strong><br>
+              • Khoảng cách từ <code>R<sub>GT</sub></code>: <code>h(${node.id}) = KC(R<sub>GT</sub>, ${node.id}) = <strong>${node.kcFromR_GT === Infinity ? '&infin;' : node.kcFromR_GT}</strong></code> bước.<br>
+              • Khoảng cách tới <code>R<sub>KL</sub></code>: <code>KC(${node.id}, R<sub>KL</sub>) = <strong>${node.kcToR_KL === Infinity ? '&infin;' : node.kcToR_KL}</strong></code> bước.<br>
+              ${node.kcFromR_GT === 0 ? '&rarr; Luật này đã thỏa trực tiếp từ GT (thuộc R<sub>GT</sub>)!' : (node.kcFromR_GT === Infinity ? '&rarr; Luật này hiện chưa nối thông về tập luật gốc R<sub>GT</sub>.' : `&rarr; Cách tập R<sub>GT</sub> ${node.kcFromR_GT} bước liên hệ trước.`)}
+            </div>
+          `
+          : `
+            <div class="formula-card">
+              <strong>Hàm lượng giá Heuristic RPG (Suy diễn Tiến):</strong><br>
+              <code>h&#770;(${node.id}) = KC(${node.id}, R<sub>KL</sub>) = <strong>${node.kcToR_KL === Infinity ? '&infin;' : node.kcToR_KL}</strong></code> bước.<br>
+              ${node.kcToR_KL === 0 ? '&rarr; Đây là luật trực tiếp đưa ra kết luận chẩn đoán!' : (node.kcToR_KL === Infinity ? '&rarr; Luật này không tham gia vào chuỗi chẩn đoán bệnh mục tiêu của ca này.' : `&rarr; Cần kích hoạt tiếp ${node.kcToR_KL} luật để hoàn tất chẩn đoán.`)}
+            </div>
+          `;
 
         inspectorContent.innerHTML = `
           <div style="margin-bottom: 0.75rem;">
@@ -549,11 +821,7 @@
             <strong>Kết luận THÌ:</strong> <strong style="color: #10b981;">${node.conclusion}</strong> (${concName})
           </div>
 
-          <div class="formula-card">
-            <strong>Hàm lượng giá Heuristic RPG:</strong><br>
-            <code>h&#770;(${node.id}) = KC(${node.id}, R<sub>KL</sub>) = <strong>${node.kcToR_KL === Infinity ? '&infin;' : node.kcToR_KL}</strong></code> bước.<br>
-            ${node.kcToR_KL === 0 ? '&rarr; Đây là luật trực tiếp đưa ra kết luận chẩn đoán!' : (node.kcToR_KL === Infinity ? '&rarr; Luật này không tham gia vào chuỗi chẩn đoán bệnh mục tiêu của ca này.' : `&rarr; Cần kích hoạt tiếp ${node.kcToR_KL} luật để hoàn tất chẩn đoán.`)}
-          </div>
+          ${heuristicCardHtml}
 
           <div style="margin-top: 0.6rem; font-size: 0.83rem;">
             <strong>Luật liên hệ trước:</strong><br>
@@ -568,6 +836,30 @@
       }
 
       // Event listeners
+      if (btnModeDiagnosis) {
+        btnModeDiagnosis.addEventListener("click", () => {
+          currentMode = "diagnosis";
+          initSimulation(false);
+        });
+      }
+      if (btnModeForward) {
+        btnModeForward.addEventListener("click", () => {
+          currentMode = "forward";
+          initSimulation(false);
+        });
+      }
+      if (btnModeBackward) {
+        btnModeBackward.addEventListener("click", () => {
+          currentMode = "backward";
+          initSimulation(false);
+        });
+      }
+      if (simStrategySelect) {
+        simStrategySelect.addEventListener("change", () => {
+          if (currentMode === "diagnosis") currentMode = "forward";
+          initSimulation(false);
+        });
+      }
       if (btnToggleFilterRelated) {
         btnToggleFilterRelated.addEventListener("click", () => {
           isFilterRelated = !isFilterRelated;
@@ -601,6 +893,24 @@
         initSimulation(true);
       });
 
+      if (btnToggleDebug && inferenceDebugger) {
+        btnToggleDebug.addEventListener("click", () => {
+          inferenceDebugger.toggle();
+          updateDebugButtonState();
+          if (inferenceDebugger.isOpen()) {
+            inferenceDebugger.render({
+              clinicalCase: currentCase,
+              mode: currentMode,
+              conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
+              simulationResult,
+              currentStepIndex,
+              directionInfo: currentDirectionInfo,
+              facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
+            });
+          }
+        });
+      }
+
       rpgCaseSelect.addEventListener("change", (e) => {
         loadCase(e.target.value);
       });
@@ -609,42 +919,115 @@
       document.getElementById("btnZoomOut").addEventListener("click", () => rpgVisualizer.zoomOut());
       document.getElementById("btnResetGraph").addEventListener("click", () => rpgVisualizer.resetView());
 
-      // Tự động nhận diện ca bệnh từ URL param (?focus=... hoặc ?case=... hoặc ?disease=...)
-      const urlParams = new URLSearchParams(window.location.search);
-      const targetParam = urlParams.get("focus") || urlParams.get("case") || urlParams.get("disease");
-      const diseaseParam = urlParams.get("disease");
+      // Khởi tạo nạp ca bệnh và xử lý ca được chọn
+      async function initializeAndHandleCase() {
+        cases = [];
 
-      let selectedCaseId = cases.length > 0 ? cases[0].id : null;
-
-      if (diseaseParam && liveCase) {
-        const diseaseMeta = (window.MEDICAL_KB_GRAPH_DATA.facts || {})[diseaseParam];
-        liveCase.kl = [diseaseParam];
-        if (diseaseMeta) {
-          liveCase.targetDiseaseName = `${diseaseMeta.name} (${diseaseParam})`;
-          liveCase.name = `Ca chẩn đoán thực tế: ${diseaseMeta.name}`;
-          renderCaseOptions();
+        // 1. Đọc ca chẩn đoán thực tế mới nhất từ phân hệ Chẩn đoán lâm sàng
+        const liveCaseRaw = sessionStorage.getItem("LATEST_DIAGNOSIS_CASE");
+        if (liveCaseRaw) {
+          try {
+            liveCase = JSON.parse(liveCaseRaw);
+            if (liveCase && liveCase.gt && liveCase.gt.length > 0) {
+              cases.push(liveCase);
+            }
+          } catch (e) {
+            console.warn("Lỗi nạp ca chẩn đoán thực tế:", e);
+          }
         }
-      }
 
-      if (targetParam) {
-        const found = cases.find(c =>
-          c.id === targetParam ||
-          (c.kl && c.kl.includes(targetParam)) ||
-          c.id.toLowerCase() === targetParam.toLowerCase()
-        );
-        if (found) {
-          selectedCaseId = found.id;
+        // 2. Đồng bộ Cơ sở tri thức đầy đủ từ SQLite / IndexedDB + nạp phiên khám từ CSDL
+        if (dbEngine) {
+          try {
+            await dbEngine.init();
+            if (typeof KnowledgeBaseManager !== "undefined") {
+              const kbManager = new KnowledgeBaseManager(dbEngine);
+              await kbManager.lamMoiTuCSDL();
+            }
+            const sessions = await dbEngine.getInferenceSessions();
+            if (sessions && sessions.length > 0) {
+              sessions.forEach(sess => {
+                if (cases.some(c => c.sessionId === sess.id || (c.timestamp && sess.timestamp && Math.abs(c.timestamp - new Date(sess.timestamp).getTime()) < 1000))) {
+                  return;
+                }
+                const cCase = transformSessionToCase(sess);
+                if (cCase && cCase.gt && cCase.gt.length > 0) {
+                  cases.push(cCase);
+                }
+              });
+            }
+          } catch (err) {
+            console.warn("Lỗi đọc lịch sử chẩn đoán từ CSDL:", err);
+          }
+        }
+
+        renderCaseOptions();
+
+        const emptyState = document.getElementById("noCasesPlaceholder");
+        const graphLayout = document.querySelector(".rpg-layout");
+        const simButtons = [btnModeDiagnosis, btnModeForward, btnModeBackward, simStrategySelect, btnToggleFilterRelated, btnStepSim, btnAutoSim, btnResetSim, btnToggleDebug];
+
+        if (cases.length === 0) {
+          if (emptyState) emptyState.style.display = "block";
+          if (graphLayout) graphLayout.style.opacity = "0.35";
+          simButtons.forEach(btn => { if (btn) btn.disabled = true; });
+          bannerName.textContent = "Chưa có ca chẩn đoán lâm sàng";
+          bannerDesc.textContent = "Đồ thị bắt buộc nhận dữ liệu sau khi đã trải qua suy diễn tại chuẩn đoán. Vui lòng thực hiện chẩn đoán trước!";
+          bannerGT.textContent = "∅";
+          bannerKL.textContent = "∅";
+          bannerRGT.textContent = "∅";
+          bannerRKL.textContent = "∅";
+          bannerTG.textContent = "∅";
+          bannerTHOA.textContent = "∅";
+          bannerVET.textContent = "∅";
+          if (bannerDirectionHint) bannerDirectionHint.textContent = "∅";
+          return;
+        }
+
+        if (emptyState) emptyState.style.display = "none";
+        if (graphLayout) graphLayout.style.opacity = "1";
+        simButtons.forEach(btn => { if (btn) btn.disabled = false; });
+
+        // Tự động nhận diện ca bệnh & chế độ từ URL param (?focus=...&disease=...&mode=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetParam = urlParams.get("focus") || urlParams.get("case") || urlParams.get("disease");
+        const diseaseParam = urlParams.get("disease");
+        const modeParam = urlParams.get("mode");
+
+        let selectedCaseId = cases[0].id;
+
+        if (diseaseParam && liveCase) {
+          const diseaseMeta = (window.MEDICAL_KB_GRAPH_DATA.facts || {})[diseaseParam];
+          liveCase.kl = [diseaseParam];
+          if (diseaseMeta) {
+            liveCase.targetDiseaseName = `${diseaseMeta.name} (${diseaseParam})`;
+            liveCase.name = `Ca chẩn đoán thực tế: ${diseaseMeta.name}`;
+            renderCaseOptions();
+          }
+        }
+
+        if (targetParam) {
+          const found = cases.find(c =>
+            c.id === targetParam ||
+            (c.kl && c.kl.includes(targetParam)) ||
+            c.id.toLowerCase() === targetParam.toLowerCase()
+          );
+          if (found) {
+            selectedCaseId = found.id;
+          } else if (liveCase) {
+            selectedCaseId = "LIVE_DIAGNOSIS";
+          }
         } else if (liveCase) {
           selectedCaseId = "LIVE_DIAGNOSIS";
         }
-      } else if (liveCase) {
-        selectedCaseId = "LIVE_DIAGNOSIS";
+
+        if (selectedCaseId) {
+          rpgCaseSelect.value = selectedCaseId;
+          loadCase(selectedCaseId, modeParam === "backward" ? "backward" : (modeParam === "forward" ? "forward" : null));
+        }
       }
 
-      if (selectedCaseId) {
-        rpgCaseSelect.value = selectedCaseId;
-        loadCase(selectedCaseId);
-      }
+      initializeAndHandleCase();
     });
   </script>
 </body>

@@ -124,14 +124,14 @@
         <!-- BỘ ĐIỀU KHIỂN BƯỚC SUY DIỄN CHẨN ĐOÁN -->
         <div class="sim-controls">
           <div style="display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;">
-            <button id="btnModeDiagnosis" class="btn-primary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0; display: none;" title="Hiển thị đúng toàn bộ luật & hội chứng đã kích hoạt từ kết quả Chẩn đoán">
+            <button id="btnModeDiagnosis" class="btn-primary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0; display: none;" title="Tái hiện chính xác 100% chu kỳ, CF và vết luật thực tế từ phân hệ Chẩn đoán">
               <i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán
             </button>
-            <button id="btnModeForward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Suy diễn Tiến tối ưu Heuristic FPG (Slide 18)">
-              <i class="fa-solid fa-arrow-trend-up"></i> Suy diễn Tiến (h&#770;)
+            <button id="btnModeForward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Slide lý thuyết: Suy diễn Tiến chọn 1 luật/chu kỳ và dừng ngay khi chạm đích KL (Slide 18)">
+              <i class="fa-solid fa-arrow-trend-up"></i> Suy diễn Tiến (Slide h&#770;)
             </button>
-            <button id="btnModeBackward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Suy diễn Lùi trên FPG (Slide 28)">
-              <i class="fa-solid fa-bullseye"></i> Suy diễn Lùi
+            <button id="btnModeBackward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Slide lý thuyết: Suy diễn Lùi quay lui trên FPG (Slide 28)">
+              <i class="fa-solid fa-bullseye"></i> Suy diễn Lùi (Slide)
             </button>
           </div>
           <select id="simStrategySelect" class="btn-secondary" style="padding: 0.38rem 0.6rem; font-size: 0.8rem; border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary);" title="Chiến lược giải quyết xung đột tập THOA (Slide 9, 10, 16, 17, 25–28)">
@@ -363,11 +363,24 @@
         : null;
       updateDebugButtonState();
 
+      function hasDiagnosisReplayData(c) {
+        return Boolean(
+          c && (
+            (Array.isArray(c.firedRuleIds) && c.firedRuleIds.length > 0) ||
+            (c.backwardInfo && Array.isArray(c.backwardInfo.involvedRuleIds) && c.backwardInfo.involvedRuleIds.length > 0)
+          )
+        );
+      }
+
       function updateModeButtons() {
-        const hasFiredRules = currentCase && Array.isArray(currentCase.firedRuleIds) && currentCase.firedRuleIds.length > 0;
+        const hasDiagData = hasDiagnosisReplayData(currentCase);
+        const isDiagBackward = currentCase && currentCase.diagnosisOriginMode === "backward";
         if (btnModeDiagnosis) {
-          btnModeDiagnosis.style.display = hasFiredRules ? "inline-flex" : "none";
+          btnModeDiagnosis.style.display = hasDiagData ? "inline-flex" : "none";
           btnModeDiagnosis.className = currentMode === "diagnosis" ? "btn-primary" : "btn-secondary";
+          btnModeDiagnosis.innerHTML = isDiagBackward
+            ? '<i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán (Lùi)'
+            : '<i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán (Tiến CF)';
         }
         if (btnModeForward) {
           btnModeForward.className = currentMode === "forward" ? "btn-primary" : "btn-secondary";
@@ -397,13 +410,15 @@
             stack: "Stack (LIFO)"
           };
           if (currentMode === "diagnosis") {
-            bannerHeuristicFormula.innerHTML = "Tái hiện đầy đủ Vết luật &amp; Hội chứng từ kết quả Chẩn đoán";
+            bannerHeuristicFormula.innerHTML = isDiagBackward
+              ? "Tái hiện Chẩn đoán Lùi thực tế (kiểm chứng nhánh &amp; WHY từ Chẩn đoán)"
+              : "Tái hiện Chẩn đoán Tiến MYCIN CF theo từng chu kỳ (đồng nhất với Chẩn đoán)";
           } else if (strat !== "heuristic") {
-            bannerHeuristicFormula.innerHTML = `${currentMode === "backward" ? "Suy diễn Lùi" : "Suy diễn Tiến"} — ${stratLabelMap[strat] || strat}`;
+            bannerHeuristicFormula.innerHTML = `${currentMode === "backward" ? "Suy diễn Lùi (Slide)" : "Suy diễn Tiến (Slide)"} — ${stratLabelMap[strat] || strat}`;
           } else {
             bannerHeuristicFormula.innerHTML = currentMode === "backward"
-              ? "h(r, GT) = max<sub>f &isin; left</sub> d(f, GT) &rarr; min (Slide 28)"
-              : "h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min (Slide 18)";
+              ? "h(r, GT) = max<sub>f &isin; left</sub> d(f, GT) &rarr; min (Mô phỏng Slide 28)"
+              : "h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min (Mô phỏng Slide 18)";
           }
         }
       }
@@ -499,12 +514,15 @@
         return {
           id: session.id,
           sessionId: session.id,
+          mode: session.mode === "backward" ? "backward" : "forward",
+          diagnosisOriginMode: session.mode === "backward" ? "backward" : "forward",
           name: `Phiên khám [${session.id}]: ${targetDisName}`,
           description: `Phiên khám bệnh ghi nhận lúc ${timeStr}. Triệu chứng thực tế: ${finalGT.join(", ")}`,
           gt: finalGT,
           kl: [targetDisId],
           targetDiseaseName: `${targetDisName} (${targetDisId})`,
           targetDiseaseId: targetDisId,
+          results: session.results || [],
           firedRuleIds: Array.from(firedIds),
           firedRules: Array.from(firedRulesMap.values()),
           timestamp: session.timestamp ? new Date(session.timestamp).getTime() : Date.now()
@@ -528,17 +546,24 @@
       function loadCase(caseId, forcedMode = null) {
         currentCase = cases.find(c => c.id === caseId) || cases[0];
         if (!currentCase) return;
-        const hasFiredRules = Array.isArray(currentCase.firedRuleIds) && currentCase.firedRuleIds.length > 0;
+        const hasDiagData = hasDiagnosisReplayData(currentCase);
         if (forcedMode === "backward") {
-          currentMode = "backward";
+          if (hasDiagData && currentCase.backwardInfo) {
+            currentCase.diagnosisOriginMode = "backward";
+            currentMode = "diagnosis";
+          } else {
+            currentMode = "backward";
+          }
         } else if (forcedMode === "forward") {
-          currentMode = hasFiredRules ? "diagnosis" : "forward";
-        } else if (forcedMode === "diagnosis" && hasFiredRules) {
+          currentCase.diagnosisOriginMode = "forward";
+          currentMode = hasDiagData ? "diagnosis" : "forward";
+        } else if (forcedMode === "diagnosis" && hasDiagData) {
           currentMode = "diagnosis";
         } else {
-          currentMode = currentCase.mode === "backward" ? "backward" : (hasFiredRules ? "diagnosis" : "forward");
+          currentCase.diagnosisOriginMode = currentCase.diagnosisOriginMode || (currentCase.mode === "backward" ? "backward" : "forward");
+          currentMode = hasDiagData ? "diagnosis" : (currentCase.mode === "backward" ? "backward" : "forward");
         }
-        currentCase.mode = currentMode;
+        currentCase.mode = currentMode === "backward" ? "backward" : (currentCase.diagnosisOriginMode === "backward" ? "backward" : "forward");
         updateModeButtons();
         fpgVisualizer.setCase(currentCase);
         fpgVisualizer.setFilterRelatedOnly(isFilterRelated);
@@ -593,12 +618,15 @@
         bannerTHOA.textContent = currentStep.THOA && currentStep.THOA.length > 0 ? `{${currentStep.THOA.join(", ")}}` : "∅";
         bannerVET.textContent = currentStep.VET && currentStep.VET.length > 0 ? `{${currentStep.VET.join(", ")}}` : "∅";
 
+        const effectiveMode = (simulationResult && simulationResult.diagnosisSubMode === "backward")
+          ? "backward"
+          : (currentMode === "backward" ? "backward" : "forward");
         fpgVisualizer.setSimulationState(
           new Set(currentStep.TG || []),
           currentStep.selectedRule,
           new Set(currentStep.THOA || []),
           new Set(currentStep.VET || []),
-          { mode: currentMode, missingFacts: new Set(currentStep.MISSING || []) }
+          { mode: effectiveMode, missingFacts: new Set(currentStep.MISSING || []) }
         );
 
         renderTraceTable();
@@ -705,9 +733,16 @@
         if (!simulationResult || !simulationResult.steps) return;
 
         const stepsToShow = simulationResult.steps.slice(0, currentStepIndex + 1);
+        const isBackwardView = currentMode === "backward" || simulationResult.diagnosisSubMode === "backward";
 
-        traceTableBody.innerHTML = stepsToShow.map(st => {
-          const ruleDisplay = st.selectedRule ? `<span class="badge-rule">${st.selectedRule}</span>` : `<span style="color: var(--text-muted);">-</span>`;
+        traceTableBody.innerHTML = stepsToShow.map((st, sIdx) => {
+          const selArr = Array.isArray(st.selectedRules) && st.selectedRules.length > 0
+            ? st.selectedRules
+            : (st.selectedRule ? [st.selectedRule] : []);
+          const selSet = new Set(selArr);
+          const ruleDisplay = selArr.length > 0
+            ? selArr.map(id => `<span class="badge-rule">${id}</span>`).join(" ")
+            : `<span style="color: var(--text-muted);">-</span>`;
           const thoaDisplay = (st.THOA || []).join(", ") || "∅";
           const tgDisplay = (st.TG || []).join(", ");
           const rArr = st.R || [];
@@ -719,11 +754,12 @@
           let evalHtml = "";
           if (st.evaluations && st.evaluations.length > 0) {
             evalHtml = st.evaluations.map(ev => {
-              const isSelected = st.selectedRule === ev.ruleId;
+              const isSelected = selSet.has(ev.ruleId);
               const kcStr = ev.kc === Infinity ? "&infin;" : ev.kc;
-              const expr = currentMode === "backward"
-                ? `h(${ev.ruleId}, GT) = ${kcStr}${ev.missingCount ? ` (thiếu ${ev.missingCount})` : ""}`
-                : `h&#770;(${ev.ruleId}) = KC(${ev.conclusion}, KL) = ${kcStr}`;
+              const cfStr = ev.outputCF !== undefined ? ` | CF=${Number(ev.outputCF).toFixed(4)}` : "";
+              const expr = isBackwardView
+                ? `h(${ev.ruleId}, GT) = ${kcStr}${ev.missingCount ? ` (thiếu ${ev.missingCount})` : ""}${cfStr}`
+                : `h&#770;(${ev.ruleId}) = KC(${ev.conclusion}, KL) = ${kcStr}${cfStr}`;
               return `<span class="eval-pill ${isSelected ? 'selected' : ''}">${expr}${isSelected ? ' (*)' : ''}</span>`;
             }).join(" ");
           } else {
@@ -731,12 +767,12 @@
           }
 
           const isGoal = st.isGoalReached;
-          const missingSuffix = (currentMode === "backward" && st.MISSING && st.MISSING.length > 0)
+          const missingSuffix = (isBackwardView && st.MISSING && st.MISSING.length > 0)
             ? `<div style="font-size: 0.72rem; color: #f97316; margin-top: 2px;">Thiếu (WHY): {${st.MISSING.join(", ")}}</div>`
             : "";
 
           return `
-            <tr class="${st.cycle === currentStepIndex ? 'active-step-row' : ''}">
+            <tr class="${sIdx === currentStepIndex ? 'active-step-row' : ''}">
               <td style="text-align: center; font-weight: 700;">${st.cycle === 0 ? 'KT' : st.cycle}</td>
               <td style="text-align: center;">${ruleDisplay}</td>
               <td style="font-family: monospace; white-space: normal; word-break: break-word;">{${thoaDisplay}}</td>

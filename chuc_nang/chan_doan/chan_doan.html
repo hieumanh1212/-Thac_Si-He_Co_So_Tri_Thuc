@@ -408,24 +408,22 @@
             ).catch(err => console.warn("Lỗi lưu lịch sử chẩn đoán:", err));
           }
         },
-        onFocusGraph: async (diseaseId, mode = "forward") => {
-          try { saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId, mode); } catch (e) {}
+        onFocusGraph: async (diseaseId) => {
+          try { saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId, "forward"); } catch (e) {}
           await waitPendingSave();
-          window.location.href = `../do_thi_rpg/do_thi_rpg.html?focus=LIVE_DIAGNOSIS&disease=${encodeURIComponent(diseaseId || "")}&mode=${encodeURIComponent(mode)}`;
+          window.location.href = `../do_thi_rpg/do_thi_rpg.html?focus=LIVE_DIAGNOSIS&disease=${encodeURIComponent(diseaseId || "")}`;
         },
-        onFocusFpg: async (diseaseId, mode = "forward") => {
-          try { saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId, mode); } catch (e) {}
+        onFocusFpg: async (diseaseId) => {
+          try { saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, diseaseId, "forward"); } catch (e) {}
           await waitPendingSave();
-          window.location.href = `../do_thi_fpg/do_thi_fpg.html?focus=LIVE_DIAGNOSIS&disease=${encodeURIComponent(diseaseId || "")}&mode=${encodeURIComponent(mode)}`;
+          window.location.href = `../do_thi_fpg/do_thi_fpg.html?focus=LIVE_DIAGNOSIS&disease=${encodeURIComponent(diseaseId || "")}`;
         }
       });
 
       document.querySelectorAll(".btn-chain-rpg, a[href*='do_thi_rpg']").forEach(btn => {
         btn.addEventListener("click", () => {
           if (diagnosisController.lastInferenceResult || Object.keys(diagnosisController.currentSelectedSymptoms || {}).length > 0) {
-            const mode = diagnosisController.currentInferTab || "forward";
-            const targetDis = mode === "backward" ? diagnosisController.currentBackwardTargetDiseaseId : null;
-            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, targetDis, mode);
+            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, null, "forward");
           }
         });
       });
@@ -433,9 +431,7 @@
       document.querySelectorAll(".btn-chain-fpg, a[href*='do_thi_fpg']").forEach(btn => {
         btn.addEventListener("click", () => {
           if (diagnosisController.lastInferenceResult || Object.keys(diagnosisController.currentSelectedSymptoms || {}).length > 0) {
-            const mode = diagnosisController.currentInferTab || "forward";
-            const targetDis = mode === "backward" ? diagnosisController.currentBackwardTargetDiseaseId : null;
-            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, targetDis, mode);
+            saveLiveDiagnosisCase(diagnosisController.lastInferenceResult, diagnosisController.currentSelectedSymptoms, null, "forward");
           }
         });
       });

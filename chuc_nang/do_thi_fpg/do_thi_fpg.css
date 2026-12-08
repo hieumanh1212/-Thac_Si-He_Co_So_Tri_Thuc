@@ -346,3 +346,93 @@
   color: #059669;
   border-color: #10b981;
 }
+
+/* ==================== TAB ĐIỀU HƯỚNG GỌN NHẸ (ĐỒ THỊ / NHẬT KÝ / ĐÁNH GIÁ / DEBUG) ==================== */
+.graph-view-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.graph-view-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.graph-view-tab-btn:hover {
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--text-primary);
+}
+
+.graph-view-tab-btn.active {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #10b981;
+}
+
+.graph-view-tab-btn[data-graph-tab="debug"].active {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #c084fc;
+}
+
+.graph-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(148, 163, 184, 0.15);
+  color: var(--text-secondary);
+}
+
+.graph-view-tab-btn.active .graph-tab-badge {
+  background: rgba(16, 185, 129, 0.22);
+  color: #10b981;
+}
+
+.graph-tab-pane {
+  display: none;
+}
+
+.graph-tab-pane.active {
+  display: block;
+}
+
+[data-theme="light"] .graph-view-tabs {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+[data-theme="light"] .graph-view-tab-btn.active {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #059669;
+}
+
+[data-theme="light"] .graph-view-tab-btn[data-graph-tab="debug"].active {
+  background: #f3e8ff;
+  border-color: #a855f7;
+  color: #7e22ce;
+}

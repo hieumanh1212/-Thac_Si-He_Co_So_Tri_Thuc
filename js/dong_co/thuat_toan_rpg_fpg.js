@@ -230,63 +230,6 @@ class MedicalGraphAlgorithms {
   }
 
   /**
-   * Tính khoảng cách trên FPG từ tập giả thiết GT tới sự kiện f: d(f, GT) (Slide 28)
-   * d(f, GT) = 0 nếu f ∈ GT; = độ dài đường đi ngắn nhất từ GT tới f nếu tồn tại; = ∞ nếu không.
-   */
-  static calculateFPGDistanceFromGT(targetFactId, gtSet, fpgEdges) {
-    if (!gtSet || gtSet.size === 0) return Infinity;
-    if (gtSet.has(targetFactId)) return 0;
-
-    const adj = new Map();
-    (fpgEdges || []).forEach(e => {
-      if (!adj.has(e.from)) adj.set(e.from, []);
-      adj.get(e.from).push(e.to);
-    });
-
-    const queue = [];
-    const visited = new Set();
-    gtSet.forEach(gtId => {
-      queue.push([gtId, 0]);
-      visited.add(gtId);
-    });
-
-    while (queue.length > 0) {
-      const [current, dist] = queue.shift();
-      if (current === targetFactId) {
-        return dist;
-      }
-      const neighbors = adj.get(current) || [];
-      for (const nxt of neighbors) {
-        if (!visited.has(nxt)) {
-          visited.add(nxt);
-          queue.push([nxt, dist + 1]);
-        }
-      }
-    }
-    return Infinity;
-  }
-
-  /**
-   * Hàm lượng giá Suy diễn Lùi trên FPG (Slide 28):
-   * h(r, GT) = max_{f ∈ left} d(f, GT) -> min
-   */
-  static calculateFPGBackwardHeuristic(rule, gtSet, fpgEdges) {
-    const premises = rule.premises || [];
-    if (premises.length === 0) return { kc: Infinity, premiseDistances: [] };
-
-    const premiseDistances = premises.map(pId => ({
-      id: pId,
-      dist: this.calculateFPGDistanceFromGT(pId, gtSet, fpgEdges)
-    }));
-
-    const maxDist = Math.max(...premiseDistances.map(item => item.dist));
-    return {
-      kc: maxDist,
-      premiseDistances
-    };
-  }
-
-  /**
    * Lọc tập luật liên quan (hữu ích):
    * - Chuỗi suy diễn ngược dẫn tới tập mục tiêu KL
    * - Chuỗi luật khả dĩ kích hoạt trực tiếp từ bao đóng tập giả thiết GT (giữ ổn định đồ thị qua mọi chu kỳ)
@@ -390,7 +333,7 @@ class MedicalGraphAlgorithms {
         if (i === j) continue;
         const ri = rules[i];
         const rj = rules[j];
-        if ((rj.premises || []).includes(ri.conclusion)) {
+        if (ri.conclusion && (rj.premises || []).includes(ri.conclusion)) {
           edges.push({
             from: ri.id,
             to: rj.id,
@@ -435,43 +378,6 @@ class MedicalGraphAlgorithms {
       }
     }
 
-    return Infinity;
-  }
-
-  /**
-   * Tính khoảng cách từ tập luật R_GT tới luật R trên RPG: KC_RPG(R_GT, R)
-   * Dùng cho hàm lượng giá Suy diễn Lùi trên RPG.
-   */
-  static calculateRPGDistanceFromR_GT(ruleId, rGtIds, rpgEdges) {
-    if (!rGtIds || rGtIds.size === 0) return Infinity;
-    if (rGtIds.has(ruleId)) return 0;
-
-    const adj = new Map();
-    (rpgEdges || []).forEach(e => {
-      if (!adj.has(e.from)) adj.set(e.from, []);
-      adj.get(e.from).push(e.to);
-    });
-
-    const queue = [];
-    const visited = new Set();
-    rGtIds.forEach(id => {
-      queue.push([id, 0]);
-      visited.add(id);
-    });
-
-    while (queue.length > 0) {
-      const [current, dist] = queue.shift();
-      if (current === ruleId) {
-        return dist;
-      }
-      const neighbors = adj.get(current) || [];
-      for (const nxt of neighbors) {
-        if (!visited.has(nxt)) {
-          visited.add(nxt);
-          queue.push([nxt, dist + 1]);
-        }
-      }
-    }
     return Infinity;
   }
 
@@ -565,7 +471,7 @@ class MedicalGraphAlgorithms {
   }
 
   /**
-   * KẾ THỪA SUY DIỄN TIẾN & LÙI CHO ĐỒ THỊ FPG VÀ RPG
+   * KẾ THỪA SUY DIỄN TIẾN CHO ĐỒ THỊ FPG VÀ RPG
    */
   static simulateForwardChainingWithFPG(selectedCase, customKB = null, options = {}) {
     const engine = new FPGForwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
@@ -577,19 +483,8 @@ class MedicalGraphAlgorithms {
     return engine.simulate(selectedCase, options);
   }
 
-  static simulateBackwardChainingWithFPG(selectedCase, customKB = null, options = {}) {
-    const engine = new FPGBackwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
-    return engine.simulate(selectedCase, options);
-  }
-
-  static simulateBackwardChainingWithRPG(selectedCase, customKB = null, options = {}) {
-    const engine = new RPGBackwardChainingEngine(selectedCase, { kb: getActiveKnowledgeBase(customKB), ...options });
-    return engine.simulate(selectedCase, options);
-  }
-
   /**
-   * Tái hiện đúng chuỗi luật & chu kỳ thực tế đã thực thi từ phân hệ Chẩn đoán
-   * (Hỗ trợ cả ForwardChainingEngine MYCIN CF theo từng cycle lẫn BackwardChainingEngine WHY/CF)
+   * Tái hiện đúng chuỗi luật & chu kỳ Suy diễn Tiến thực tế đã thực thi từ phân hệ Chẩn đoán
    * Giúp đồng nhất 100% kết quả, từng chu kỳ và vết luật từ Chẩn đoán lên đồ thị RPG/FPG.
    */
   static simulateDiagnosisReplay(selectedCase, graphType = "rpg", customKB = null) {
@@ -619,121 +514,7 @@ class MedicalGraphAlgorithms {
 
     const loc = (t, rList) => rList.filter(r => (r.premises || []).length > 0 && (r.premises || []).every(p => t.has(p)));
 
-    // --- NHÁNH 1: TÁI HIỆN SUY DIỄN LÙI TỪ CHẨN ĐOÁN (BackwardChainingEngine.evaluateHypothesis) ---
-    if (selectedCase.diagnosisOriginMode === "backward" && selectedCase.backwardInfo) {
-      const bInfo = selectedCase.backwardInfo;
-      const targetDisId = bInfo.targetDiseaseId || (selectedCase.kl && selectedCase.kl[0]) || "";
-      const involvedSet = new Set(bInfo.involvedRuleIds || []);
-      const satisfiedList = Array.isArray(bInfo.satisfiedRules) && bInfo.satisfiedRules.length > 0
-        ? bInfo.satisfiedRules
-        : (bInfo.firedRuleIds || []).map(id => ({ ruleId: id }));
-      const satisfiedMap = new Map(satisfiedList.map(s => [s.ruleId, s]));
-      const missingLeafIds = Array.isArray(bInfo.missingSymptomIds) ? bInfo.missingSymptomIds : [];
-
-      const tg = new Set(gtSet);
-      const vet = [];
-      const steps = [];
-
-      const goalCandidates = rules.filter(r => r.conclusion === targetDisId || involvedSet.has(r.id) || satisfiedMap.has(r.id));
-      const directGoalRules = goalCandidates.filter(r => r.conclusion === targetDisId);
-      const subGoalRules = goalCandidates.filter(r => r.conclusion !== targetDisId);
-
-      steps.push({
-        cycle: 0,
-        mode: "diagnosis",
-        diagnosisSubMode: "backward",
-        currentGoal: targetDisId,
-        stepName: "Khởi tạo Lùi (KT)",
-        TG: Array.from(tg),
-        R: goalCandidates.map(r => r.id),
-        THOA: directGoalRules.map(r => r.id),
-        VET: [],
-        GOALS: targetDisId ? [targetDisId] : [],
-        MISSING: [],
-        evaluations: directGoalRules.map(r => evalRule(r)),
-        selectedRule: null,
-        selectedRules: [],
-        isGoalReached: false,
-        message: `Khởi tạo Kiểm chứng Lùi từ Chẩn đoán cho mục tiêu [${targetDisId}]. Đã có GT = {${Array.from(tg).join(", ")}}.`
-      });
-
-      const phases = [];
-      if (subGoalRules.length > 0) {
-        phases.push({ label: "Chu kỳ 1 (Kiểm chứng Hội chứng trung gian)", rules: subGoalRules });
-      }
-      if (directGoalRules.length > 0) {
-        phases.push({ label: `Chu kỳ ${phases.length + 1} (Kiểm chứng Luật bệnh đích ${targetDisId})`, rules: directGoalRules });
-      }
-
-      phases.forEach((ph, idx) => {
-        const newlyFired = [];
-        const phaseMissing = new Set();
-        const evals = ph.rules.map(r => {
-          const isSat = satisfiedMap.has(r.id) || (r.premises || []).every(p => tg.has(p));
-          const satMeta = satisfiedMap.get(r.id);
-          const missingPrems = (r.premises || []).filter(p => !tg.has(p));
-          missingPrems.forEach(p => { if (missingLeafIds.includes(p) || !rules.some(other => other.conclusion === p)) phaseMissing.add(p); });
-          if (isSat) {
-            newlyFired.push(r);
-          }
-          return evalRule(r, {
-            outputCF: satMeta ? satMeta.outputCF : undefined,
-            missingPremises: missingPrems,
-            missingCount: missingPrems.length
-          });
-        });
-
-        newlyFired.forEach(r => {
-          if (!vet.includes(r.id)) vet.push(r.id);
-          if (r.conclusion) tg.add(r.conclusion);
-        });
-
-        const isLast = idx === phases.length - 1;
-        const stepMissing = isLast ? missingLeafIds : Array.from(phaseMissing);
-        const cfPct = Math.round((bInfo.currentCF || 0) * 100);
-        const isConfirmed = bInfo.status === "CONFIRMED" || (klSet.size > 0 && Array.from(klSet).every(k => tg.has(k)));
-        const selectedIds = newlyFired.map(r => r.id);
-
-        steps.push({
-          cycle: idx + 1,
-          mode: "diagnosis",
-          diagnosisSubMode: "backward",
-          currentGoal: targetDisId,
-          stepName: ph.label,
-          selectedRule: selectedIds[selectedIds.length - 1] || null,
-          selectedRules: selectedIds,
-          evaluations: evals,
-          TG: Array.from(tg),
-          R: goalCandidates.filter(r => !vet.includes(r.id)).map(r => r.id),
-          THOA: ph.rules.map(r => r.id),
-          VET: [...vet],
-          GOALS: isConfirmed ? [] : [targetDisId],
-          MISSING: stepMissing,
-          isGoalReached: isLast ? isConfirmed : false,
-          message: isLast
-            ? `Chẩn đoán Lùi [${targetDisId}]: ${bInfo.status} (CF=${cfPct}%), thỏa ${newlyFired.length}/${ph.rules.length} luật${stepMissing.length > 0 ? `, còn thiếu (WHY): {${stepMissing.join(", ")}}` : ""}.`
-            : `Kiểm chứng ${ph.rules.length} luật trung gian: thỏa {${selectedIds.join(", ") || "∅"}}.`
-        });
-      });
-
-      const isGoalReached = bInfo.status === "CONFIRMED" || (klSet.size > 0 && Array.from(klSet).every(k => tg.has(k)));
-      return {
-        success: isGoalReached,
-        mode: "diagnosis",
-        diagnosisSubMode: "backward",
-        backwardStatus: bInfo.status,
-        diagnosisCF: bInfo.currentCF,
-        status: bInfo.status === "CONFIRMED" ? "Đúng (CONFIRMED)" : (bInfo.status === "REFUTED" ? "REFUTED" : "Cần thêm dữ kiện (WHY)"),
-        steps,
-        finalVET: vet,
-        finalTG: Array.from(tg),
-        missingFacts: missingLeafIds,
-        isGoalReached,
-        totalCycles: phases.length
-      };
-    }
-
-    // --- NHÁNH 2: TÁI HIỆN SUY DIỄN TIẾN CF TỪ CHẨN ĐOÁN (ForwardChainingEngine.infer) ---
+    // --- TÁI HIỆN SUY DIỄN TIẾN CF TỪ CHẨN ĐOÁN (ForwardChainingEngine.infer) ---
     const firedEntries = [];
     const seenIds = new Set();
     if (Array.isArray(selectedCase.firedRules) && selectedCase.firedRules.length > 0) {
@@ -1082,289 +863,11 @@ class RPGForwardChainingEngine extends BaseForwardEngine {
   }
 }
 
-class BaseGraphBackwardEngine {
-  constructor(selectedCase = null, options = {}) {
-    this.kb = options.kb || getActiveKnowledgeBase();
-    this.selectedCase = selectedCase;
-    this.maxCycles = options.maxCycles || 60;
-    this.conflictStrategy = options.conflictStrategy || "heuristic";
-  }
-
-  _evaluateCandidateRule(rule, provenSet, context) {
-    throw new Error("Subclass must implement _evaluateCandidateRule");
-  }
-
-  _sortEvaluations(evaluations, strategy = "heuristic") {
-    if (strategy === "csmin") {
-      return [...evaluations].sort((a, b) => a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true }));
-    }
-    if (strategy === "csmax") {
-      return [...evaluations].sort((a, b) => b.ruleId.localeCompare(a.ruleId, undefined, { numeric: true }));
-    }
-    return [...evaluations].sort((a, b) => {
-      const deadA = a.hasDeadLeaf ? 1 : 0;
-      const deadB = b.hasDeadLeaf ? 1 : 0;
-      if (deadA !== deadB) return deadA - deadB;
-      const kcA = a.kc !== null && a.kc !== undefined ? a.kc : Infinity;
-      const kcB = b.kc !== null && b.kc !== undefined ? b.kc : Infinity;
-      if (kcA !== kcB) return kcA - kcB;
-      if (a.missingCount !== b.missingCount) return a.missingCount - b.missingCount;
-      return a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true });
-    });
-  }
-
-  _runBackwardSimulation(selectedCase, rules, context) {
-    const gtSet = new Set((selectedCase && selectedCase.gt) || []);
-    const klList = Array.isArray(selectedCase && selectedCase.kl)
-      ? [...selectedCase.kl]
-      : (selectedCase && selectedCase.kl ? [selectedCase.kl] : []);
-    const klSet = new Set(klList);
-
-    const proven = new Set(gtSet);
-    // goalStack chứa các khung { goal, ancestors: Set } để hỗ trợ DAG kim cương, tránh vòng lặp và quay lui chuẩn Slide 13
-    const goalStack = klList.filter(g => !proven.has(g)).map(g => ({ goal: g, ancestors: new Set([g]) }));
-    const failedGoals = new Set();
-    const missing = new Set();
-    const vet = [];
-    const usedRuleIds = new Set();
-    const expandedRuleIds = new Set();
-    const steps = [];
-
-    const rulesByConclusion = new Map();
-    rules.forEach(r => {
-      if (!rulesByConclusion.has(r.conclusion)) rulesByConclusion.set(r.conclusion, []);
-      rulesByConclusion.get(r.conclusion).push(r);
-    });
-
-    const strategy = (context && context.strategy) || this.conflictStrategy || "heuristic";
-    const ruleConclusionSet = new Set(rulesByConclusion.keys());
-    const evalContext = { ...context, ruleConclusionSet };
-
-    const initialGoal = goalStack[0] ? goalStack[0].goal : (klList[0] || null);
-    const initCandidates = initialGoal ? (rulesByConclusion.get(initialGoal) || []) : [];
-    const initEvals = initCandidates.map(r => this._evaluateCandidateRule(r, proven, evalContext));
-
-    steps.push({
-      cycle: 0,
-      mode: "backward",
-      stepName: "Khởi tạo (KT)",
-      currentGoal: initialGoal,
-      TG: Array.from(proven),
-      R: rules.map(r => r.id),
-      THOA: initCandidates.map(r => r.id),
-      VET: [...vet],
-      GOALS: goalStack.map(f => f.goal),
-      MISSING: Array.from(missing),
-      evaluations: initEvals,
-      selectedRule: null,
-      selectedRuleObj: null,
-      chosenBest: null,
-      isGoalReached: klList.length > 0 && klList.every(k => proven.has(k)),
-      message: `Khởi tạo Suy diễn Lùi: Mục tiêu KL = {${klList.join(", ")}}, đã biết GT = {${Array.from(gtSet).join(", ")}}.`
-    });
-
-    let cycle = 0;
-
-    while (goalStack.length > 0 && cycle < this.maxCycles) {
-      const topFrame = goalStack[0];
-      const currentGoal = topFrame.goal;
-      if (proven.has(currentGoal)) {
-        goalStack.shift();
-        continue;
-      }
-      if (failedGoals.has(currentGoal)) {
-        goalStack.shift();
-        continue;
-      }
-
-      const candidates = (rulesByConclusion.get(currentGoal) || []).filter(r => !usedRuleIds.has(r.id));
-      if (candidates.length === 0) {
-        failedGoals.add(currentGoal);
-        goalStack.shift();
-        if (!rulesByConclusion.has(currentGoal)) {
-          missing.add(currentGoal);
-        }
-        continue;
-      }
-
-      cycle++;
-      const evaluations = this._sortEvaluations(
-        candidates.map(r => this._evaluateCandidateRule(r, proven, evalContext)),
-        strategy
-      );
-      const chosen = evaluations[0];
-      const chosenRule = chosen.rule;
-
-      const missingPrems = (chosenRule.premises || []).filter(p => !proven.has(p));
-      const allSatisfied = missingPrems.length === 0;
-      let stepStatusNote = "";
-
-      if (allSatisfied) {
-        usedRuleIds.add(chosenRule.id);
-        if (!vet.includes(chosenRule.id)) vet.push(chosenRule.id);
-        proven.add(currentGoal);
-        goalStack.shift();
-        stepStatusNote = `Chứng minh được mục tiêu [${currentGoal}] bằng luật [${chosenRule.id}] (tiền đề đều thỏa mãn).`;
-      } else {
-        // Kiểm tra xem có tiền đề nào chắc chắn bất khả thi (nút lá ngoài GT hoặc sub-goal đã quay lui thất bại)
-        const deadPremises = missingPrems.filter(p => !rulesByConclusion.has(p) || failedGoals.has(p) || topFrame.ancestors.has(p));
-        const subGoalsToPush = [];
-        if (deadPremises.length === 0) {
-          missingPrems.forEach(p => {
-            if (rulesByConclusion.has(p) && !failedGoals.has(p) && !topFrame.ancestors.has(p)) {
-              const nextAnc = new Set(topFrame.ancestors);
-              nextAnc.add(p);
-              subGoalsToPush.push({ goal: p, ancestors: nextAnc });
-            }
-          });
-        }
-
-        if (deadPremises.length === 0 && subGoalsToPush.length > 0 && !expandedRuleIds.has(chosenRule.id)) {
-          // Mở rộng đệ quy sang các mục tiêu con trước, giữ topFrame trên ngăn xếp để quay lại xác nhận
-          expandedRuleIds.add(chosenRule.id);
-          goalStack.unshift(...subGoalsToPush);
-          stepStatusNote = `Truy lùi từ [${currentGoal}] theo [${chosenRule.id}]; tách mục tiêu con: {${subGoalsToPush.map(s => s.goal).join(", ")}}.`;
-        } else {
-          // Quay lui (Slide 13): luật này gặp ngõ cụt -> loại khỏi ứng viên, thử luật thay thế cho currentGoal nếu còn
-          usedRuleIds.add(chosenRule.id);
-          missingPrems.forEach(p => {
-            if (!rulesByConclusion.has(p)) missing.add(p);
-          });
-          const otherCandidates = (rulesByConclusion.get(currentGoal) || []).filter(r => !usedRuleIds.has(r.id));
-          if (otherCandidates.length === 0) {
-            failedGoals.add(currentGoal);
-            goalStack.shift();
-            stepStatusNote = `Quay lui: [${chosenRule.id}] thiếu dữ kiện {${missingPrems.join(", ")}} và không còn luật thay thế cho [${currentGoal}].`;
-          } else {
-            stepStatusNote = `Quay lui từ [${chosenRule.id}] (thiếu {${missingPrems.join(", ")}}), chuyển sang luật ứng viên tiếp theo cho [${currentGoal}].`;
-          }
-        }
-      }
-
-      const remainingRules = rules.filter(r => !usedRuleIds.has(r.id));
-      const isGoal = klList.length > 0 && klList.every(k => proven.has(k));
-      const effectiveMissing = isGoal ? [] : Array.from(missing);
-
-      steps.push({
-        cycle,
-        mode: "backward",
-        stepName: `Chu kỳ ${cycle}`,
-        currentGoal,
-        selectedRule: chosenRule.id,
-        selectedRuleObj: chosenRule,
-        evaluations,
-        chosenBest: chosen,
-        TG: Array.from(proven),
-        R: remainingRules.map(r => r.id),
-        THOA: candidates.map(r => r.id),
-        VET: [...vet],
-        GOALS: goalStack.map(f => f.goal),
-        MISSING: effectiveMissing,
-        isGoalReached: isGoal,
-        message: stepStatusNote
-      });
-
-      if (isGoal) break;
-    }
-
-    const success = klList.length > 0 && klList.every(k => proven.has(k));
-    const finalMissing = success ? [] : Array.from(missing);
-    return {
-      success,
-      mode: "backward",
-      status: success ? "Đúng" : "Sai",
-      steps,
-      finalVET: vet,
-      finalTG: Array.from(proven),
-      missingFacts: finalMissing,
-      isGoalReached: success,
-      totalCycles: cycle
-    };
-  }
-}
-
-class FPGBackwardChainingEngine extends BaseGraphBackwardEngine {
-  constructor(selectedCase = null, options = {}) {
-    super(selectedCase, options);
-    this.fpgGraph = selectedCase ? MedicalGraphAlgorithms.buildMedicalFPG(selectedCase, this.kb) : null;
-  }
-
-  _evaluateCandidateRule(rule, provenSet, context) {
-    const gtSet = context.gtSet || new Set();
-    const edges = context.fpgEdges || [];
-    const { kc } = MedicalGraphAlgorithms.calculateFPGBackwardHeuristic(rule, gtSet, edges);
-    const missingPrems = (rule.premises || []).filter(p => !provenSet.has(p));
-    return {
-      rule,
-      ruleId: rule.id,
-      ruleName: rule.name || rule.id,
-      conclusion: rule.conclusion,
-      kc,
-      missingCount: missingPrems.length,
-      missingPremises: missingPrems,
-      formulaStr: `h(${rule.id}, GT) = max d(f, GT) = ${kc === Infinity ? "∞" : kc}`
-    };
-  }
-
-  simulate(selectedCase, options = {}) {
-    this.selectedCase = selectedCase;
-    this.fpgGraph = MedicalGraphAlgorithms.buildMedicalFPG(selectedCase, this.kb);
-    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase, this.kb);
-    const strategy = options.conflictStrategy || (selectedCase && selectedCase.conflictStrategy) || this.conflictStrategy || "heuristic";
-    return this._runBackwardSimulation(selectedCase, rules, {
-      gtSet: new Set((selectedCase && selectedCase.gt) || []),
-      fpgEdges: this.fpgGraph.edges,
-      strategy
-    });
-  }
-}
-
-class RPGBackwardChainingEngine extends BaseGraphBackwardEngine {
-  constructor(selectedCase = null, options = {}) {
-    super(selectedCase, options);
-    this.rpgGraph = selectedCase ? MedicalGraphAlgorithms.buildMedicalRPG(selectedCase, this.kb) : null;
-  }
-
-  _evaluateCandidateRule(rule, provenSet, context) {
-    const rGtIds = context.rGtIds || new Set();
-    const edges = context.rpgEdges || [];
-    const ruleConclusionSet = context.ruleConclusionSet || new Set();
-    const kc = MedicalGraphAlgorithms.calculateRPGDistanceFromR_GT(rule.id, rGtIds, edges);
-    const missingPrems = (rule.premises || []).filter(p => !provenSet.has(p));
-    const hasDeadLeaf = missingPrems.some(p => !ruleConclusionSet.has(p));
-    return {
-      rule,
-      ruleId: rule.id,
-      ruleName: rule.name || rule.id,
-      conclusion: rule.conclusion,
-      kc,
-      hasDeadLeaf,
-      missingCount: missingPrems.length,
-      missingPremises: missingPrems,
-      formulaStr: `h(${rule.id}) = KC(R_GT, ${rule.id}) = ${kc === Infinity ? "∞" : kc}`
-    };
-  }
-
-  simulate(selectedCase, options = {}) {
-    this.selectedCase = selectedCase;
-    this.rpgGraph = MedicalGraphAlgorithms.buildMedicalRPG(selectedCase, this.kb);
-    const rules = MedicalGraphAlgorithms.getRulesForCase(selectedCase, this.kb);
-    const strategy = options.conflictStrategy || (selectedCase && selectedCase.conflictStrategy) || this.conflictStrategy || "heuristic";
-    return this._runBackwardSimulation(selectedCase, rules, {
-      rGtIds: this.rpgGraph.rGtIds,
-      rpgEdges: this.rpgGraph.edges,
-      strategy
-    });
-  }
-}
-
 if (typeof window !== "undefined") {
   window.MEDICAL_KB_GRAPH_DATA = MEDICAL_KB_GRAPH_DATA;
   window.MedicalGraphAlgorithms = MedicalGraphAlgorithms;
   window.FPGForwardChainingEngine = FPGForwardChainingEngine;
   window.RPGForwardChainingEngine = RPGForwardChainingEngine;
-  window.FPGBackwardChainingEngine = FPGBackwardChainingEngine;
-  window.RPGBackwardChainingEngine = RPGBackwardChainingEngine;
 }
 
 if (typeof module !== "undefined" && module.exports) {
@@ -1372,8 +875,6 @@ if (typeof module !== "undefined" && module.exports) {
     MEDICAL_KB_GRAPH_DATA,
     MedicalGraphAlgorithms,
     FPGForwardChainingEngine,
-    RPGForwardChainingEngine,
-    FPGBackwardChainingEngine,
-    RPGBackwardChainingEngine
+    RPGForwardChainingEngine
   };
 }

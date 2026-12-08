@@ -130,12 +130,9 @@
             <button id="btnModeForward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Slide lý thuyết: Suy diễn Tiến chọn 1 luật/chu kỳ và dừng ngay khi chạm đích KL (Slide 18)">
               <i class="fa-solid fa-arrow-trend-up"></i> Suy diễn Tiến (Slide h&#770;)
             </button>
-            <button id="btnModeBackward" class="btn-secondary" style="padding: 0.38rem 0.75rem; font-size: 0.8rem; border-radius: 0;" title="Mô phỏng Slide lý thuyết: Suy diễn Lùi quay lui trên FPG (Slide 28)">
-              <i class="fa-solid fa-bullseye"></i> Suy diễn Lùi (Slide)
-            </button>
           </div>
-          <select id="simStrategySelect" class="btn-secondary" style="padding: 0.38rem 0.6rem; font-size: 0.8rem; border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary);" title="Chiến lược giải quyết xung đột tập THOA (Slide 9, 10, 16, 17, 25–28)">
-            <option value="heuristic">Chiến lược: Heuristic (ĥ → min)</option>
+          <select id="simStrategySelect" class="btn-secondary" style="padding: 0.38rem 0.6rem; font-size: 0.8rem; border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary);" title="Chiến lược giải quyết xung đột tập THOA (Slide 9, 10, 16–21)">
+            <option value="heuristic">Chiến lược: Heuristic FPG (ĥ → min)</option>
             <option value="csmin">Chiến lược: csmin (Chỉ số nhỏ nhất)</option>
             <option value="csmax">Chiến lược: csmax (Chỉ số lớn nhất)</option>
             <option value="queue">Chiến lược: Queue (Hàng đợi FIFO)</option>
@@ -182,9 +179,6 @@
       </div>
     </div>
 
-    <!-- Bảng Debug chi tiết từng chu kỳ suy diễn -->
-    <div id="inferenceDebugPanel" style="display: none; margin-bottom: 1.25rem;"></div>
-
     <!-- Thông báo khi chưa có dữ liệu chẩn đoán lâm sàng -->
     <div id="noCasesPlaceholder" class="card" style="display: none; text-align: center; padding: 2.5rem 1.5rem; margin-bottom: 1.5rem; border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 12px; background: rgba(15, 23, 42, 0.75);">
       <div style="font-size: 3rem; color: #38bdf8; margin-bottom: 0.75rem;">
@@ -201,88 +195,119 @@
       </a>
     </div>
 
-    <!-- Layout 2 Cột: Canvas bên trái & Fact Inspector bên phải -->
-    <div class="fpg-layout">
-      <div class="canvas-container">
-        <canvas id="fpgCanvas"></canvas>
+    <div id="graphTabsShell">
+      <!-- THANH CHUYỂN TAB GỌN NHẸ -->
+      <div class="graph-view-tabs" id="fpgViewTabs" role="tablist">
+        <button type="button" class="graph-view-tab-btn active" data-graph-tab="graph" role="tab" aria-selected="true">
+          <i class="fa-solid fa-diagram-successor"></i> Đồ thị FPG
+        </button>
+        <button type="button" class="graph-view-tab-btn" data-graph-tab="trace" role="tab" aria-selected="false">
+          <i class="fa-solid fa-list-check"></i> Nhật ký suy diễn
+          <span class="graph-tab-badge" id="tabTraceCount">0</span>
+        </button>
+        <button type="button" class="graph-view-tab-btn" data-graph-tab="analysis" role="tab" aria-selected="false">
+          <i class="fa-solid fa-table-list"></i> Bảng đánh giá
+          <span class="graph-tab-badge" id="tabAnalysisCount">0</span>
+        </button>
+        <button type="button" class="graph-view-tab-btn" data-graph-tab="debug" role="tab" aria-selected="false">
+          <i class="fa-solid fa-bug"></i> Debug
+        </button>
       </div>
 
-      <!-- Sidebar Inspector -->
-      <aside class="fpg-inspector">
-        <div class="inspector-header">
-          <h3><i class="fa-solid fa-circle-nodes"></i> Chi tiết Sự kiện Y tế</h3>
+      <!-- TAB 1: ĐỒ THỊ FPG & INSPECTOR -->
+      <div class="graph-tab-pane active" data-graph-pane="graph">
+        <div class="fpg-layout">
+          <div class="canvas-container">
+            <canvas id="fpgCanvas"></canvas>
+          </div>
+
+          <!-- Sidebar Inspector -->
+          <aside class="fpg-inspector">
+            <div class="inspector-header">
+              <h3><i class="fa-solid fa-circle-nodes"></i> Chi tiết Sự kiện Y tế</h3>
+            </div>
+
+            <div id="inspectorContent" class="inspector-body">
+              <!-- Nội dung do JS render -->
+            </div>
+          </aside>
         </div>
-
-        <div id="inspectorContent" class="inspector-body">
-          <!-- Nội dung do JS render -->
-        </div>
-      </aside>
-    </div>
-
-    <!-- BẢNG NHẬT KÝ DIỄN BIẾN SUY DIỄN TIẾN TRÊN ĐỒ THỊ FPG TỪNG BƯỚC (THEO SLIDE 9-10 & 20-21) -->
-    <div class="card" style="margin-top: 1.5rem; padding: 1.25rem;">
-      <h3
-        style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
-        <i class="fa-solid fa-list-check" style="color: #10b981;"></i> Bảng Nhật Ký Diễn Biến Suy Diễn Tiến Chẩn Đoán
-        (Đồ Thị FPG)
-      </h3>
-      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-        Tại mỗi chu kỳ chẩn đoán, hệ thống đánh giá hàm lượng giá <strong>h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr;
-          min</strong> cho từng luật y tế <strong>r &isin; THOA</strong> và chọn luật có đường đi tới bệnh kết luận ngắn
-        nhất để nạp vào <strong>VET</strong>, giúp chẩn đoán chính xác mà không kích hoạt các luật dư thừa.
-      </p>
-
-      <div class="table-responsive">
-        <table class="data-table" id="traceSimulationTable">
-          <thead>
-            <tr>
-              <th style="width: 70px; text-align: center;">Chu kỳ</th>
-              <th style="width: 110px; text-align: center;">Luật chọn (r)</th>
-              <th style="width: 180px;">Tập thỏa mãn (THOA)</th>
-              <th>Đánh giá Heuristic: h&#770;(r) = KC<sub>FPG</sub>(q, KL)</th>
-              <th style="width: 200px;">Bộ nhớ sự kiện (TG)</th>
-              <th style="width: 170px;">Tập luật còn lại (R)</th>
-              <th style="width: 190px;">Vết suy diễn (VET)</th>
-            </tr>
-          </thead>
-          <tbody id="traceTableBody">
-            <!-- Render động bằng JS -->
-          </tbody>
-        </table>
       </div>
-    </div>
 
-    <!-- BẢNG TỔNG HỢP HÀM LƯỢNG GIÁ HEURISTIC TRÊN ĐỒ THỊ SỰ KIỆN FPG (THEO SLIDE 18) -->
-    <div class="card" style="margin-top: 1.5rem; padding: 1.25rem;">
-      <h3
-        style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
-        <i class="fa-solid fa-table-list" style="color: #38bdf8;"></i> Bảng Đánh Giá Hàm Lượng Giá Heuristic Trên Đồ Thị
-        FPG: h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min
-      </h3>
-      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-        Áp dụng lý thuyết <em>"Mô tơ suy diễn"</em>: Luật y tế <strong>r: left &rarr; q</strong> được ưu tiên chọn
-        khi khoảng cách trên đồ thị sự kiện FPG từ kết luận vế phải <strong>q</strong> tới tập bệnh kết luận mục tiêu
-        <strong>KL</strong> là ngắn nhất (giúp chẩn đoán đúng đích và loại bỏ các xét nghiệm, hội chứng không liên
-        quan).
-      </p>
-      <div class="table-responsive">
-        <table class="data-table" id="fpgAnalysisTable">
-          <thead>
-            <tr>
-              <th style="width: 75px;">Mã luật (r)</th>
-              <th>Tên luật y tế & Nội dung</th>
-              <th>Tiền đề (NẾU)</th>
-              <th>Kết luận (q)</th>
-              <th style="width: 140px; text-align: center;">Thỏa ban đầu (left &sube; GT)</th>
-              <th style="width: 130px; text-align: center;">Đích kết luận (q &sube; KL)</th>
-              <th style="width: 160px; text-align: center;">KC<sub>FPG</sub>(q, KL) [h&#770;]</th>
-              <th style="width: 160px; text-align: center;">Trạng thái / Mức ưu tiên</th>
-            </tr>
-          </thead>
-          <tbody id="fpgAnalysisTableBody">
-            <!-- Render động bằng JS -->
-          </tbody>
-        </table>
+      <!-- TAB 2: BẢNG NHẬT KÝ DIỄN BIẾN SUY DIỄN TRÊN ĐỒ THỊ FPG -->
+      <div class="graph-tab-pane" data-graph-pane="trace">
+        <div class="card" style="padding: 1.25rem;">
+          <h3 id="fpgTraceTitle"
+            style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-list-check" style="color: #10b981;"></i> Bảng Nhật Ký Diễn Biến Suy Diễn Tiến Chẩn Đoán
+            (Đồ Thị FPG)
+          </h3>
+          <p id="fpgTraceDesc" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Tại mỗi chu kỳ chẩn đoán, hệ thống đánh giá hàm lượng giá <strong>h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr;
+              min</strong> cho từng luật y tế <strong>r &isin; THOA</strong> và chọn luật có đường đi tới bệnh kết luận ngắn
+            nhất để nạp vào <strong>VET</strong>, giúp chẩn đoán chính xác mà không kích hoạt các luật dư thừa.
+          </p>
+
+          <div class="table-responsive">
+            <table class="data-table" id="traceSimulationTable">
+              <thead>
+                <tr>
+                  <th style="width: 70px; text-align: center;">Chu kỳ</th>
+                  <th style="width: 110px; text-align: center;">Luật chọn (r)</th>
+                  <th style="width: 180px;">Tập thỏa mãn (THOA)</th>
+                  <th id="fpgTraceEvalHeader">Đánh giá Heuristic: h&#770;(r) = KC<sub>FPG</sub>(q, KL)</th>
+                  <th style="width: 200px;">Bộ nhớ sự kiện (TG)</th>
+                  <th style="width: 170px;">Tập luật còn lại (R)</th>
+                  <th style="width: 190px;">Vết suy diễn (VET)</th>
+                </tr>
+              </thead>
+              <tbody id="traceTableBody">
+                <!-- Render động bằng JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BẢNG TỔNG HỢP HÀM LƯỢNG GIÁ HEURISTIC TRÊN ĐỒ THỊ SỰ KIỆN FPG -->
+      <div class="graph-tab-pane" data-graph-pane="analysis">
+        <div class="card" style="padding: 1.25rem;">
+          <h3 id="fpgAnalysisTitle"
+            style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-table-list" style="color: #38bdf8;"></i> Bảng Đánh Giá Hàm Lượng Giá Heuristic Trên Đồ Thị
+            FPG: h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min
+          </h3>
+          <p id="fpgAnalysisDesc" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Áp dụng lý thuyết <em>"Mô tơ suy diễn"</em>: Luật y tế <strong>r: left &rarr; q</strong> được ưu tiên chọn
+            khi khoảng cách trên đồ thị sự kiện FPG từ kết luận vế phải <strong>q</strong> tới tập bệnh kết luận mục tiêu
+            <strong>KL</strong> là ngắn nhất (giúp chẩn đoán đúng đích và loại bỏ các xét nghiệm, hội chứng không liên
+            quan).
+          </p>
+          <div class="table-responsive">
+            <table class="data-table" id="fpgAnalysisTable">
+              <thead>
+                <tr>
+                  <th style="width: 75px;">Mã luật (r)</th>
+                  <th>Tên luật y tế & Nội dung</th>
+                  <th>Tiền đề (NẾU)</th>
+                  <th>Kết luận (q)</th>
+                  <th style="width: 140px; text-align: center;">Thỏa ban đầu (left &sube; GT)</th>
+                  <th style="width: 130px; text-align: center;">Đích kết luận (q &sube; KL)</th>
+                  <th id="fpgHeuristicColHeader" style="width: 160px; text-align: center;">KC<sub>FPG</sub>(q, KL) [h&#770;]</th>
+                  <th style="width: 160px; text-align: center;">Trạng thái / Mức ưu tiên</th>
+                </tr>
+              </thead>
+              <tbody id="fpgAnalysisTableBody">
+                <!-- Render động bằng JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DEBUGGER CHI TIẾT TỪNG CHU KỲ SUY DIỄN -->
+      <div class="graph-tab-pane" data-graph-pane="debug">
+        <div id="inferenceDebugPanel"></div>
       </div>
     </div>
   </main>
@@ -321,7 +346,6 @@
 
       const btnModeDiagnosis = document.getElementById("btnModeDiagnosis");
       const btnModeForward = document.getElementById("btnModeForward");
-      const btnModeBackward = document.getElementById("btnModeBackward");
       const simStrategySelect = document.getElementById("simStrategySelect");
       const btnToggleFilterRelated = document.getElementById("btnToggleFilterRelated");
       const btnStepSim = document.getElementById("btnStepSim");
@@ -336,18 +360,69 @@
       let currentStepIndex = 0;
       let isFilterRelated = true;
       let currentDirectionInfo = null;
+      let activeGraphTab = "graph";
+
+      const tabButtons = Array.from(document.querySelectorAll("#fpgViewTabs .graph-view-tab-btn"));
+      const tabPanes = Array.from(document.querySelectorAll("#graphTabsShell .graph-tab-pane"));
+      const tabTraceCount = document.getElementById("tabTraceCount");
+      const tabAnalysisCount = document.getElementById("tabAnalysisCount");
+
+      function renderDebuggerSnapshot() {
+        if (!inferenceDebugger) return;
+        inferenceDebugger.render({
+          clinicalCase: currentCase,
+          mode: currentMode,
+          conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
+          simulationResult,
+          currentStepIndex,
+          directionInfo: currentDirectionInfo,
+          facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
+        });
+      }
 
       function updateDebugButtonState() {
-        if (!btnToggleDebug || !inferenceDebugger) return;
-        const opened = inferenceDebugger.isOpen();
+        if (!btnToggleDebug) return;
+        const opened = activeGraphTab === "debug";
         btnToggleDebug.className = opened ? "btn-primary" : "btn-secondary";
         btnToggleDebug.style.borderColor = opened ? "#a855f7" : "rgba(168, 85, 247, 0.55)";
         btnToggleDebug.style.color = opened ? "#ffffff" : "#c084fc";
         btnToggleDebug.style.background = opened ? "#9333ea" : "";
         btnToggleDebug.innerHTML = opened
-          ? '<i class="fa-solid fa-bug"></i> Đóng Debug'
+          ? '<i class="fa-solid fa-diagram-successor"></i> Về Đồ thị'
           : '<i class="fa-solid fa-bug"></i> Debug';
       }
+
+      function switchGraphTab(tabName) {
+        activeGraphTab = tabName || "graph";
+        tabButtons.forEach(btn => {
+          const isMatch = btn.getAttribute("data-graph-tab") === activeGraphTab;
+          btn.classList.toggle("active", isMatch);
+          btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+        tabPanes.forEach(pane => {
+          const isMatch = pane.getAttribute("data-graph-pane") === activeGraphTab;
+          pane.classList.toggle("active", isMatch);
+        });
+        if (inferenceDebugger) {
+          inferenceDebugger.setOpen(activeGraphTab === "debug");
+          if (activeGraphTab === "debug") {
+            renderDebuggerSnapshot();
+          }
+        }
+        if (activeGraphTab === "graph" && typeof fpgVisualizer !== "undefined") {
+          requestAnimationFrame(() => {
+            fpgVisualizer.resizeCanvas();
+            fpgVisualizer.autoFit();
+          });
+        }
+        updateDebugButtonState();
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchGraphTab(btn.getAttribute("data-graph-tab"));
+        });
+      });
 
       const inferenceDebugger = (typeof InferenceDebugger !== "undefined")
         ? new InferenceDebugger({
@@ -358,48 +433,29 @@
               currentStepIndex = Math.max(0, Math.min(idx, simulationResult.steps.length - 1));
               updateSimulationUI();
             },
-            onClose: () => updateDebugButtonState()
+            onClose: () => switchGraphTab("graph")
           })
         : null;
       updateDebugButtonState();
 
       function hasDiagnosisReplayData(c) {
-        return Boolean(
-          c && (
-            (Array.isArray(c.firedRuleIds) && c.firedRuleIds.length > 0) ||
-            (c.backwardInfo && Array.isArray(c.backwardInfo.involvedRuleIds) && c.backwardInfo.involvedRuleIds.length > 0)
-          )
-        );
+        return Boolean(c && Array.isArray(c.firedRuleIds) && c.firedRuleIds.length > 0);
       }
 
       function updateModeButtons() {
         const hasDiagData = hasDiagnosisReplayData(currentCase);
-        const isDiagBackward = currentCase && currentCase.diagnosisOriginMode === "backward";
         if (btnModeDiagnosis) {
           btnModeDiagnosis.style.display = hasDiagData ? "inline-flex" : "none";
           btnModeDiagnosis.className = currentMode === "diagnosis" ? "btn-primary" : "btn-secondary";
-          btnModeDiagnosis.innerHTML = isDiagBackward
-            ? '<i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán (Lùi)'
-            : '<i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán (Tiến CF)';
+          btnModeDiagnosis.innerHTML = '<i class="fa-solid fa-stethoscope"></i> Kết quả Chẩn đoán (Tiến CF)';
         }
         if (btnModeForward) {
           btnModeForward.className = currentMode === "forward" ? "btn-primary" : "btn-secondary";
-        }
-        if (btnModeBackward) {
-          btnModeBackward.className = currentMode === "backward" ? "btn-primary" : "btn-secondary";
         }
         if (simStrategySelect) {
           const isDiag = currentMode === "diagnosis";
           simStrategySelect.disabled = isDiag || !currentCase;
           simStrategySelect.style.opacity = isDiag ? "0.5" : "1";
-          const queueOpt = simStrategySelect.querySelector('option[value="queue"]');
-          const stackOpt = simStrategySelect.querySelector('option[value="stack"]');
-          const isBackward = currentMode === "backward";
-          if (queueOpt) queueOpt.disabled = isBackward;
-          if (stackOpt) stackOpt.disabled = isBackward;
-          if (isBackward && (simStrategySelect.value === "queue" || simStrategySelect.value === "stack")) {
-            simStrategySelect.value = "heuristic";
-          }
         }
         if (bannerHeuristicFormula) {
           const strat = simStrategySelect ? simStrategySelect.value : "heuristic";
@@ -410,15 +466,11 @@
             stack: "Stack (LIFO)"
           };
           if (currentMode === "diagnosis") {
-            bannerHeuristicFormula.innerHTML = isDiagBackward
-              ? "Tái hiện Chẩn đoán Lùi thực tế (kiểm chứng nhánh &amp; WHY từ Chẩn đoán)"
-              : "Tái hiện Chẩn đoán Tiến MYCIN CF theo từng chu kỳ (đồng nhất với Chẩn đoán)";
+            bannerHeuristicFormula.innerHTML = "Tái hiện Chẩn đoán Tiến MYCIN CF theo từng chu kỳ (đồng nhất với Chẩn đoán)";
           } else if (strat !== "heuristic") {
-            bannerHeuristicFormula.innerHTML = `${currentMode === "backward" ? "Suy diễn Lùi (Slide)" : "Suy diễn Tiến (Slide)"} — ${stratLabelMap[strat] || strat}`;
+            bannerHeuristicFormula.innerHTML = `Suy diễn Tiến (Slide) — ${stratLabelMap[strat] || strat}`;
           } else {
-            bannerHeuristicFormula.innerHTML = currentMode === "backward"
-              ? "h(r, GT) = max<sub>f &isin; left</sub> d(f, GT) &rarr; min (Mô phỏng Slide 28)"
-              : "h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min (Mô phỏng Slide 18)";
+            bannerHeuristicFormula.innerHTML = "h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min (Mô phỏng Slide 18)";
           }
         }
       }
@@ -514,8 +566,8 @@
         return {
           id: session.id,
           sessionId: session.id,
-          mode: session.mode === "backward" ? "backward" : "forward",
-          diagnosisOriginMode: session.mode === "backward" ? "backward" : "forward",
+          mode: "forward",
+          diagnosisOriginMode: "forward",
           name: `Phiên khám [${session.id}]: ${targetDisName}`,
           description: `Phiên khám bệnh ghi nhận lúc ${timeStr}. Triệu chứng thực tế: ${finalGT.join(", ")}`,
           gt: finalGT,
@@ -547,23 +599,15 @@
         currentCase = cases.find(c => c.id === caseId) || cases[0];
         if (!currentCase) return;
         const hasDiagData = hasDiagnosisReplayData(currentCase);
-        if (forcedMode === "backward") {
-          if (hasDiagData && currentCase.backwardInfo) {
-            currentCase.diagnosisOriginMode = "backward";
-            currentMode = "diagnosis";
-          } else {
-            currentMode = "backward";
-          }
-        } else if (forcedMode === "forward") {
-          currentCase.diagnosisOriginMode = "forward";
+        if (forcedMode === "forward") {
           currentMode = hasDiagData ? "diagnosis" : "forward";
         } else if (forcedMode === "diagnosis" && hasDiagData) {
           currentMode = "diagnosis";
         } else {
-          currentCase.diagnosisOriginMode = currentCase.diagnosisOriginMode || (currentCase.mode === "backward" ? "backward" : "forward");
-          currentMode = hasDiagData ? "diagnosis" : (currentCase.mode === "backward" ? "backward" : "forward");
+          currentMode = hasDiagData ? "diagnosis" : "forward";
         }
-        currentCase.mode = currentMode === "backward" ? "backward" : (currentCase.diagnosisOriginMode === "backward" ? "backward" : "forward");
+        currentCase.diagnosisOriginMode = "forward";
+        currentCase.mode = "forward";
         updateModeButtons();
         fpgVisualizer.setCase(currentCase);
         fpgVisualizer.setFilterRelatedOnly(isFilterRelated);
@@ -591,13 +635,11 @@
 
       function initSimulation(startFromBeginning = false) {
         if (!currentCase) return;
-        currentCase.mode = currentMode;
+        currentCase.mode = "forward";
         updateModeButtons();
         const conflictStrategy = simStrategySelect ? simStrategySelect.value : "heuristic";
         if (currentMode === "diagnosis") {
           simulationResult = window.MedicalGraphAlgorithms.simulateDiagnosisReplay(currentCase, "fpg");
-        } else if (currentMode === "backward") {
-          simulationResult = window.MedicalGraphAlgorithms.simulateBackwardChainingWithFPG(currentCase, null, { conflictStrategy });
         } else {
           simulationResult = window.MedicalGraphAlgorithms.simulateForwardChainingWithFPG(currentCase, null, { conflictStrategy });
         }
@@ -618,29 +660,17 @@
         bannerTHOA.textContent = currentStep.THOA && currentStep.THOA.length > 0 ? `{${currentStep.THOA.join(", ")}}` : "∅";
         bannerVET.textContent = currentStep.VET && currentStep.VET.length > 0 ? `{${currentStep.VET.join(", ")}}` : "∅";
 
-        const effectiveMode = (simulationResult && simulationResult.diagnosisSubMode === "backward")
-          ? "backward"
-          : (currentMode === "backward" ? "backward" : "forward");
         fpgVisualizer.setSimulationState(
           new Set(currentStep.TG || []),
           currentStep.selectedRule,
           new Set(currentStep.THOA || []),
-          new Set(currentStep.VET || []),
-          { mode: effectiveMode, missingFacts: new Set(currentStep.MISSING || []) }
+          new Set(currentStep.VET || [])
         );
 
         renderTraceTable();
         renderAnalysisTable(currentCase, currentStep);
-        if (inferenceDebugger) {
-          inferenceDebugger.render({
-            clinicalCase: currentCase,
-            mode: currentMode,
-            conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
-            simulationResult,
-            currentStepIndex,
-            directionInfo: currentDirectionInfo,
-            facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
-          });
+        if (activeGraphTab === "debug") {
+          renderDebuggerSnapshot();
         }
       }
 
@@ -674,21 +704,20 @@
           const isFired = vetSet.has(r.id);
           const isSelected = activeRule === r.id;
           const isInTHOA = thoaSet.has(r.id);
-          const kc = currentMode === "backward"
-            ? window.MedicalGraphAlgorithms.calculateFPGBackwardHeuristic(r, gtSet, edges).kc
-            : window.MedicalGraphAlgorithms.calculateFPGDistanceToKL(r.conclusion, klSet, edges);
+          const kc = window.MedicalGraphAlgorithms.calculateFPGDistanceToKL(r.conclusion, klSet, edges);
           return { rule: r, isInitialTHOA, isDirectKL, isFired, isSelected, isInTHOA, kc };
         });
 
+        if (tabAnalysisCount) tabAnalysisCount.textContent = rowData.length;
         fpgAnalysisTableBody.innerHTML = rowData.map(item => {
           const r = item.rule;
           const premsStr = (r.premises || []).map(p => `${p} (${(facts[p] || {}).name || p})`).join(" ∧ ");
           const concName = (facts[r.conclusion] || {}).name || r.conclusion;
 
           const kcDisplay = item.kc === Infinity
-            ? `<span style='color: var(--text-muted);'>&infin; (${currentMode === "backward" ? "Thiếu tiền đề từ GT" : "Không dẫn tới KL"})</span>`
+            ? `<span style='color: var(--text-muted);'>&infin; (Không dẫn tới KL)</span>`
             : (item.kc === 0
-              ? `<span style='color: #10b981; font-weight: bold;'>0 (${currentMode === "backward" ? "Thỏa trực tiếp GT" : "Đích chẩn đoán"})</span>`
+              ? `<span style='color: #10b981; font-weight: bold;'>0 (Đích chẩn đoán)</span>`
               : `<span style='color: #38bdf8; font-weight: bold;'>${item.kc} bước</span>`);
 
           let priorityBadge = "";
@@ -697,7 +726,7 @@
           } else if (item.isFired) {
             priorityBadge = `<span class="stat-pill success"><i class="fa-solid fa-check"></i> Đã nạp vào VET</span>`;
           } else if (item.isInTHOA) {
-            priorityBadge = `<span class="stat-pill warning"><i class="fa-solid fa-bolt"></i> ${currentMode === "backward" ? "Luật ứng viên" : "Thỏa tiền đề (THOA)"}</span>`;
+            priorityBadge = `<span class="stat-pill warning"><i class="fa-solid fa-bolt"></i> Thỏa tiền đề (THOA)</span>`;
           } else if (item.isInitialTHOA && item.kc !== Infinity) {
             priorityBadge = `<span class="stat-pill success">Ưu tiên (Thỏa GT)</span>`;
           } else if (item.kc === 0) {
@@ -733,7 +762,7 @@
         if (!simulationResult || !simulationResult.steps) return;
 
         const stepsToShow = simulationResult.steps.slice(0, currentStepIndex + 1);
-        const isBackwardView = currentMode === "backward" || simulationResult.diagnosisSubMode === "backward";
+        if (tabTraceCount) tabTraceCount.textContent = stepsToShow.length;
 
         traceTableBody.innerHTML = stepsToShow.map((st, sIdx) => {
           const selArr = Array.isArray(st.selectedRules) && st.selectedRules.length > 0
@@ -757,9 +786,7 @@
               const isSelected = selSet.has(ev.ruleId);
               const kcStr = ev.kc === Infinity ? "&infin;" : ev.kc;
               const cfStr = ev.outputCF !== undefined ? ` | CF=${Number(ev.outputCF).toFixed(4)}` : "";
-              const expr = isBackwardView
-                ? `h(${ev.ruleId}, GT) = ${kcStr}${ev.missingCount ? ` (thiếu ${ev.missingCount})` : ""}${cfStr}`
-                : `h&#770;(${ev.ruleId}) = KC(${ev.conclusion}, KL) = ${kcStr}${cfStr}`;
+              const expr = `h&#770;(${ev.ruleId}) = KC(${ev.conclusion}, KL) = ${kcStr}${cfStr}`;
               return `<span class="eval-pill ${isSelected ? 'selected' : ''}">${expr}${isSelected ? ' (*)' : ''}</span>`;
             }).join(" ");
           } else {
@@ -767,16 +794,13 @@
           }
 
           const isGoal = st.isGoalReached;
-          const missingSuffix = (isBackwardView && st.MISSING && st.MISSING.length > 0)
-            ? `<div style="font-size: 0.72rem; color: #f97316; margin-top: 2px;">Thiếu (WHY): {${st.MISSING.join(", ")}}</div>`
-            : "";
 
           return `
             <tr class="${sIdx === currentStepIndex ? 'active-step-row' : ''}">
               <td style="text-align: center; font-weight: 700;">${st.cycle === 0 ? 'KT' : st.cycle}</td>
               <td style="text-align: center;">${ruleDisplay}</td>
               <td style="font-family: monospace; white-space: normal; word-break: break-word;">{${thoaDisplay}}</td>
-              <td>${evalHtml}${missingSuffix}</td>
+              <td>${evalHtml}</td>
               <td style="font-family: monospace; color: #10b981; white-space: normal; word-break: break-word;">{${tgDisplay}}</td>
               <td style="font-family: monospace; color: var(--text-secondary); max-width: 190px; white-space: normal; word-break: break-word; font-size: 0.78rem;" title="{${rArr.join(", ")}}">{${rDisplay}}</td>
               <td style="font-family: monospace; font-weight: bold; color: #38bdf8; white-space: normal;">{${vetDisplay}} ${isGoal ? '✓ (Hoàn tất)' : ''}</td>
@@ -787,22 +811,19 @@
 
       function renderInspector(node) {
         if (!node) {
-          const formulaDesc = currentMode === "backward"
-            ? "<code>h(r, GT) = max<sub>f &isin; left</sub> d(f, GT) &rarr; min</code> (Slide 28) &mdash; chọn luật có tiền đề gần GT nhất để truy ngược từ KL về GT (hoặc phát hiện nút thiếu WHY)."
-            : "<code>h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min</code> (Slide 18) &mdash; giúp tìm ra chuỗi triệu chứng &rarr; hội chứng &rarr; bệnh ngắn nhất, không dư thừa luật.";
           inspectorContent.innerHTML = `
             <p style="margin-bottom: 0.75rem;">
               Nhấp chuột hoặc rê chuột vào bất kỳ <strong>Sự kiện Y tế</strong> trên đồ thị FPG để kiểm tra chi tiết.
             </p>
             <div class="stat-pill success" style="margin-bottom: 0.5rem;">
-              <i class="fa-solid fa-circle-check"></i> Đồ thị liên hệ trước sự kiện y tế FPG (${currentMode === "backward" ? "Suy diễn Lùi" : "Suy diễn Tiến"})
+              <i class="fa-solid fa-circle-check"></i> Đồ thị liên hệ trước sự kiện y tế FPG (Suy diễn Tiến)
             </div>
             <div class="formula-card">
               <strong>Ý nghĩa lâm sàng của đồ thị FPG:</strong><br>
               • <strong>Cột 1 (Triệu chứng):</strong> Tập sự kiện lâm sàng thu thập từ khám bệnh ban đầu.<br>
               • <strong>Cột trung gian (Hội chứng):</strong> Kết luận trung gian gom nhóm triệu chứng.<br>
               • <strong>Cột cuối (Bệnh kết luận):</strong> Chẩn đoán bệnh đích.<br>
-              • <strong>Hàm lượng giá heuristic:</strong> ${formulaDesc}
+              • <strong>Hàm lượng giá heuristic:</strong> <code>h&#770;(r) = KC<sub>FPG</sub>(q, KL) &rarr; min</code> (Slide 18) &mdash; giúp tìm ra chuỗi triệu chứng &rarr; hội chứng &rarr; bệnh ngắn nhất, không dư thừa luật.
             </div>
           `;
           return;
@@ -811,24 +832,14 @@
         const incomingEdges = fpgVisualizer.edges.filter(e => e.to.id === node.id);
         const outgoingEdges = fpgVisualizer.edges.filter(e => e.from.id === node.id);
         const isInTG = fpgVisualizer.currentTG.has(node.id);
-        const isMissing = fpgVisualizer.missingFacts && fpgVisualizer.missingFacts.has(node.id);
 
-        const distCardHtml = currentMode === "backward"
-          ? `
-            <div class="formula-card">
-              <strong>Khoảng cách suy diễn Lùi trên đồ thị FPG (Slide 28):</strong><br>
-              • Khoảng cách từ GT tới sự kiện: <code>d(${node.id}, GT) = <strong>${node.distFromGT === Infinity || node.distFromGT === undefined ? '&infin;' : node.distFromGT}</strong></code> bước.<br>
-              • Khoảng cách tới KL đích: <code>KC(${node.id}, KL) = <strong>${node.distToKL === Infinity ? '&infin;' : node.distToKL}</strong></code> bước.<br>
-              ${node.distFromGT === 0 ? '&rarr; Sự kiện đã có trong GT (d = 0).' : (node.distFromGT === Infinity || node.distFromGT === undefined ? '&rarr; Chưa đủ tiền đề từ GT để chứng minh nút này (cần hỏi thêm WHY / xét nghiệm).' : `&rarr; Cách GT ${node.distFromGT} bước luật để chứng minh.`)}
-            </div>
-          `
-          : `
-            <div class="formula-card">
-              <strong>Khoảng cách trên đồ thị FPG (Suy diễn Tiến):</strong><br>
-              • Khoảng cách tới Bệnh kết luận: <code>KC(${node.id}, KL) = <strong>${node.distToKL === Infinity ? '&infin;' : node.distToKL}</strong></code> bước suy diễn.<br>
-              ${node.distToKL === 0 ? '&rarr; Đây chính là bệnh kết luận mục tiêu!' : (node.distToKL === Infinity ? '&rarr; Sự kiện này không nằm trên đường dẫn tới bệnh mục tiêu của ca này.' : `&rarr; Cần thêm ${node.distToKL} bước suy diễn qua các luật để chạm tới chẩn đoán đích.`)}
-            </div>
-          `;
+        const distCardHtml = `
+          <div class="formula-card">
+            <strong>Khoảng cách trên đồ thị FPG (Suy diễn Tiến):</strong><br>
+            • Khoảng cách tới Bệnh kết luận: <code>KC(${node.id}, KL) = <strong>${node.distToKL === Infinity ? '&infin;' : node.distToKL}</strong></code> bước suy diễn.<br>
+            ${node.distToKL === 0 ? '&rarr; Đây chính là bệnh kết luận mục tiêu!' : (node.distToKL === Infinity ? '&rarr; Sự kiện này không nằm trên đường dẫn tới bệnh mục tiêu của ca này.' : `&rarr; Cần thêm ${node.distToKL} bước suy diễn qua các luật để chạm tới chẩn đoán đích.`)}
+          </div>
+        `;
 
         inspectorContent.innerHTML = `
           <div style="margin-bottom: 0.75rem;">
@@ -838,7 +849,6 @@
             <div style="margin-top: 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
               ${node.isGT ? '<span class="stat-pill warning"><i class="fa-solid fa-star"></i> Thuộc GT (Triệu chứng ca bệnh)</span>' : ''}
               ${node.isKL ? '<span class="stat-pill" style="background: rgba(244,63,94,0.15); color: #f43f5e; border-color: rgba(244,63,94,0.3);"><i class="fa-solid fa-flag-checkered"></i> Thuộc KL (Bệnh đích chẩn đoán)</span>' : ''}
-              ${isMissing ? '<span class="stat-pill" style="background: rgba(249,115,22,0.18); color: #fb923c; border-color: rgba(249,115,22,0.45);"><i class="fa-solid fa-circle-question"></i> Nút còn thiếu (WHY)</span>' : ''}
               <span class="stat-pill ${isInTG ? 'success' : ''}">
                 ${isInTG ? '✓ Đã có trong TG (Đã kích hoạt)' : 'Chưa có trong TG'}
               </span>
@@ -869,12 +879,6 @@
       if (btnModeForward) {
         btnModeForward.addEventListener("click", () => {
           currentMode = "forward";
-          initSimulation(false);
-        });
-      }
-      if (btnModeBackward) {
-        btnModeBackward.addEventListener("click", () => {
-          currentMode = "backward";
           initSimulation(false);
         });
       }
@@ -918,19 +922,7 @@
 
       if (btnToggleDebug && inferenceDebugger) {
         btnToggleDebug.addEventListener("click", () => {
-          inferenceDebugger.toggle();
-          updateDebugButtonState();
-          if (inferenceDebugger.isOpen()) {
-            inferenceDebugger.render({
-              clinicalCase: currentCase,
-              mode: currentMode,
-              conflictStrategy: simStrategySelect ? simStrategySelect.value : "heuristic",
-              simulationResult,
-              currentStepIndex,
-              directionInfo: currentDirectionInfo,
-              facts: (window.MEDICAL_KB_GRAPH_DATA && window.MEDICAL_KB_GRAPH_DATA.facts) || {}
-            });
-          }
+          switchGraphTab(activeGraphTab === "debug" ? "graph" : "debug");
         });
       }
 
@@ -987,8 +979,8 @@
         renderCaseOptions();
 
         const emptyState = document.getElementById("noCasesPlaceholder");
-        const graphLayout = document.querySelector(".fpg-layout");
-        const simButtons = [btnModeDiagnosis, btnModeForward, btnModeBackward, simStrategySelect, btnToggleFilterRelated, btnStepSim, btnAutoSim, btnResetSim, btnToggleDebug];
+        const graphLayout = document.getElementById("graphTabsShell");
+        const simButtons = [btnModeDiagnosis, btnModeForward, simStrategySelect, btnToggleFilterRelated, btnStepSim, btnAutoSim, btnResetSim, btnToggleDebug];
 
         if (cases.length === 0) {
           if (emptyState) emptyState.style.display = "block";
@@ -1013,7 +1005,6 @@
         const urlParams = new URLSearchParams(window.location.search);
         const targetParam = urlParams.get("focus") || urlParams.get("case") || urlParams.get("disease");
         const diseaseParam = urlParams.get("disease");
-        const modeParam = urlParams.get("mode");
 
         let selectedCaseId = cases[0].id;
 
@@ -1044,7 +1035,7 @@
 
         if (selectedCaseId) {
           fpgCaseSelect.value = selectedCaseId;
-          loadCase(selectedCaseId, modeParam === "backward" ? "backward" : (modeParam === "forward" ? "forward" : null));
+          loadCase(selectedCaseId, "forward");
         }
       }
 

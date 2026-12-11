@@ -193,16 +193,16 @@ class DatabaseEngine {
 
   async put(storeName, item, log = true) {
     if (this.isServerMode && storeName === 'tap_luat') {
-      try {
-        await fetch(`${this.apiBase}/luat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(item)
-        });
-        return item.id;
-      } catch (e) {
-        console.warn("Lỗi lưu luật lên Server SQLite:", e);
+      const response = await fetch(`${this.apiBase}/luat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Không thể lưu luật lên Server SQLite.");
       }
+      return item.id;
     }
 
     return new Promise((resolve, reject) => {

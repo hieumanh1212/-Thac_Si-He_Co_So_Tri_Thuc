@@ -544,6 +544,8 @@ class KBController {
   // ============================================================================
 
   openImportModal() {
+    if (this.isImporting) return;
+    this.importReadVersion = (this.importReadVersion || 0) + 1;
     this.importScope = this.excelScope;
     this.importedParsedRows = [];
     this.importedWorkbook = null;
@@ -590,6 +592,7 @@ class KBController {
   handleExcelFileSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
+    const readVersion = this.importReadVersion = (this.importReadVersion || 0) + 1;
 
     this.importedParsedRows = [];
     this.catalogImportRows = [];
@@ -623,150 +626,40 @@ class KBController {
 
     const reader = new FileReader();
     reader.onload = (event) => {
+      if (readVersion !== this.importReadVersion) return;
       try {
         if (typeof XLSX === "undefined") {
           throw new Error("Thư viện SheetJS chưa được tải!");
         }
 
         const data = new Uint8Array(event.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
+        const workbook = XLSX.read(data, { type: "array", codepage: 65001 });
         this.importedWorkbook = workbook;
 
-        const normalizeKey = (str) => {
-          return String(str || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/đ/g, "d")
-            .replace(/Đ/g, "D")
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, "");
-        };
-
-        const kb = this.kbManager.getKB();
-        const ruleSheetName = workbook.SheetNames.find(name => {
-          const n = normalizeKey(name);
-          return n.includes("luat") || n.includes("rule") || n.includes("tapluat");
-        });
-
-        this.catalogImportRows = this.importScope === "rules"
-          ? []
-          : this.inspectCatalogWorkbook(workbook, this.importScope);
+        const parsed = this.kbManager.parseExcelWorkbook(workbook, { scope: this.importScope });
+        this.importedParsedRows = parsed.rules;
+        this.catalogImportRows = parsed.catalog;
         this.catalogImportOnly = this.importScope !== "rules";
-
-        if (this.catalogImportOnly) {
-          if (this.catalogImportRows.length === 0) {
-            throw new Error(`Không tìm thấy dữ liệu ${this.getExcelScopeLabel(this.importScope)} trong tệp Excel.`);
-          }
-          this.importedParsedRows = [];
-          if (this.totalRowsBadge) this.totalRowsBadge.textContent = `${this.catalogImportRows.length} dòng danh mục`;
-          if (this.countValid) this.countValid.textContent = "0";
-          if (this.countInvalid) this.countInvalid.textContent = "0";
-          if (this.btnValidateExcel) this.btnValidateExcel.disabled = false;
-          if (this.btnSubmitImport) this.btnSubmitImport.disabled = true;
-          this.renderImportPreviewTable();
-          return;
-        }
-
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[ruleSheetName]);
-
-        if (!rows || rows.length === 0) {
-          throw new Error("Trang tính rỗng hoặc không có dữ liệu!");
-        }
-
-        if (this.totalRowsBadge) {
-          this.totalRowsBadge.textContent = `${rows.length + this.catalogImportRows.length} dòng`;
-        }
-
-        this.importedParsedRows = rows.map((row, idx) => {
-          let rId = null, rName = null, rConclusion = null, rRawCF = "", rCF = null, rPremises = [], rDesc = "";
-
-          for (const [k, v] of Object.entries(row)) {
-            if (v === undefined || v === null || String(v).trim() === "") continue;
-            const nk = normalizeKey(k);
-            const strVal = String(v).trim();
-
-            // 1. Mã luật
-            if (nk.includes("maluat") || nk === "id" || nk === "ma" || nk.includes("ruleid") || nk === "sttluat") {
-              rId = strVal;
-            }
-            // 2. Tên luật
-            else if (nk.includes("tenluat") || nk === "name" || (nk.includes("ten") && !nk.includes("benh") && !nk.includes("trieuchung")) || nk.includes("rulename")) {
-              rName = strVal;
-            }
-            // 3. Mã bệnh kết luận
-            else if (nk.includes("mabenh") || nk === "conclusion" || nk === "ketluan" || (nk.includes("ketluan") && !nk.includes("ten")) || nk.includes("then")) {
-              rConclusion = strVal;
-            }
-            // 4. Hệ số CF
-            else if (nk.includes("cf") || nk.includes("tincay") || nk.includes("heso") || nk.includes("certainty")) {
-              rRawCF = strVal;
-              const cleanVal = strVal.replace("%", "").replace(",", ".").trim();
-              const parsed = Number(cleanVal);
-              if (!isNaN(parsed) && cleanVal !== "") {
-                // Nếu người dùng nhập 85% hoặc 85 (>1 và <=100) -> quy đổi 0.85
-                rCF = (parsed > 1.0 && parsed <= 100) ? Number((parsed / 100).toFixed(4)) : parsed;
-              } else {
-                rCF = NaN; // Không phải định dạng số
-              }
-            }
-            // 5. Triệu chứng tiền đề
-            else if (nk.includes("matrieuchung") || nk.includes("danhsach") || (nk.includes("tiende") && !nk.includes("ten")) || (nk.includes("trieuchung") && !nk.includes("ten")) || nk.includes("premises") || nk === "if") {
-              rPremises = strVal.split(/[,;\n\r\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
-            }
-            // 6. Mô tả
-            else if (nk.includes("mota") || nk.includes("description") || nk.includes("ghichu") || nk.includes("note")) {
-              rDesc = strVal;
-            }
-          }
-
-          // Dự phòng: Nếu kết luận là tên bệnh (VD: "Sốt xuất huyết Dengue") -> Tự động ánh xạ sang mã bệnh D01
-          if (rConclusion) {
-            const matchedDis = (kb.diseases || []).find(d => 
-              d.id.toUpperCase() === rConclusion.toUpperCase() || 
-              normalizeKey(d.name) === normalizeKey(rConclusion)
-            );
-            if (matchedDis) {
-              rConclusion = matchedDis.id;
-            }
-          }
-
-          return {
-            stt: idx + 1,
-            id: rId || "",
-            name: rName || (rId ? `Luật ${rId}` : `Luật dòng ${idx + 1}`),
-            conclusion: rConclusion || "",
-            rawCF: rRawCF,
-            cf: rCF,
-            premises: rPremises || [],
-            description: rDesc || "",
-            status: "PENDING", // PENDING, VALID, INVALID
-            errorMessage: ""
-          };
-        });
-
-        // Reset trạng thái điều hướng lỗi
-        this.errorRowIndices = [];
-        this.currentErrorIndex = -1;
-        if (this.errorNavigatorGroup) {
-          this.errorNavigatorGroup.style.display = "none";
-        }
-
-        // Hiển thị toàn bộ dữ liệu người dùng chọn ở dưới
+        if (this.totalRowsBadge) this.totalRowsBadge.textContent = `${parsed.rules.length + parsed.catalog.length} dòng`;
         this.renderImportPreviewTable();
-
-        // Kích hoạt nút Kiểm tra, vô hiệu hóa nút Nạp dữ liệu
         if (this.btnValidateExcel) this.btnValidateExcel.disabled = false;
         if (this.btnSubmitImport) this.btnSubmitImport.disabled = true;
-        if (this.countValid) this.countValid.textContent = "0";
-        if (this.countInvalid) this.countInvalid.textContent = "0";
-
       } catch (err) {
+        this.importedWorkbook = null;
+        this.importedParsedRows = [];
+        this.catalogImportRows = [];
+        if (this.importPreviewTableBody) this.importPreviewTableBody.textContent = "Không đọc được dữ liệu. Hãy kiểm tra tệp và chọn lại.";
         if (window.ThongBao) {
           window.ThongBao.thatBai(`${err.message}`);
         } else {
           alert(`❌ Lỗi đọc file Excel: ${err.message}`);
         }
       }
+    };
+    reader.onerror = () => {
+      if (readVersion !== this.importReadVersion) return;
+      ThongBao.thatBai("Không thể đọc tệp Excel. Vui lòng chọn lại tệp.");
+      if (this.importPreviewTableBody) this.importPreviewTableBody.textContent = "Không thể đọc tệp Excel. Vui lòng chọn lại tệp.";
     };
     reader.readAsArrayBuffer(file);
   }
@@ -778,81 +671,6 @@ class KBController {
       groups: "nhóm triệu chứng",
       diseases: "danh mục bệnh & phác đồ"
     }[scope] || "cơ sở tri thức";
-  }
-
-  inspectCatalogWorkbook(workbook, scope = "all") {
-    const normalize = value => String(value || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .replace(/Đ/g, "D")
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
-    const catalogRows = [];
-    const targetType = { symptoms: "symptom", diseases: "disease", groups: "group" }[scope] || scope;
-    const sheetTypes = workbook.SheetNames.map(sheetName => {
-      const normalized = normalize(sheetName);
-      if (normalized.includes("nhomtrieuchung") || normalized.includes("symptomgroup")) return "group";
-      if (normalized.includes("trieuchung") || normalized.includes("symptom")) return "symptom";
-      if (normalized.includes("danhmucbenh") || normalized === "benh" || normalized.includes("disease")) return "disease";
-      return null;
-    });
-
-    workbook.SheetNames.forEach((sheetName, sheetIndex) => {
-      const type = sheetTypes[sheetIndex];
-      if (!type || (scope !== "all" && type !== targetType)) return;
-      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
-      rows.forEach((row, index) => {
-        const entries = Object.entries(row).map(([key, value]) => [normalize(key), String(value || "").trim()]);
-        const find = predicate => (entries.find(([key, value]) => value && predicate(key)) || ["", ""])[1];
-        const id = find(key => type === "group"
-          ? key.includes("manhom") || key === "id" || key === "groupid"
-          : type === "symptom"
-            ? key.includes("matrieuchung") || key === "id" || key === "symptomid"
-            : key.includes("mabenh") || key === "id" || key === "diseaseid");
-        const name = find(key => type === "group"
-          ? key.includes("tennhom") || key === "name" || key === "groupname"
-          : type === "symptom"
-            ? key.includes("tentrieuchung") || key === "name" || key === "symptomname"
-            : key.includes("tenbenh") || key === "name" || key === "diseasename");
-        if (!id && !name && entries.every(([, value]) => !value)) return;
-        let fields;
-        if (type === "symptom") {
-          const groupId = find(key => key.includes("manhom") || key === "groupid");
-          const groupName = find(key => key.includes("tennhom") || key === "groupname");
-          fields = {
-            groupId,
-            groupName,
-            question: find(key => key.includes("cauhoi") || key.includes("question") || key.includes("why")),
-            severity: find(key => key.includes("canhbao") || key.includes("mucdo") || key === "severity")
-          };
-        } else if (type === "disease") {
-          fields = {
-            description: find(key => key.includes("mota") || key === "description"),
-            severity: find(key => key.includes("nguyhiem") || key === "severity"),
-            treatment: find(key => key.includes("xutri") || key.includes("treatment") || key.includes("phacdo") || key.includes("recommendation")),
-            warningSigns: find(key => key.includes("canhbao") || key.includes("warning")),
-            reference: find(key => key.includes("nguon") || key.includes("reference"))
-          };
-        } else if (type === "group") {
-          fields = {
-            icon: find(key => key.includes("bieutuong") || key === "icon"),
-            description: find(key => key.includes("mota") || key === "description")
-          };
-        }
-        catalogRows.push({
-          type,
-          typeLabel: type === "symptom" ? "Triệu chứng" : type === "group" ? "Nhóm triệu chứng" : "Bệnh/phác đồ",
-          id,
-          name,
-          fields,
-          rowNumber: index + 2,
-          status: "PENDING",
-          errors: []
-        });
-      });
-    });
-    return catalogRows;
   }
 
   configureImportPreviewColumns() {
@@ -966,7 +784,7 @@ class KBController {
 
       // Hiển thị badge CF: Hợp lệ (xanh) hoặc Không hợp lệ (đỏ)
       let cfBadge = "";
-      const isCfValid = row.cf !== null && !isNaN(row.cf) && row.cf > 0 && row.cf <= 1.0;
+      const isCfValid = Number.isFinite(row.cf) && row.cf >= 0.01 && row.cf <= 1.0;
       if (isCfValid) {
         cfBadge = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700;">${row.cf}</span>`;
       } else {
@@ -1095,288 +913,55 @@ class KBController {
     }
   }
 
-  validateImportData() {
-    if (!this.importedParsedRows || this.importedParsedRows.length === 0) {
-      if (!this.catalogImportOnly || this.catalogImportRows.length === 0) {
-        ThongBao.canhBao("Vui lòng chọn tệp Excel có dữ liệu trước khi kiểm tra!");
-        return;
-      }
-
-      const normalize = value => String(value || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/gi, "d")
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
-      const groups = this.kbManager.getKB().symptomGroups || [];
-      const groupIds = new Set(groups.map(group => String(group.id).toUpperCase()));
-      const groupNames = new Set(groups.map(group => normalize(group.name)));
-      const seenIds = new Map();
-
-      this.catalogImportRows.forEach((row, index) => {
-        const errors = [];
-        const id = String(row.id || "").trim();
-        const name = String(row.name || "").trim();
-        const normalizedId = id.toUpperCase();
-
-        if (!id) errors.push("Mã không được để trống");
-        else if (!/^[a-zA-Z0-9_-]+$/.test(id)) errors.push(`Mã [${id}] không đúng định dạng (chỉ gồm chữ, số, _ hoặc -)`);
-        if (!name) errors.push("Tên không được để trống");
-
-        if (normalizedId) {
-          if (seenIds.has(normalizedId)) {
-            errors.push(`Trùng mã [${id}] với dòng ${seenIds.get(normalizedId)} trong file`);
-          } else {
-            seenIds.set(normalizedId, row.rowNumber || index + 1);
-          }
-        }
-
-        if (row.type === "symptom") {
-          const groupId = String(row.fields.groupId || "").trim();
-          const groupName = String(row.fields.groupName || "").trim();
-          if ((groupId || groupName) &&
-            !groupIds.has(groupId.toUpperCase()) &&
-            !groupNames.has(normalize(groupName || groupId))) {
-            errors.push(`Nhóm triệu chứng [${groupId || groupName}] không tồn tại`);
-          }
-        }
-
-        row.errors = errors;
-        row.status = errors.length ? "INVALID" : "VALID";
-      });
-
-      const validCount = this.catalogImportRows.filter(row => row.status === "VALID").length;
-      const invalidCount = this.catalogImportRows.length - validCount;
-      this.errorRowIndices = this.catalogImportRows
-        .map((row, index) => row.status === "INVALID" ? index : -1)
-        .filter(index => index >= 0);
-      if (this.countValid) this.countValid.textContent = validCount;
-      if (this.countInvalid) this.countInvalid.textContent = invalidCount;
-      this.renderImportPreviewTable();
-      if (this.totalRowsBadge) this.totalRowsBadge.textContent = `${this.catalogImportRows.length} dòng`;
-      if (this.errorRowIndices.length > 0) {
-        if (this.errorNavigatorGroup) this.errorNavigatorGroup.style.display = "inline-flex";
-        this.jumpToError(0);
-      } else {
-        this.currentErrorIndex = -1;
-        if (this.errorNavigatorGroup) this.errorNavigatorGroup.style.display = "none";
-      }
-      if (this.btnSubmitImport) this.btnSubmitImport.disabled = validCount === 0 || invalidCount > 0;
-      if (invalidCount === 0 && validCount > 0) {
-        ThongBao.thanhCong(`${validCount} dòng danh mục hợp lệ. Có thể nạp vào CSDL.`);
-      } else {
-        ThongBao.canhBao(`Có ${invalidCount} dòng danh mục thiếu/sai dữ liệu. Hãy sửa file Excel rồi chọn lại.`);
-      }
-      return;
+  validateImportData({ silent = false } = {}) {
+    const rows = [...this.importedParsedRows, ...this.catalogImportRows];
+    if (!rows.length) {
+      if (!silent) ThongBao.canhBao("Vui lòng chọn tệp Excel có dữ liệu trước khi kiểm tra!");
+      return false;
     }
-
-    const kb = this.kbManager.getKB();
-    const existingRules = kb.rules || [];
-    const validDiseases = (kb.diseases || []).map(d => d.id.toUpperCase());
-    const validSymptoms = (kb.symptoms || []).map(s => s.id.toUpperCase());
-
-    // 1. Ánh xạ dữ liệu CSDL hiện có để đối chiếu trùng lặp
-    const existingRuleIdMap = new Map(); // Mã luật hiện có: uId -> rule
-    const existingLogicMap = new Map(); // Logic hiện có: "S01,S02->D01" -> rule
-
-    existingRules.forEach(r => {
-      const uId = (r.id || "").toUpperCase().trim();
-      if (uId) {
-        existingRuleIdMap.set(uId, r);
-      }
-
-      const sortedPremises = (r.premises || []).map(p => p.toUpperCase().trim()).filter(Boolean).sort().join(",");
-      const conclusionId = (r.conclusion || "").toUpperCase().trim();
-      if (sortedPremises && conclusionId) {
-        existingLogicMap.set(`${sortedPremises}->${conclusionId}`, r);
-      }
-    });
-
-    // 2. Map theo dõi trùng lặp nội bộ trong cùng file Excel
-    const seenIdsInFile = new Map(); // uId -> stt dòng xuất hiện đầu tiên
-    const seenLogicInFile = new Map(); // "S01,S02->D01" -> stt dòng xuất hiện đầu tiên
-
-    let validCount = 0;
-    let invalidCount = 0;
-
-    for (const row of this.importedParsedRows) {
-      const errors = [];
-
-      // A. KIỂM TRA MÃ LUẬT (ID)
-      if (!row.id || row.id.startsWith("R_ROW_")) {
-        errors.push("Mã luật không được để trống");
-      } else {
-        const uId = row.id.toUpperCase().trim();
-
-        // 1. Kiểm tra định dạng mã luật (chữ cái, chữ số, gạch dưới, gạch ngang)
-        if (!/^[a-zA-Z0-9_\-]+$/.test(row.id.trim())) {
-          errors.push(`Mã luật [${row.id}] không đúng định dạng (không chứa khoảng trắng/ký tự lạ, VD: R01, R15)`);
-        }
-        // 2. Kiểm tra trùng mã trong cùng file Excel
-        else if (seenIdsInFile.has(uId)) {
-          const firstStt = seenIdsInFile.get(uId);
-          errors.push(`Trùng mã luật [${row.id}] với dòng STT ${firstStt} trong file`);
-        }
-        // 3. Kiểm tra trùng mã với các luật đã tồn tại trong CSDL
-        else if (existingRuleIdMap.has(uId)) {
-          const existRule = existingRuleIdMap.get(uId);
-          errors.push(`Trùng mã luật [${row.id}] đã có trong CSDL (${existRule.name || existRule.id})`);
-        } else {
-          seenIdsInFile.set(uId, row.stt);
-        }
-      }
-
-      // B. KIỂM TRA BỆNH KẾT LUẬN
-      if (!row.conclusion) {
-        errors.push("Mã bệnh kết luận không được để trống");
-      } else if (!validDiseases.includes(row.conclusion.toUpperCase())) {
-        errors.push(`Mã bệnh [${row.conclusion}] không tồn tại trong danh mục bệnh`);
-      }
-
-      // C. KIỂM TRA HỆ SỐ TIN CẬY CF (Yêu cầu số từ 0.01 đến 1.0)
-      if (row.cf === null && (!row.rawCF || row.rawCF.trim() === "")) {
-        errors.push("Hệ số CF không được để trống (yêu cầu từ 0.01 đến 1.0)");
-      } else if (isNaN(row.cf)) {
-        errors.push(`Hệ số CF [${row.rawCF}] không đúng định dạng số (ví dụ: 0.85, 0.1, 0.01)`);
-      } else if (row.cf <= 0 || row.cf > 1.0) {
-        errors.push(`Hệ số CF [${row.rawCF || row.cf}] nằm ngoài khoảng cho phép (yêu cầu từ 0.01 đến 1.0)`);
-      }
-
-      // D. KIỂM TRA TRIỆU CHỨNG TIỀN ĐỀ
-      let hasValidPremises = false;
-      if (!row.premises || row.premises.length === 0) {
-        errors.push("Phải có ít nhất 1 triệu chứng tiền đề");
-      } else {
-        const invalidSyms = row.premises.filter(p => !validSymptoms.includes(p.toUpperCase()));
-        if (invalidSyms.length > 0) {
-          errors.push(`Mã triệu chứng [${invalidSyms.join(', ')}] không tồn tại trong danh mục`);
-        } else {
-          hasValidPremises = true;
-        }
-      }
-
-      // E. KIỂM TRA TRÙNG LẶP TIỀN ĐỀ VÀ KẾT LUẬN (LOGICAL DUPLICATE RULE)
-      if (hasValidPremises && row.conclusion && validDiseases.includes(row.conclusion.toUpperCase())) {
-        const sortedPremises = row.premises.map(p => p.toUpperCase().trim()).sort().join(",");
-        const conclusionId = row.conclusion.toUpperCase().trim();
-        const logicSig = `${sortedPremises}->${conclusionId}`;
-
-        // 1. Kiểm tra trùng tiền đề & kết luận trong cùng file
-        if (seenLogicInFile.has(logicSig)) {
-          const firstStt = seenLogicInFile.get(logicSig);
-          errors.push(`Trùng lặp tiền đề & kết luận với dòng STT ${firstStt} trong file (cùng IF: [${row.premises.join(', ')}] -> THEN: [${row.conclusion}])`);
-        }
-        // 2. Kiểm tra trùng tiền đề & kết luận với CSDL đã có
-        else if (existingLogicMap.has(logicSig)) {
-          const existRule = existingLogicMap.get(logicSig);
-          errors.push(`Trùng lặp tiền đề & kết luận với luật [${existRule.id}] đã có trong CSDL (cùng IF: [${row.premises.join(', ')}] -> THEN: [${row.conclusion}])`);
-        } else {
-          seenLogicInFile.set(logicSig, row.stt);
-        }
-      }
-
-      // Đánh giá trạng thái dòng
-      if (errors.length > 0) {
-        row.status = "INVALID";
-        row.errors = errors;
-        row.errorMessage = errors.join("; ");
-        invalidCount++;
-      } else {
-        row.status = "VALID";
-        row.errors = [];
-        row.errorMessage = "";
-        validCount++;
-      }
-    }
-
-    // Cập nhật danh sách vị trí các dòng lỗi
-    this.errorRowIndices = [];
-    this.importedParsedRows.forEach((row, idx) => {
-      if (row.status === "INVALID") {
-        this.errorRowIndices.push(idx);
-      }
-    });
-
-    this.catalogImportRows.forEach(row => { row.status = row.errors.length ? "INVALID" : "VALID"; });
-    const catalogValidCount = this.catalogImportRows.filter(row => row.status === "VALID").length;
-    const catalogInvalidCount = this.catalogImportRows.length - catalogValidCount;
-    const totalValidCount = validCount + catalogValidCount;
-    const totalInvalidCount = invalidCount + catalogInvalidCount;
-
-    // Cập nhật giao diện thống kê & bảng
-    if (this.countValid) this.countValid.textContent = totalValidCount;
-    if (this.countInvalid) this.countInvalid.textContent = totalInvalidCount;
+    this.kbManager.validateExcelRows({ rules: this.importedParsedRows, catalog: this.catalogImportRows });
+    const invalidCount = rows.filter(row => row.status === "INVALID").length;
+    const validCount = rows.length - invalidCount;
+    this.errorRowIndices = rows.map((row, index) => row.status === "INVALID" ? index : -1).filter(index => index >= 0);
+    if (this.countValid) this.countValid.textContent = validCount;
+    if (this.countInvalid) this.countInvalid.textContent = invalidCount;
+    if (this.totalRowsBadge) this.totalRowsBadge.textContent = `${rows.length} dòng`;
     this.renderImportPreviewTable();
-
-    // Điều hướng đến lỗi đầu tiên nếu có
-    if (this.errorRowIndices.length > 0) {
-      if (this.errorNavigatorGroup) this.errorNavigatorGroup.style.display = "inline-flex";
-      this.jumpToError(0);
-    } else {
-      this.currentErrorIndex = -1;
-      if (this.errorNavigatorGroup) this.errorNavigatorGroup.style.display = "none";
+    if (this.errorNavigatorGroup) this.errorNavigatorGroup.style.display = invalidCount ? "inline-flex" : "none";
+    if (invalidCount) this.jumpToError(0);
+    else this.currentErrorIndex = -1;
+    if (this.btnSubmitImport) this.btnSubmitImport.disabled = invalidCount > 0;
+    if (!silent) {
+      if (invalidCount) ThongBao.canhBao(`Phát hiện ${invalidCount} dòng dữ liệu không hợp lệ. Vui lòng kiểm tra bảng xem trước.`);
+      else ThongBao.thanhCong(`Toàn bộ ${validCount} dòng hợp lệ. Có thể nạp vào CSDL.`);
     }
-
-    // Thông báo nhanh góc màn hình
-    if (totalInvalidCount === 0 && totalValidCount > 0) {
-      ThongBao.thanhCong(`Toàn bộ ${totalValidCount} dòng luật và danh mục đều hợp lệ! Bạn có thể nạp vào CSDL.`);
-      if (this.btnSubmitImport) this.btnSubmitImport.disabled = false;
-    } else {
-      ThongBao.canhBao(`Phát hiện ${totalInvalidCount} dòng dữ liệu không hợp lệ. Vui lòng kiểm tra bảng xem trước.`);
-      if (this.btnSubmitImport) this.btnSubmitImport.disabled = true;
-    }
+    return invalidCount === 0;
   }
 
   async submitImportData() {
-    if ((!this.importedParsedRows || this.importedParsedRows.length === 0) && this.catalogImportRows.length === 0) return;
-
-    const invalidCount = this.importedParsedRows.filter(r => r.status !== "VALID").length +
-      this.catalogImportRows.filter(row => row.status !== "VALID").length;
-    if (invalidCount > 0) {
-      ThongBao.thatBai("Không thể nạp dữ liệu do vẫn còn dòng bị lỗi cú pháp!");
+    if (this.isImporting) return;
+    // Kiểm tra lại ngay trước khi lưu để chặn dữ liệu trùng phát sinh sau bước xem trước.
+    if (!this.validateImportData({ silent: true })) {
+      ThongBao.thatBai("Không thể nạp dữ liệu. Hãy kiểm tra các dòng bị lỗi hoặc trùng lặp.");
       return;
     }
-
+    this.isImporting = true;
+    if (this.btnSubmitImport) this.btnSubmitImport.disabled = true;
+    if (this.btnValidateExcel) this.btnValidateExcel.disabled = true;
+    if (this.excelFileInput) this.excelFileInput.disabled = true;
     try {
-      // Cập nhật các luật đã qua kiểm tra vào KB.
-      const existingRules = this.kbManager.kb.rules || [];
-
-      for (const row of this.importedParsedRows) {
-        const newRuleObj = {
-          id: row.id,
-          name: row.name || `Luật ${row.id}`,
-          conclusion: row.conclusion,
-          cf: Number(row.cf) || 0.85,
-          premises: row.premises,
-          description: row.description || ""
-        };
-
-        const existIdx = existingRules.findIndex(r => r.id.toUpperCase() === row.id.toUpperCase());
-        if (existIdx >= 0) {
-          existingRules[existIdx] = newRuleObj;
-        } else {
-          existingRules.push(newRuleObj);
-        }
-      }
-
-      if (this.importedParsedRows.length > 0) this.kbManager.kb.rules = existingRules;
-
-      const importedCatalog = this.catalogImportRows.length > 0
-        ? await this.kbManager.importExcel(this.importedWorkbook, { scope: this.importScope, includeRules: false, includeCatalog: true })
-        : null;
-      if (!importedCatalog) await this.kbManager.saveToStorage();
-
-      // 3. Đóng modal và render lại bảng
+      const result = await this.kbManager.importExcel(this.importedWorkbook, { scope: this.importScope });
       if (this.modalImportExcel) this.modalImportExcel.classList.remove("active");
-      this.renderTables();
-
-      const importedRuleCount = this.importedParsedRows.length;
-      const importedSymptomCount = importedCatalog ? importedCatalog.importedSyms : 0;
-      const importedDiseaseCount = importedCatalog ? importedCatalog.importedDiseases : 0;
-      const importedGroupCount = importedCatalog ? importedCatalog.importedGroups : 0;
-      ThongBao.thanhCong(`Đã nạp ${importedGroupCount} nhóm, ${importedRuleCount} luật, ${importedSymptomCount} triệu chứng và ${importedDiseaseCount} bệnh/phác đồ; CSDL đã được cập nhật.`);
+      // Hiển thị được ngay bản ghi mới dù trước đó đang tìm kiếm hoặc ở trang khác.
+      this.resetSearchForTabChange();
+      ThongBao.thanhCong(`Đã nạp ${result.importedGroups} nhóm, ${result.importedRules} luật, ${result.importedSyms} triệu chứng và ${result.importedDiseases} bệnh/phác đồ; CSDL đã được cập nhật.`);
     } catch (err) {
       ThongBao.thatBai(`Lỗi lưu dữ liệu: ${err.message}`);
+    } finally {
+      this.isImporting = false;
+      if (this.btnSubmitImport) this.btnSubmitImport.disabled = false;
+      if (this.btnValidateExcel) this.btnValidateExcel.disabled = false;
+      if (this.excelFileInput) this.excelFileInput.disabled = false;
     }
   }
 

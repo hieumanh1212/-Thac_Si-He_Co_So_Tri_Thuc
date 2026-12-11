@@ -149,12 +149,14 @@ const HUONG_DAN_DIEN_GIAI = `Bạn là TRỢ LÝ DIỄN GIẢI của một hệ 
 Hãy viết đoạn giải thích tiếng Việt (tối đa 180 từ) cho người dùng phổ thông, CHỈ dựa trên KẾT QUẢ ĐỘNG CƠ được cung cấp.
 
 QUY TẮC BẮT BUỘC:
-1. Không thêm bệnh nào ngoài danh sách kết quả. Không thay đổi các con số CF.
+1. Không thêm bệnh nào ngoài danh sách "ketQua" và "phongDoan". Không thay đổi các con số CF.
 2. Nêu bệnh có CF cao nhất và giải thích vì sao (dựa trên luật đã kích hoạt và triệu chứng).
 3. Nhắc tới các khả năng khác nếu có, và các triệu chứng nên kiểm tra thêm (nếu được cung cấp).
 4. Không kê đơn, không nêu liều thuốc cụ thể.
 5. Kết thúc bằng lời khuyên đến cơ sở y tế để bác sĩ thăm khám và xét nghiệm xác định.
-6. Nếu không có kết quả nào, giải thích rằng tri thức hiện tại chưa đủ để kết luận.`;
+6. Nếu "ketQua" rỗng: nói rõ động cơ suy diễn CHƯA ĐỦ ĐIỀU KIỆN KẾT LUẬN.
+7. "phongDoan" là các luật mới khớp MỘT PHẦN (không có CF): chỉ được gọi là "khả năng cần kiểm tra thêm",
+   tuyệt đối không gọi là chẩn đoán/kết luận; nêu các triệu chứng còn thiếu để người dùng xác nhận.`;
 
 function tomTatKetQuaChoAI(body) {
   const ketQua = layMang(body.ketQua).slice(0, 5).map(r => ({
@@ -165,7 +167,8 @@ function tomTatKetQuaChoAI(body) {
   return {
     trieuChung: layMang(body.trieuChung).slice(0, 40).map(String),
     ketQua,
-    nenKiemTraThem: layMang(body.nenKiemTraThem).slice(0, 6).map(String)
+    nenKiemTraThem: layMang(body.nenKiemTraThem).slice(0, 6).map(String),
+    phongDoan: layMang(body.phongDoan).slice(0, 3).map(p => catChuoi(String(p), 400))
   };
 }
 

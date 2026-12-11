@@ -56,30 +56,30 @@
 
   <!-- 2 chỉ số -->
   <rect x="1022" y="406" width="388" height="190" rx="18" fill="#ECFDF5" stroke="#059669" stroke-width="3"/>
-  <text x="1216" y="492" text-anchor="middle" font-size="64" font-weight="800" fill="#047857">161/161</text>
+  <text x="1216" y="492" text-anchor="middle" font-size="64" font-weight="800" fill="#047857">371/371</text>
   <text x="1216" y="536" text-anchor="middle" font-size="22" font-weight="700" fill="#065F46">luật có bệnh đúng</text>
   <text x="1216" y="566" text-anchor="middle" font-size="22" font-weight="700" fill="#065F46">nằm trong top 3</text>
   <rect x="1430" y="406" width="388" height="190" rx="18" fill="#EFF6FF" stroke="#2563EB" stroke-width="3"/>
-  <text x="1624" y="492" text-anchor="middle" font-size="64" font-weight="800" fill="#1D4ED8">158/161</text>
+  <text x="1624" y="492" text-anchor="middle" font-size="64" font-weight="800" fill="#1D4ED8">363/371</text>
   <text x="1624" y="536" text-anchor="middle" font-size="22" font-weight="700" fill="#1E3A8A">luật có bệnh đúng</text>
   <text x="1624" y="566" text-anchor="middle" font-size="22" font-weight="700" fill="#1E3A8A">xếp hạng thứ nhất</text>
-  <text x="1022" y="628" font-size="19" font-style="italic" fill="#64748B">Kiểm thử trên 161 luật bổ sung có căn cứ văn bản Bộ Y tế</text>
+  <text x="1022" y="628" font-size="19" font-style="italic" fill="#64748B">Kiểm thử trên toàn bộ 371 luật của cơ sở tri thức (115 bệnh)</text>
 
   <line x1="1022" y1="654" x2="1808" y2="654" stroke="#E2E8F0" stroke-width="2"/>
-  <text x="1022" y="696" font-size="23" font-weight="800" fill="#0F172A">3 trường hợp không đứng đầu – đều hợp lý</text>
+  <text x="1022" y="696" font-size="23" font-weight="800" fill="#0F172A">8 trường hợp không đứng đầu – đều hợp lý</text>
   <g font-size="20" fill="#334155">
-    <text x="1022" y="734">• Viêm gan B và C xếp sát nhau khi chưa có xét nghiệm</text>
-    <text x="1022" y="768">• Tăng huyết áp xếp trên đột quỵ khi có chỉ số huyết áp cao</text>
-    <text x="1038" y="798">(hai bệnh cùng tồn tại – hệ hiển thị cả hai)</text>
+    <text x="1022" y="734">• Bệnh nền đi kèm được xếp trên bệnh đích:</text>
+    <text x="1038" y="766"><tspan font-weight="700" fill="#0F172A">Tăng huyết áp</tspan> (5 luật), <tspan font-weight="700" fill="#0F172A">Viêm gan B</tspan>, <tspan font-weight="700" fill="#0F172A">Viêm màng não</tspan></text>
+    <text x="1038" y="798">(các bệnh cùng tồn tại – hệ hiển thị cả hai)</text>
   </g>
 
   <line x1="1022" y1="826" x2="1808" y2="826" stroke="#E2E8F0" stroke-width="2"/>
   <text x="1022" y="868" font-size="23" font-weight="800" fill="#0F172A">Kiểm tra toàn vẹn dữ liệu</text>
   <g font-size="20" fill="#334155">
-    <text x="1022" y="906"><tspan font-weight="800" fill="#059669">✓</tspan> Không trùng mã</text>
+    <text x="1022" y="906"><tspan font-weight="800" fill="#059669">✓</tspan> Không trùng luật</text>
     <text x="1400" y="906"><tspan font-weight="800" fill="#059669">✓</tspan> Không có tiền đề trỏ sai</text>
     <text x="1022" y="940"><tspan font-weight="800" fill="#059669">✓</tspan> CF nằm trong (0; 1]</text>
-    <text x="1400" y="940"><tspan font-weight="800" fill="#059669">✓</tspan> Mọi triệu chứng đều được dùng</text>
-    <text x="1022" y="974"><tspan font-weight="800" fill="#059669">✓</tspan> Mỗi bệnh, mỗi luật đều có văn bản căn cứ</text>
+    <text x="1400" y="940"><tspan font-weight="800" fill="#059669">✓</tspan> Kết luận trỏ đúng bệnh</text>
+    <text x="1022" y="974"><tspan font-weight="800" fill="#059669">✓</tspan> Mỗi bệnh, mỗi luật đều có nguồn tham chiếu</text>
   </g>
 </svg>

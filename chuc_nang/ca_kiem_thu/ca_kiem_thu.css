@@ -248,6 +248,14 @@
   border-color: #bae6fd;
 }
 
+/* Ca suy diễn đa tầng: nền tím nhạt + chữ tím đậm (đủ tương phản, kể cả trên máy chiếu) */
+.tc-id.tc-id-chaining,
+[data-theme="light"] .tc-id.tc-id-chaining {
+  color: #5b21b6;
+  background: #ede9fe;
+  border: 1.5px solid #8b5cf6;
+}
+
 [data-theme="light"] .tc-title {
   color: #0f172a;
 }

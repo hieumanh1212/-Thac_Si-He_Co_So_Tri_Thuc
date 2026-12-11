@@ -7,6 +7,8 @@
  *   GEMINI_THINKING_BUDGET = để trống với Flash Lite; 0 với Flash (tắt "suy nghĩ")
  *   GEMINI_RPD_LIMIT       = hạn mức số yêu cầu / ngày (xem trong AI Studio)
  *   GEMINI_RPM_LIMIT       = hạn mức số yêu cầu / phút (xem trong AI Studio)
+ *   GEMINI_FALLBACK_MODEL  = mô hình dự phòng khi mô hình chính quá tải (503); để trống = tắt
+ *   GEMINI_FALLBACK_THINKING_BUDGET = thinking budget cho mô hình dự phòng (mặc định 0)
  *   OLLAMA_URL             = http://localhost:11434
  *   OLLAMA_MODEL           = qwen2.5:7b
  */
@@ -25,6 +27,9 @@ function layCauHinhAI() {
     model,
     geminiKey: env.GEMINI_API_KEY || '',
     geminiThinkingBudget: env.GEMINI_THINKING_BUDGET,
+    // Không khai báo -> dùng mặc định; khai báo rỗng -> tắt dự phòng
+    geminiModelDuPhong: env.GEMINI_FALLBACK_MODEL === undefined ? 'gemini-3.5-flash' : env.GEMINI_FALLBACK_MODEL.trim(),
+    geminiThinkingBudgetDuPhong: env.GEMINI_FALLBACK_THINKING_BUDGET === undefined ? '0' : env.GEMINI_FALLBACK_THINKING_BUDGET,
     gioiHanNgay: soNguyenDuong(env.GEMINI_RPD_LIMIT),
     gioiHanPhut: soNguyenDuong(env.GEMINI_RPM_LIMIT),
     ollamaUrl: (env.OLLAMA_URL || 'http://localhost:11434').replace(/\/+$/, '')

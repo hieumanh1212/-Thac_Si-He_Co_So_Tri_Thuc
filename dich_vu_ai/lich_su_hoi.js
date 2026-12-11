@@ -65,7 +65,7 @@ function ghiLichSuHoi(db, { loai, body, ketQua, loi, cauHinh }) {
     db.prepare(`INSERT INTO lich_su_hoi_ai (loai, cau_hoi, tra_loi, tham_chieu_json, thanh_cong, nha_cung_cap, model)
       VALUES (?, ?, ?, ?, ?, ?, ?);`).run(
       loai, cauHoi, catChuoi(noiDung.traLoi, 8000), JSON.stringify(noiDung.thamChieu.slice(0, 50)),
-      loi ? 0 : 1, cauHinh.nhaCungCap, cauHinh.model
+      loi ? 0 : 1, cauHinh.nhaCungCap, cauHinh.modelDaDung || cauHinh.model
     );
   } catch (e) {
     console.warn('[AI] Không ghi được lịch sử hỏi AI:', e.message);

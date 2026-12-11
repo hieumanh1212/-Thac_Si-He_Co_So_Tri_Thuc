@@ -141,7 +141,7 @@ class TestCasesController {
           <div>
             <div class="tc-top-bar">
               <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <span class="tc-id" style="${isChaining ? 'background: #8b5cf6;' : ''}">${tc.id}</span>
+                <span class="tc-id${isChaining ? ' tc-id-chaining' : ''}">${tc.id}</span>
                 ${isChaining ? `
                   <span class="badge" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.4); font-size: 0.7rem; font-weight: 700;">
                     <i class="fa-solid fa-network-wired"></i> Suy diễn Đa tầng Mắt xích

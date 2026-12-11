@@ -44,6 +44,7 @@ class TroLyAIController {
     this.trieuChungHienTai = new Map(); // ma -> { cf, bangChung }
     this.ketQuaSuyDien = null;
     this.goiYHoiThem = [];
+    this.phongDoan = []; // khớp một phần luật – KHÔNG phải kết luận
     this.dienGiai = "";
     this.maLuotDienGiai = 0;
     this.ketQuaLoiThoi = false;
@@ -93,6 +94,7 @@ class TroLyAIController {
     this.el.btnOpenDiagnosis.addEventListener("click", () => this.moTrangChanDoan());
     this.el.symptomList.addEventListener("change", (e) => this._xuLyDoiCF(e));
     this.el.symptomList.addEventListener("click", (e) => this._xuLyXoaTrieuChung(e));
+    this.el.diagnosisList.addEventListener("click", (e) => this._xuLyThemTrieuChungThieu(e));
     document.querySelectorAll("#aiModeDiagnosis .ai-example-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         this.el.input.value = chip.dataset.example || "";
@@ -211,6 +213,7 @@ class TroLyAIController {
     const facts = this.layFactsHienTai();
     this.ketQuaSuyDien = this.forwardEngine.infer(facts);
     this.goiYHoiThem = this.layGoiYHoiThem(facts);
+    this.phongDoan = this.layPhongDoan(facts);
     this.ketQuaLoiThoi = false;
     this.el.ack.checked = false;
 
@@ -245,9 +248,7 @@ class TroLyAIController {
     const options = CAC_MUC_CF_AI.map(muc =>
       `<option value="${muc.value}" ${Number(info.cf) === muc.value ? "selected" : ""}>${muc.label}</option>`
     ).join("");
-    const bangChung = info.bangChung
-      ? `<div class="ai-evidence"><i class="fa-solid fa-quote-left"></i> Căn cứ trong mô tả: "${thoatHtmlAI(info.bangChung)}"</div>`
-      : `<div class="ai-evidence ai-evidence-missing">Không có căn cứ trích dẫn. Cần kiểm tra kỹ.</div>`;
+    const bangChung = this._taoHtmlBangChung(info);
     return `
       <div class="ai-symptom-row ${info.loai === "suy_luan" ? "ai-symptom-inferred" : ""}">
         <div class="ai-symptom-main">
@@ -263,8 +264,21 @@ class TroLyAIController {
       </div>`;
   }
 
-  // "Trích dẫn" = được nói trực tiếp; "AI suy luận" = suy ra từ chi tiết lâm sàng (CF tối đa 0.6)
+  _taoHtmlBangChung(info) {
+    if (info.loai === "bo_sung") {
+      return `<div class="ai-evidence"><i class="fa-solid fa-user-check"></i> Người dùng xác nhận khi xem phỏng đoán</div>`;
+    }
+    return info.bangChung
+      ? `<div class="ai-evidence"><i class="fa-solid fa-quote-left"></i> Căn cứ trong mô tả: "${thoatHtmlAI(info.bangChung)}"</div>`
+      : `<div class="ai-evidence ai-evidence-missing">Không có căn cứ trích dẫn. Cần kiểm tra kỹ.</div>`;
+  }
+
+  // "Trích dẫn" = được nói trực tiếp; "AI suy luận" = suy ra từ chi tiết lâm sàng (CF tối đa 0.6);
+  // "Bổ sung thủ công" = người dùng bấm "+ Có" ở phần phỏng đoán
   _taoNhanLoaiTrieuChung(info) {
+    if (info.loai === "bo_sung") {
+      return `<span class="ai-kind-badge ai-kind-manual">Bổ sung thủ công</span>`;
+    }
     if (info.loai !== "suy_luan") {
       return `<span class="ai-kind-badge ai-kind-quote">Trích dẫn</span>`;
     }
@@ -321,15 +335,78 @@ class TroLyAIController {
 
   renderKetQua() {
     const results = (this.ketQuaSuyDien && this.ketQuaSuyDien.results) || [];
-    if (results.length === 0) {
-      this.el.diagnosisList.innerHTML = `
-        <div class="ai-empty">
+    const ketLuan = results.length === 0
+      ? `<div class="ai-empty">
           <i class="fa-solid fa-circle-question"></i>
-          Không có luật nào được kích hoạt đầy đủ với các triệu chứng hiện tại, nên động cơ suy diễn chưa đủ căn cứ để kết luận.
-        </div>`;
-      return;
-    }
-    this.el.diagnosisList.innerHTML = results.slice(0, 5).map((r, idx) => this._taoTheBenh(r, idx)).join("");
+          Chưa có luật nào thỏa đủ điều kiện với các triệu chứng hiện tại, nên động cơ suy diễn chưa kết luận.
+          ${this.phongDoan.length ? "Xem các phỏng đoán bên dưới." : ""}
+        </div>`
+      : results.slice(0, 5).map((r, idx) => this._taoTheBenh(r, idx)).join("");
+    this.el.diagnosisList.innerHTML = ketLuan + this._taoHtmlPhongDoan();
+  }
+
+  // ==========================================================================
+  // PHỎNG ĐOÁN KHỚP MỘT PHẦN (khi mới mô tả được một vài triệu chứng)
+  // ==========================================================================
+
+  layPhongDoan(facts) {
+    const results = (this.ketQuaSuyDien && this.ketQuaSuyDien.results) || [];
+    if (results.length >= 3 || typeof phongDoanKhopMotPhan !== "function") return [];
+    const daKetLuan = new Set(results.map(r => r.diseaseId));
+    return phongDoanKhopMotPhan(this.kbManager.getKB(), facts, daKetLuan, { toiDa: results.length === 0 ? 3 : 2 });
+  }
+
+  _taoHtmlPhongDoan() {
+    if (this.phongDoan.length === 0) return "";
+    const tieuDe = (this.ketQuaSuyDien.results || []).length === 0
+      ? "Phỏng đoán – chưa đủ điều kiện kết luận"
+      : "Khả năng khác – chưa đủ điều kiện kết luận";
+    return `
+      <div class="ai-guess-box">
+        <div class="ai-guess-title"><i class="fa-solid fa-magnifying-glass-chart"></i> ${tieuDe}</div>
+        <div class="ai-muted ai-guess-note">Các luật dưới đây mới khớp một phần. Đây <b>không phải kết luận</b>: hãy kiểm tra các triệu chứng còn thiếu.</div>
+        ${this.phongDoan.map(p => this._taoThePhongDoan(p)).join("")}
+      </div>`;
+  }
+
+  _taoThePhongDoan(p) {
+    const tong = p.khop.length + p.thieu.length;
+    const pct = Math.round(p.tiLe * 100);
+    const tenKhop = p.khop.map(ma => thoatHtmlAI(this._tenTrieuChung(ma))).join(", ");
+    const nutThieu = p.thieu.map(ma => this._taoNutTrieuChungThieu(ma)).join("");
+    return `
+      <div class="ai-guess-card">
+        <div class="ai-guess-head">
+          <strong>${thoatHtmlAI(p.benh.name)}</strong>
+          <span class="ai-guess-match">Khớp ${p.khop.length}/${tong} điều kiện</span>
+        </div>
+        <div class="ai-guess-bar"><div style="width: ${pct}%;"></div></div>
+        <div class="ai-muted">Theo luật <span class="session-code-pill">${thoatHtmlAI(p.luat.id)}</span> · đã có: ${tenKhop}</div>
+        <div class="ai-guess-missing"><span class="ai-muted">Còn thiếu:</span> ${nutThieu}</div>
+      </div>`;
+  }
+
+  _taoNutTrieuChungThieu(ma) {
+    const daCo = this.trieuChungHienTai.has(ma);
+    return `<button type="button" class="ai-guess-add" data-them-ma="${thoatHtmlAI(ma)}" ${daCo ? "disabled" : ""}
+      title="Bệnh nhân có triệu chứng này → thêm vào danh sách rồi chạy lại suy diễn">
+      ${daCo ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-plus"></i>'} ${thoatHtmlAI(this._tenTrieuChung(ma))}
+    </button>`;
+  }
+
+  // "+ Có": bổ sung triệu chứng còn thiếu (CF 1.0), đánh dấu cần chạy lại suy diễn
+  _xuLyThemTrieuChungThieu(e) {
+    const nut = e.target.closest("[data-them-ma]");
+    if (!nut || nut.disabled) return;
+    const ma = nut.dataset.themMa;
+    this.trieuChungHienTai.set(ma, { cf: 1.0, loai: "bo_sung", bangChung: "", lyDo: "" });
+    this.el.diagnosisList.querySelectorAll(`[data-them-ma="${CSS.escape(ma)}"]`).forEach(b => {
+      b.disabled = true;
+      b.innerHTML = `<i class="fa-solid fa-check"></i> ${thoatHtmlAI(this._tenTrieuChung(ma))}`;
+    });
+    this.renderTrieuChung();
+    this._danhDauLoiThoi();
+    window.ThongBao.thongTin("Đã thêm triệu chứng. Bấm \"Chạy lại suy diễn\" để cập nhật kết quả.");
   }
 
   _taoTheBenh(r, idx) {
@@ -388,8 +465,17 @@ class TroLyAIController {
         cf: r.finalCF,
         luat: (r.firedRules || []).map(f => `${f.ruleId}: ${f.ruleName || ""}`)
       })),
-      nenKiemTraThem: this.goiYHoiThem.map(g => g.ten)
+      nenKiemTraThem: this._layDanhSachNenKiemTra(),
+      phongDoan: this.phongDoan.map(p =>
+        `${p.benh.name} (luật ${p.luat.id}: khớp ${p.khop.length}/${p.khop.length + p.thieu.length} điều kiện, còn thiếu: ${p.thieu.map(ma => this._tenTrieuChung(ma)).join(", ")})`)
     };
+  }
+
+  // Có kết luận -> gợi ý từ suy diễn lùi; chưa có -> triệu chứng còn thiếu của phỏng đoán đứng đầu
+  _layDanhSachNenKiemTra() {
+    if (this.goiYHoiThem.length > 0) return this.goiYHoiThem.map(g => g.ten);
+    const dauTien = this.phongDoan[0];
+    return dauTien ? dauTien.thieu.map(ma => this._tenTrieuChung(ma)) : [];
   }
 
   async dienGiaiBangAI() {

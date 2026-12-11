@@ -54,7 +54,12 @@ function taoBoXuLyAI({ sendJSON, parseRequestBody, db }) {
       const ketQua = await tuyen.xuLy(cauHinh, body, nguCanh);
       ghiLichSuHoi(db, { loai: tuyen.loaiLichSu, body, ketQua, cauHinh });
       sendJSON(res, 200, {
-        ok: true, nhaCungCap: cauHinh.nhaCungCap, model: cauHinh.model, ...ketQua, hanMuc: layBaoCaoHanMuc(cauHinh)
+        ok: true,
+        nhaCungCap: cauHinh.nhaCungCap,
+        model: cauHinh.modelDaDung || cauHinh.model,
+        duPhong: Boolean(cauHinh.modelDaDung),
+        ...ketQua,
+        hanMuc: layBaoCaoHanMuc(cauHinh)
       });
     } catch (e) {
       ghiLichSuHoi(db, { loai: tuyen.loaiLichSu, body, loi: e.message, cauHinh });

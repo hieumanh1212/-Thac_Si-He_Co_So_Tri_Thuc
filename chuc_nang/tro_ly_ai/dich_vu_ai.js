@@ -29,7 +29,15 @@ class DichVuAI {
     if (!response.ok || !duLieu.ok) {
       throw new Error(duLieu.error || duLieu.loi || `Lỗi máy chủ AI (HTTP ${response.status}).`);
     }
+    if (duLieu.duPhong) this._baoDungMoHinhDuPhong(duLieu.model);
     return duLieu;
+  }
+
+  // Mô hình chính quá tải -> máy chủ đã tự chuyển sang mô hình dự phòng
+  _baoDungMoHinhDuPhong(model) {
+    if (window.ThongBao && window.ThongBao.thongTin) {
+      window.ThongBao.thongTin(`Mô hình chính đang quá tải, câu trả lời này do mô hình dự phòng ${model} tạo.`, "Đã chuyển mô hình dự phòng");
+    }
   }
 
   _post(duongDan, body) {

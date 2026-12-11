@@ -174,12 +174,18 @@ class KnowledgeBaseManager {
   async saveToStorage() {
     try {
       this.kb = this.sanitizeKB(this.kb);
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.kb));
-      if (this.kb && this.kb.testCases) {
-        localStorage.setItem("MED_EXPERT_CUSTOM_TESTCASES", JSON.stringify(this.kb.testCases));
-      }
       if (this.db) {
         await this.db.importFromKBObject(this.kb, "Cập nhật qua KnowledgeBaseManager");
+      }
+      // Chỉ cập nhật cache sau khi CSDL đã xác nhận lưu thành công.
+      try {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.kb));
+        if (this.kb && this.kb.testCases) {
+          localStorage.setItem("MED_EXPERT_CUSTOM_TESTCASES", JSON.stringify(this.kb.testCases));
+        }
+      } catch (error) {
+        if (!this.db) throw error;
+        console.warn("Đã lưu CSDL nhưng không thể cập nhật cache:", error);
       }
       this.notifyListeners();
       return true;
@@ -648,15 +654,34 @@ class KnowledgeBaseManager {
     const wb = XLSX.utils.book_new();
 
     // Mẫu tập luật
+    const kb = this.getKB();
+    const nextId = (prefix, items) => {
+      const numbers = (items || []).map(item => String(item.id).match(new RegExp(`^${prefix}(\\d+)$`, "i"))).filter(Boolean);
+      const next = Math.max(0, ...numbers.map(match => Number(match[1]))) + 1;
+      const width = Math.max(2, ...numbers.map(match => match[1].length));
+      return `${prefix}${String(next).padStart(width, "0")}`;
+    };
+    const sampleRuleId = nextId("R", kb.rules);
+    const sampleSymptomId = nextId("S", kb.symptoms);
+    const sampleDiseaseId = nextId("D", kb.diseases);
+    const sampleGroupIdNew = nextId("G", kb.symptomGroups);
+    const sampleDisease = (kb.diseases || [])[0];
+    const samplePremises = [];
+    const signature = premises => [...new Set(premises)].sort().join(",");
+    // Ví dụ phải dùng mã đang tồn tại và không trùng logic với luật hiện có.
+    for (const symptom of (kb.symptoms || [])) {
+      samplePremises.push(symptom.id);
+      if (!(kb.rules || []).some(rule => rule.conclusion === sampleDisease?.id && signature(rule.premises || []) === signature(samplePremises))) break;
+    }
     const sampleRules = [
       {
-        "Mã Luật": "R99",
+        "Mã Luật": sampleRuleId,
         "Tên Luật Sinh": "Luật phát hiện ca bệnh mẫu từ Excel",
-        "Mã Bệnh Kết Luận": "D01",
-        "Tên Bệnh Kết Luận": "Sốt xuất huyết Dengue",
+        "Mã Bệnh Kết Luận": sampleDisease?.id || "",
+        "Tên Bệnh Kết Luận": sampleDisease?.name || "",
         "Hệ Số Tin Cậy (CF)": 0.90,
-        "Danh Sách Mã Triệu Chứng (Cách nhau dấu phẩy)": "S01, S04, S17",
-        "Mô Tả Luật": "Sốt cao + Đau đầu trán + Xuất huyết dưới da"
+        "Danh Sách Mã Triệu Chứng (Cách nhau dấu phẩy)": samplePremises.join(", "),
+        "Mô Tả Luật": "Ví dụ định dạng nhập Excel; hãy thay bằng luật chuyên môn đã được kiểm chứng trước khi sử dụng."
       }
     ];
     const wsRules = XLSX.utils.json_to_sheet(sampleRules);
@@ -672,9 +697,9 @@ class KnowledgeBaseManager {
     const sampleGroupId = (this.getKB().symptomGroups || [])[0]?.id || "group_fever";
     const sampleSyms = [
       {
-        "Mã Triệu Chứng": "S99",
+        "Mã Triệu Chứng": sampleSymptomId,
         "Tên Nhóm": (this.getKB().symptomGroups || []).find(group => group.id === sampleGroupId)?.name || sampleGroupId,
-        "Tên Triệu Chứng": "Triệu chứng mẫu mới",
+        "Tên Triệu Chứng": `Triệu chứng mẫu mới ${sampleSymptomId}`,
         "Câu Hỏi Truy Vấn (WHY)": "Bệnh nhân có biểu hiện triệu chứng mẫu này không?",
         "Mức Độ Cảnh Báo": "Bình thường"
       }
@@ -686,8 +711,8 @@ class KnowledgeBaseManager {
 
     const sampleDiseases = [
       {
-        "Mã Bệnh": "D99",
-        "Tên Bệnh Học": "Tên bệnh mẫu",
+        "Mã Bệnh": sampleDiseaseId,
+        "Tên Bệnh Học": `Tên bệnh mẫu ${sampleDiseaseId}`,
         "Mô Tả": "Mô tả ngắn về bệnh",
         "Mức Độ Nguy Hiểm": "Trung bình",
         "Hướng Xử Trí & Phác Đồ": "Hướng xử trí theo hướng dẫn chuyên môn",
@@ -706,8 +731,8 @@ class KnowledgeBaseManager {
 
     const sampleGroups = [
       {
-        "Mã Nhóm": "G99",
-        "Tên Nhóm Triệu Chứng": "Nhóm mẫu",
+        "Mã Nhóm": sampleGroupIdNew,
+        "Tên Nhóm Triệu Chứng": `Nhóm mẫu ${sampleGroupIdNew}`,
         "Biểu Tượng FontAwesome": "fa-notes-medical",
         "Mô Tả Phân Loại": "Mô tả nhóm triệu chứng"
       }
@@ -722,7 +747,7 @@ class KnowledgeBaseManager {
       { "Mục": "Quy tắc 2", "Nội dung": "Mã và tên là bắt buộc cho mỗi triệu chứng, bệnh và nhóm; mã phải duy nhất trong cùng sheet." },
       { "Mục": "Quy tắc 3", "Nội dung": "Sheet DANH_MUC_BENH hỗ trợ mô tả, mức độ nguy hiểm, hướng xử trí/phác đồ, dấu hiệu cảnh báo và nguồn tham khảo." },
       { "Mục": "Quy tắc 4", "Nội dung": "Với TAP_LUAT, tiền đề là danh sách mã triệu chứng cách nhau bằng dấu phẩy và CF nằm trong khoảng 0.01 đến 1.0." },
-      { "Mục": "Quy tắc 5", "Nội dung": "Có thể sửa các dòng hiện có bằng cùng mã; dòng trùng mã trong chính file sẽ bị báo lỗi." }
+      { "Mục": "Quy tắc 5", "Nội dung": "Chỉ nhập bản ghi mới. Mã/tên danh mục trùng trong file hoặc CSDL và luật trùng mã hoặc cùng tiền đề/kết luận sẽ bị báo lỗi. Muốn sửa bản ghi hiện có, dùng chức năng Sửa." }
     ];
     const wsGuide = XLSX.utils.json_to_sheet(guideRows);
     wsGuide["!cols"] = [{ wch: 15 }, { wch: 90 }];
@@ -740,166 +765,214 @@ class KnowledgeBaseManager {
     XLSX.writeFile(wb, filenames[scope]);
   }
 
-  async importExcel(input, { scope = "all", includeRules = true, includeCatalog = true } = {}) {
-    if (typeof XLSX === "undefined") {
-      throw new Error("Thư viện SheetJS chưa sẵn sàng!");
-    }
+  normalizeExcelKey(value) {
+    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
 
-    const workbook = input && Array.isArray(input.SheetNames)
-      ? input
-      : XLSX.read(input, { type: "array" });
-    if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-      throw new Error("Tệp Excel không chứa bất kỳ trang tính nào!");
-    }
-
-    const normalizeKey = value => {
-      return String(value || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d")
-        .replace(/Đ/g, "D")
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
+  // Một bộ đọc dùng chung cho bảng xem trước, kiểm tra và thao tác nạp.
+  parseExcelWorkbook(input, { scope = "all", includeRules = true, includeCatalog = true } = {}) {
+    if (typeof XLSX === "undefined") throw new Error("Thư viện SheetJS chưa sẵn sàng!");
+    const workbook = input && Array.isArray(input.SheetNames) ? input : XLSX.read(input, { type: "array", codepage: 65001 });
+    if (!workbook.SheetNames?.length) throw new Error("Tệp Excel không chứa trang tính nào!");
+    const normalize = value => this.normalizeExcelKey(value);
+    const rules = [], catalog = [];
+    const typeFor = value => {
+      const key = normalize(value);
+      if (key.includes("nhomtrieuchung") || key.includes("symptomgroup")) return "groups";
+      if (key.includes("luat") || key.includes("rule")) return "rules";
+      if (key.includes("trieuchung") || key.includes("symptom")) return "symptoms";
+      if (key.includes("benh") || key.includes("disease")) return "diseases";
+      return null;
     };
-    const getSheet = (patterns, excludedPatterns = []) => {
-      const name = workbook.SheetNames.find(sheetName => {
-        const normalizedName = normalizeKey(sheetName);
-        return patterns.some(pattern => normalizedName.includes(pattern)) &&
-          !excludedPatterns.some(pattern => normalizedName.includes(pattern));
+    for (const sheetName of workbook.SheetNames) {
+      if (["huongdan", "instructions"].includes(normalize(sheetName))) continue;
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
+      const keys = Object.keys(rows[0] || {}).map(normalize);
+      // Nhận diện cột trước tên sheet để hỗ trợ Sheet1 và CSV.
+      const has = predicate => keys.some(predicate);
+      const type = has(key => key.includes("maluat") || key === "ruleid" || key === "premises" || key.includes("tiende")) ? "rules"
+        : has(key => key.includes("matrieuchung") || key === "symptomid") ? "symptoms"
+        : has(key => key.includes("mabenh") || key === "diseaseid") ? "diseases"
+        : typeFor(sheetName) || (workbook.SheetNames.length === 1 && scope !== "all" ? scope : null)
+        || (has(key => key.includes("manhom") || key === "groupid") ? "groups" : null);
+      if (!type || (scope !== "all" && type !== scope)) continue;
+      if ((type === "rules" && !includeRules) || (type !== "rules" && !includeCatalog)) continue;
+      rows.forEach((row, index) => {
+        const entries = Object.entries(row).map(([key, value]) => [normalize(key), String(value ?? "").trim()]);
+        if (entries.every(([, value]) => !value)) return;
+        const find = predicate => (entries.find(([key, value]) => value && predicate(key)) || ["", ""])[1];
+        const rowNumber = (row.__rowNum__ ?? index + 1) + 1;
+        const common = { rowNumber, sheetName, status: "PENDING", errors: [] };
+        if (type === "rules") {
+          const id = find(key => key.includes("maluat") || ["id", "ma", "ruleid", "sttluat"].includes(key));
+          const rawCF = find(key => key.includes("cf") || key.includes("tincay") || key.includes("heso") || key.includes("certainty"));
+          const parsed = Number(rawCF.replace("%", "").replace(",", ".").trim());
+          const cf = !rawCF ? null : rawCF.includes("%") || (parsed > 1 && parsed <= 100) ? parsed / 100 : parsed;
+          const premises = find(key => key.includes("matrieuchung") || key.includes("danhsach") || (key.includes("tiende") && !key.includes("ten")) || key.includes("premises") || key === "if")
+            .split(/[,;\n\r\s]+/).map(value => value.trim().toUpperCase()).filter(Boolean);
+          rules.push({ ...common, stt: rules.length + 1, id,
+            name: find(key => key.includes("tenluat") || ["name", "rulename"].includes(key)) || `Luật ${id || rowNumber}`,
+            conclusion: find(key => key.includes("mabenh") || ["conclusion", "ketluan", "then"].includes(key) || (key.includes("ketluan") && !key.includes("ten"))),
+            rawCF, cf, premises,
+            description: find(key => key.includes("mota") || key.includes("description") || key.includes("ghichu") || key.includes("note"))
+          });
+          return;
+        }
+        const typeName = { groups: "group", symptoms: "symptom", diseases: "disease" }[type];
+        const idKey = { groups: "manhom", symptoms: "matrieuchung", diseases: "mabenh" }[type];
+        const nameKey = { groups: "tennhom", symptoms: "tentrieuchung", diseases: "tenbenh" }[type];
+        const id = find(key => key.includes(idKey) || ["id", "ma", `${typeName}id`].includes(key));
+        const name = find(key => key.includes(nameKey) || ["name", `${typeName}name`].includes(key));
+        let fields;
+        if (type === "symptoms") fields = {
+          groupId: find(key => key.includes("manhom") || key === "groupid"),
+          groupName: find(key => key.includes("tennhom") || key === "groupname"),
+          question: find(key => key.includes("cauhoi") || key.includes("question") || key.includes("why")),
+          severity: find(key => key.includes("canhbao") || key.includes("mucdo") || key === "severity")
+        };
+        else if (type === "diseases") fields = {
+          description: find(key => key.includes("mota") || key === "description"),
+          severity: find(key => key.includes("nguyhiem") || key === "severity"),
+          treatment: find(key => key.includes("xutri") || key.includes("treatment") || key.includes("phacdo") || key.includes("recommendation")),
+          warningSigns: find(key => key.includes("canhbao") || key.includes("warning")),
+          reference: find(key => key.includes("nguon") || key.includes("reference"))
+        };
+        else fields = {
+          icon: find(key => key.includes("bieutuong") || key === "icon"),
+          description: find(key => key.includes("mota") || key === "description")
+        };
+        catalog.push({ ...common, type: typeName,
+          typeLabel: { groups: "Nhóm triệu chứng", symptoms: "Triệu chứng", diseases: "Bệnh/phác đồ" }[type],
+          id, name, fields
+        });
       });
-      return name ? XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: "" }) : [];
-    };
-    const valueFor = (row, predicate) => {
-      const entry = Object.entries(row).find(([key, value]) =>
-        value !== undefined && value !== null && String(value).trim() !== "" && predicate(normalizeKey(key))
-      );
-      return entry ? String(entry[1]).trim() : "";
-    };
-    const upsertById = (items, item) => {
-      const index = items.findIndex(existing => String(existing.id).toUpperCase() === item.id.toUpperCase());
-      if (index >= 0) items[index] = { ...items[index], ...item };
-      else items.push(item);
-    };
+    }
+    if (!rules.length && !catalog.length) throw new Error("Không tìm thấy dữ liệu phù hợp. Hãy chọn đúng danh mục và giữ các cột của tệp mẫu.");
+    return { workbook, rules, catalog };
+  }
 
+  validateExcelRows({ rules = [], catalog = [] }) {
+    const kb = this.getKB();
+    const idKey = value => String(value ?? "").trim().toUpperCase();
+    const nameKey = value => String(value ?? "").normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
+    const collection = { group: "symptomGroups", symptom: "symptoms", disease: "diseases" };
+    const seenIds = new Map(), seenNames = new Map();
+    for (const row of catalog) {
+      const errors = [];
+      row.id = String(row.id || "").trim();
+      row.name = String(row.name || "").trim();
+      const id = idKey(row.id), name = nameKey(row.name);
+      const existing = kb[collection[row.type]] || [];
+      const idSig = `${row.type}:${id}`, nameSig = `${row.type}:${name}`;
+      if (!id) errors.push("Mã không được để trống");
+      else if (!/^[A-Z0-9_-]+$/.test(id)) errors.push(`Mã [${row.id}] không đúng định dạng (chỉ gồm chữ, số, _ hoặc -)`);
+      if (!name) errors.push("Tên không được để trống");
+      if (id) {
+        if (seenIds.has(idSig)) errors.push(`Trùng mã [${row.id}] với ${seenIds.get(idSig)} trong file`);
+        if (existing.some(item => idKey(item.id) === id)) errors.push(`Trùng mã [${row.id}] đã có trong CSDL`);
+        seenIds.set(idSig, `${row.sheetName}, dòng ${row.rowNumber}`);
+      }
+      if (name) {
+        if (seenNames.has(nameSig)) errors.push(`Trùng tên [${row.name}] với ${seenNames.get(nameSig)} trong file`);
+        const duplicate = existing.find(item => nameKey(item.name) === name);
+        if (duplicate) errors.push(`Trùng tên [${row.name}] với [${duplicate.id}] đã có trong CSDL`);
+        seenNames.set(nameSig, `${row.sheetName}, dòng ${row.rowNumber}`);
+      }
+      row.errors = errors;
+    }
+    const groups = [...(kb.symptomGroups || []), ...catalog.filter(row => row.type === "group" && !row.errors.length)];
+    for (const row of catalog.filter(row => row.type === "symptom")) {
+      const { groupId = "", groupName = "" } = row.fields;
+      const group = groupId
+        ? groups.find(item => idKey(item.id) === idKey(groupId) || this.normalizeExcelKey(item.name) === this.normalizeExcelKey(groupId))
+        : groupName ? groups.find(item => this.normalizeExcelKey(item.name) === this.normalizeExcelKey(groupName)) : groups[0];
+      if (!group) row.errors.push(`Nhóm triệu chứng [${groupId || groupName || "chưa chọn"}] không tồn tại`);
+      else row.resolvedGroupId = group.id;
+    }
+    catalog.forEach(row => { row.status = row.errors.length ? "INVALID" : "VALID"; });
+    const symptoms = [...(kb.symptoms || []), ...catalog.filter(row => row.type === "symptom" && row.status === "VALID")];
+    const diseases = [...(kb.diseases || []), ...catalog.filter(row => row.type === "disease" && row.status === "VALID")];
+    const logicKey = rule => `${[...new Set((rule.premises || []).map(idKey))].sort().join(",")}->${idKey(rule.conclusion)}`;
+    const ruleIds = new Map((kb.rules || []).map(rule => [idKey(rule.id), rule]));
+    const ruleLogic = new Map((kb.rules || []).map(rule => [logicKey(rule), rule]));
+    const seenRuleIds = new Map(), seenLogic = new Map();
+    for (const row of rules) {
+      const errors = [];
+      row.id = String(row.id || "").trim();
+      const id = idKey(row.id);
+      if (!id) errors.push("Mã luật không được để trống");
+      else if (!/^[A-Z0-9_-]+$/.test(id)) errors.push(`Mã luật [${row.id}] không đúng định dạng`);
+      if (id) {
+        if (seenRuleIds.has(id)) errors.push(`Trùng mã luật [${row.id}] với dòng STT ${seenRuleIds.get(id)} trong file`);
+        if (ruleIds.has(id)) errors.push(`Trùng mã luật [${row.id}] đã có trong CSDL`);
+        seenRuleIds.set(id, row.stt);
+      }
+      const disease = diseases.find(item => idKey(item.id) === idKey(row.conclusion) || this.normalizeExcelKey(item.name) === this.normalizeExcelKey(row.conclusion));
+      if (!row.conclusion) errors.push("Mã bệnh kết luận không được để trống");
+      else if (!disease) errors.push(`Mã bệnh [${row.conclusion}] không tồn tại trong danh mục bệnh`);
+      else row.conclusion = disease.id;
+      if (row.cf === null || !row.rawCF) errors.push("Hệ số CF không được để trống");
+      else if (!Number.isFinite(row.cf) || row.cf < 0.01 || row.cf > 1) errors.push(`Hệ số CF [${row.rawCF}] không hợp lệ (yêu cầu từ 0.01 đến 1.0)`);
+      if (!row.premises.length) errors.push("Phải có ít nhất 1 triệu chứng tiền đề");
+      const unknown = row.premises.filter(value => !symptoms.some(item => idKey(item.id) === idKey(value)));
+      if (unknown.length) errors.push(`Mã triệu chứng [${unknown.join(", ")}] không tồn tại trong danh mục`);
+      else row.premises = [...new Set(row.premises.map(value => symptoms.find(item => idKey(item.id) === idKey(value)).id))];
+      if (row.premises.length && !unknown.length && disease) {
+        const signature = logicKey(row);
+        if (seenLogic.has(signature)) errors.push(`Trùng lặp tiền đề & kết luận với dòng STT ${seenLogic.get(signature)} trong file`);
+        if (ruleLogic.has(signature)) errors.push(`Trùng lặp tiền đề & kết luận với luật [${ruleLogic.get(signature).id}] đã có trong CSDL`);
+        seenLogic.set(signature, row.stt);
+      }
+      row.errors = errors;
+      row.errorMessage = errors.join("; ");
+      row.status = errors.length ? "INVALID" : "VALID";
+    }
+    return [...rules, ...catalog].every(row => row.status === "VALID");
+  }
+
+  async importExcel(input, options = {}) {
+    const parsed = this.parseExcelWorkbook(input, options);
+    if (!this.validateExcelRows(parsed)) {
+      const invalid = [...parsed.rules, ...parsed.catalog].filter(row => row.status === "INVALID");
+      throw new Error(invalid.map(row => `${row.sheetName}, dòng ${row.rowNumber}: ${row.errors.join("; ")}`).join("\n"));
+    }
+    const previousKB = this.kb;
+    const nextKB = JSON.parse(JSON.stringify(previousKB));
     const imported = { importedRules: 0, importedSyms: 0, importedDiseases: 0, importedGroups: 0 };
-    const includeGroups = includeCatalog && (scope === "all" || scope === "groups");
-    const includeSymptoms = includeCatalog && (scope === "all" || scope === "symptoms");
-    const includeDiseases = includeCatalog && (scope === "all" || scope === "diseases");
-
-    if (includeCatalog) {
-      const groups = this.kb.symptomGroups || [];
-      const groupRows = includeGroups ? getSheet(["nhomtrieuchung", "symptomgroup", "symptomgroups"]) : [];
-      for (const row of groupRows) {
-        const id = valueFor(row, key => key.includes("manhom") || key === "id" || key === "groupid");
-        const name = valueFor(row, key => key.includes("tennhom") || key === "name" || key === "groupname");
-        if (!id || !name) continue;
-        upsertById(groups, {
-          id,
-          name,
-          icon: valueFor(row, key => key.includes("bieutuong") || key === "icon") || "fa-notes-medical",
-          description: valueFor(row, key => key.includes("mota") || key === "description")
-        });
+    for (const row of parsed.catalog) {
+      const item = { id: row.id, name: row.name, ...row.fields };
+      if (row.type === "group") {
+        item.icon ||= "fa-solid fa-notes-medical";
+        (nextKB.symptomGroups ||= []).push(item);
         imported.importedGroups++;
-      }
-      this.kb.symptomGroups = groups;
-
-      const symptomRows = includeSymptoms
-        ? getSheet(["trieuchung", "symptom"], ["nhomtrieuchung", "symptomgroup"])
-        : [];
-      const symptoms = this.kb.symptoms || [];
-      for (const row of symptomRows) {
-        const id = valueFor(row, key => key.includes("matrieuchung") || key === "id" || key === "symptomid");
-        const name = valueFor(row, key => key.includes("tentrieuchung") || key === "name" || key === "symptomname");
-        if (!id || !name) continue;
-
-        const groupName = valueFor(row, key => key.includes("tennhom") || key === "groupname");
-        const rawGroupId = valueFor(row, key => key.includes("manhom") || key === "groupid");
-        const matchedGroup = groups.find(group =>
-          String(group.id).toUpperCase() === rawGroupId.toUpperCase() ||
-          normalizeKey(group.name) === normalizeKey(groupName || rawGroupId)
-        );
-        const prior = symptoms.find(symptom => String(symptom.id).toUpperCase() === id.toUpperCase());
-        upsertById(symptoms, {
-          ...(prior || {}),
-          id,
-          name,
-          groupId: matchedGroup ? matchedGroup.id : (rawGroupId || prior?.groupId || groups[0]?.id || "group_fever"),
-          question: valueFor(row, key => key.includes("cauhoi") || key.includes("question") || key.includes("why")) || prior?.question || `Bệnh nhân có bị ${name} không?`,
-          severity: valueFor(row, key => key.includes("canhbao") || key.includes("mucdo") || key === "severity") || prior?.severity || "Bình thường"
-        });
+      } else if (row.type === "symptom") {
+        item.groupId = row.resolvedGroupId;
+        delete item.groupName;
+        item.question ||= `Bệnh nhân có bị ${row.name} không?`;
+        item.severity ||= "Bình thường";
+        (nextKB.symptoms ||= []).push(item);
         imported.importedSyms++;
-      }
-      this.kb.symptoms = symptoms;
-
-      const diseaseRows = includeDiseases ? getSheet(["danhmucbenh", "benh", "disease"]) : [];
-      const diseases = this.kb.diseases || [];
-      for (const row of diseaseRows) {
-        const id = valueFor(row, key => key.includes("mabenh") || key === "id" || key === "diseaseid");
-        const name = valueFor(row, key => key.includes("tenbenh") || key === "name" || key === "diseasename");
-        if (!id || !name) continue;
-
-        const prior = diseases.find(disease => String(disease.id).toUpperCase() === id.toUpperCase()) || {};
-        const treatment = valueFor(row, key => key.includes("xutri") || key.includes("treatment") || key.includes("phacdo") || key.includes("recommendation"));
-        upsertById(diseases, {
-          ...prior,
-          id,
-          name,
-          description: valueFor(row, key => key.includes("mota") || key === "description") || prior.description || "",
-          severity: valueFor(row, key => key.includes("nguyhiem") || key === "severity") || prior.severity || "Trung bình",
-          treatment: treatment || prior.treatment || prior.recommendation || "",
-          recommendation: treatment || prior.recommendation || prior.treatment || "",
-          warningSigns: valueFor(row, key => key.includes("canhbao") || key.includes("warning")) || prior.warningSigns || "",
-          reference: valueFor(row, key => key.includes("nguon") || key.includes("reference")) || prior.reference || ""
-        });
+      } else {
+        item.recommendation = item.treatment;
+        item.severity ||= "Trung bình";
+        (nextKB.diseases ||= []).push(item);
         imported.importedDiseases++;
       }
-      this.kb.diseases = diseases;
     }
-
-    if (includeRules && (scope === "all" || scope === "rules")) {
-      const ruleRows = getSheet(["tapluat", "rule"]);
-      const rules = this.kb.rules || [];
-      const symptoms = this.kb.symptoms || [];
-      const diseases = this.kb.diseases || [];
-      for (const row of ruleRows) {
-        const id = valueFor(row, key => key.includes("maluat") || key === "id" || key === "ruleid");
-        const name = valueFor(row, key => key.includes("tenluat") || key === "name" || key === "rulename");
-        let conclusion = valueFor(row, key => key.includes("mabenh") || key === "conclusion" || key.includes("ketluan") || key === "then");
-        const rawCF = valueFor(row, key => key === "cf" || key.includes("tincay") || key.includes("heso") || key.includes("certainty"));
-        const parsedCF = Number(rawCF.replace("%", "").replace(",", "."));
-        const cf = parsedCF > 1 && parsedCF <= 100 ? parsedCF / 100 : parsedCF;
-        const premiseText = valueFor(row, key => key.includes("danhsach") || key.includes("tiende") || key.includes("matrieuchung") || key.includes("premises") || key === "if");
-        const premises = premiseText.split(/[,;\n\r\s]+/).map(value => value.trim().toUpperCase()).filter(Boolean);
-        if (!id || !conclusion || !premises.length || !Number.isFinite(cf) || cf <= 0 || cf > 1) continue;
-
-        const matchedDisease = diseases.find(disease =>
-          String(disease.id).toUpperCase() === conclusion.toUpperCase() || normalizeKey(disease.name) === normalizeKey(conclusion)
-        );
-        if (matchedDisease) conclusion = matchedDisease.id;
-        const validPremises = premises.every(premise => symptoms.some(symptom => symptom.id.toUpperCase() === premise));
-        if (!matchedDisease || !validPremises) continue;
-
-        upsertById(rules, {
-          id,
-          name: name || `Luật ${id}`,
-          conclusion,
-          cf: Number(cf.toFixed(4)),
-          premises,
-          description: valueFor(row, key => key.includes("mota") || key.includes("description") || key.includes("ghichu"))
-        });
-        imported.importedRules++;
-      }
-      this.kb.rules = rules;
+    for (const row of parsed.rules) {
+      (nextKB.rules ||= []).push({ id: row.id, name: row.name, conclusion: row.conclusion,
+        cf: row.cf, premises: row.premises, description: row.description });
+      imported.importedRules++;
     }
-
-    if (!Object.values(imported).some(count => count > 0)) {
-      throw new Error("Không tìm thấy dòng dữ liệu hợp lệ trong các sheet Nhóm triệu chứng, Triệu chứng, Danh mục bệnh hoặc Tập luật.");
+    this.kb = nextKB;
+    try {
+      if (!await this.saveToStorage()) throw new Error("Không thể lưu dữ liệu nhập vào CSDL.");
+      return imported;
+    } catch (error) {
+      this.kb = previousKB;
+      throw error;
     }
-
-    if (!await this.saveToStorage()) {
-      throw new Error("Không thể lưu dữ liệu nhập vào CSDL.");
-    }
-    return imported;
   }
 }
 

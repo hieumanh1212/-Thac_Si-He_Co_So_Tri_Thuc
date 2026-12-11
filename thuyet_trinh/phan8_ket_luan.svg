@@ -12,7 +12,7 @@
   <path d="M123,267 L131,276 L146,259" fill="none" stroke="#047857" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="174" y="278" font-size="30" font-weight="800" fill="#047857">Kết quả đạt được</text>
   <g font-size="22" fill="#1E293B">
-    <text x="112" y="370"><tspan font-weight="800">Cơ sở tri thức</tspan> 56 bệnh, gần 200 luật,</text>
+    <text x="112" y="370"><tspan font-weight="800">Cơ sở tri thức</tspan> 115 bệnh, 371 luật,</text>
     <text x="132" y="402">mỗi bệnh, mỗi luật có văn bản căn cứ</text>
     <text x="112" y="462"><tspan font-weight="800">Động cơ suy diễn</tspan> tiến – lùi,</text>
     <text x="132" y="494">độ tin cậy theo mô hình MYCIN</text>

@@ -146,6 +146,10 @@
             title="Đang chỉ hiển thị các tri thức liên quan tới ca bệnh này. Bấm để hiển thị toàn bộ mạng tri thức">
             <i class="fa-solid fa-eye"></i> Hiện toàn bộ đồ thị
           </button>
+          <button id="btnPrevStepSim" class="btn-secondary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;"
+            title="Quay lại bước suy diễn trước đó">
+            <i class="fa-solid fa-backward-step"></i> Bước trước đó
+          </button>
           <button id="btnStepSim" class="btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
             <i class="fa-solid fa-play"></i> Bước tiếp theo
           </button>
@@ -179,9 +183,9 @@
             style="color: #f59e0b;">&empty;</code></span>
         <span class="tag-pill"><strong>Vết luật chẩn đoán (VET):</strong> <code id="bannerVET"
             style="color: #38bdf8;">&empty;</code></span>
-        <span class="tag-pill"><strong>Hàm lượng giá:</strong>
+        <span class="tag-pill" style="display: none;"><strong>Hàm lượng giá:</strong>
           <code id="bannerHeuristicFormula">h&#770;(R) = KC(R, R<sub>KL</sub>) &rarr; min</code></span>
-        <span class="tag-pill"><strong>Hướng khuyến nghị (Slide 15):</strong>
+        <span class="tag-pill" style="display: none;"><strong>Hướng khuyến nghị (Slide 15):</strong>
           <code id="bannerDirectionHint" style="color: #a855f7;">-</code></span>
       </div>
     </div>
@@ -355,6 +359,7 @@
       const btnModeForward = document.getElementById("btnModeForward");
       const simStrategySelect = document.getElementById("simStrategySelect");
       const btnToggleFilterRelated = document.getElementById("btnToggleFilterRelated");
+      const btnPrevStepSim = document.getElementById("btnPrevStepSim");
       const btnStepSim = document.getElementById("btnStepSim");
       const btnAutoSim = document.getElementById("btnAutoSim");
       const btnResetSim = document.getElementById("btnResetSim");
@@ -412,7 +417,8 @@
         });
         if (inferenceDebugger) {
           inferenceDebugger.setOpen(activeGraphTab === "debug");
-          if (activeGraphTab === "debug") {
+          if (btnPrevStepSim) btnPrevStepSim.disabled = currentStepIndex <= 0;
+        if (activeGraphTab === "debug") {
             renderDebuggerSnapshot();
           }
         }
@@ -681,6 +687,7 @@
         const rpgData = window.MedicalGraphAlgorithms.buildMedicalRPG(currentCase);
         renderAnalysisTable(currentCase, rpgData, currentStep);
         renderTraceTable();
+        if (btnPrevStepSim) btnPrevStepSim.disabled = currentStepIndex <= 0;
         if (activeGraphTab === "debug") {
           renderDebuggerSnapshot();
         }
@@ -915,6 +922,16 @@
         });
       }
 
+      if (btnPrevStepSim) {
+        btnPrevStepSim.addEventListener("click", () => {
+          if (!simulationResult || !simulationResult.steps) return;
+          if (currentStepIndex > 0) {
+            currentStepIndex--;
+            updateSimulationUI();
+          }
+        });
+      }
+
       btnStepSim.addEventListener("click", () => {
         if (!simulationResult || !simulationResult.steps) return;
         if (currentStepIndex < simulationResult.steps.length - 1) {
@@ -995,7 +1012,7 @@
 
         const emptyState = document.getElementById("noCasesPlaceholder");
         const graphLayout = document.getElementById("graphTabsShell");
-        const simButtons = [btnModeDiagnosis, btnModeForward, simStrategySelect, btnToggleFilterRelated, btnStepSim, btnAutoSim, btnResetSim, btnToggleDebug];
+        const simButtons = [btnModeDiagnosis, btnModeForward, simStrategySelect, btnToggleFilterRelated, btnPrevStepSim, btnStepSim, btnAutoSim, btnResetSim, btnToggleDebug];
 
         if (cases.length === 0) {
           if (emptyState) emptyState.style.display = "block";
